@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · std::vector — physical card draft</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #e9e9e9;
+    color: #111;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 12mm;
+    background: #fff;
+  }
+
+  .row {
+    display: flex;
+    gap: 6mm;
+    align-items: flex-start;
+  }
+
+  .item { width: 90mm; }
+
+  .label {
+    height: 5mm;
+    font-size: 6.5pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #666;
+    line-height: 5mm;
+  }
+
+  .card {
+    position: relative;
+    width: 90mm;
+    height: 54mm;
+    padding: 3.5mm 4mm 7mm 4mm;
+    background: #fff;
+    border: 0.25mm dashed #999;   /* cut line; draft only */
+    overflow: hidden;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .axis {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 8mm;
+    height: 8mm;
+    background: #1f6feb;
+    color: #fff;
+    font: 700 13pt/8mm "DejaVu Sans", sans-serif;
+    text-align: center;
+  }
+
+  .kicker {
+    font-size: 6.5pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #555;
+  }
+
+  h1 {
+    margin: 1mm 0 1.5mm;
+    font-size: 11.5pt;
+    line-height: 1.1;
+  }
+
+  .prompt {
+    font-size: 7.8pt;
+    line-height: 1.3;
+  }
+
+  .prompt p { margin: 0 0 1mm; }
+
+  ol {
+    margin: 1mm 0 1.5mm 4mm;
+    padding: 0;
+  }
+
+  li { margin: 0 0 .5mm; }
+
+  code, pre {
+    font-family: "DejaVu Sans Mono", monospace;
+  }
+
+  pre {
+    margin: 0 0 2mm;
+    padding: 1.5mm;
+    background: #f6f8fa;
+    border-radius: 1mm;
+    font-size: 7.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+  }
+
+  .rule {
+    font-size: 7.2pt;
+    line-height: 1.35;
+  }
+
+  .rule b { font-weight: 700; }
+
+  .file {
+    position: absolute;
+    left: 4mm;
+    bottom: 2mm;
+    font: 5.8pt "DejaVu Sans Mono", monospace;
+    color: #777;
+  }
+
+  @media print {
+    html, body { background: #fff; }
+    .sheet {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .card { border-color: #bbb; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="row">
+
+    <section class="item">
+      <div class="label">Front</div>
+      <article class="card">
+        <div class="axis">A</div>
+        <div class="kicker">Axis A · Build</div>
+        <h1>std::vector&lt;int&gt;</h1>
+        <div class="prompt">
+          <p>From memory:</p>
+          <ol>
+            <li>create <code>{1, 2, 3}</code></li>
+            <li><code>push_back(4)</code></li>
+            <li>print every element</li>
+          </ol>
+          <p>Then answer:<br><code>size()</code> vs <code>capacity()</code>?</p>
+        </div>
+        <div class="file">DRAFT · A-dynamic-array-vector.md</div>
+      </article>
+    </section>
+
+    <section class="item">
+      <div class="label">Back</div>
+      <article class="card">
+        <div class="axis">A</div>
+        <div class="kicker">Axis A · Build</div>
+        <pre>std::vector&lt;int&gt; v{1, 2, 3};
+v.push_back(4);
+for (int x : v) std::cout &lt;&lt; x;</pre>
+        <div class="rule">
+          <b>size</b> = live elements.<br>
+          <b>capacity</b> = allocated slots.<br>
+          <b>reserve(n)</b>: capacity only.<br>
+          <b>clear()</b>: size 0, capacity kept.<br>
+          <b>[]</b> unchecked; <b>.at(i)</b> throws.
+        </div>
+        <div class="file">DRAFT · A-dynamic-array-vector.md</div>
+      </article>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>
