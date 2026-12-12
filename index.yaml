@@ -1,0 +1,17 @@
+# Card index — topic-local ID → file/topic.
+version: 1
+updated: 2026-12-12
+
+cards:
+  vector-001:
+    file: A-starter-vector-001.md
+    topic: "std::vector — owning dynamic array"
+    physical:
+      md: cards/A-starter-vector-001.card.md
+      html: cards/A-starter-vector-001.card.html
+  auto-001:
+    file: B-intermediate-auto-001.md
+    topic: "auto — type deduction"
+  vector-002:
+    file: B-advanced-vector-002.md
+    topic: "std::vector — internals"

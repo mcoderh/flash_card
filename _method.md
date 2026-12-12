@@ -38,7 +38,8 @@ Without axes, cards become a flat list of syntax points with no structure and no
 
 ## Storage and format
 
-- **Markdown file per card** (the "thick" layer, full five sections). Filename: `axis-scenario-syntax.md`, e.g. `A-shared-ownership-shared_ptr.md`, `B-type-deduction-auto.md`, `C-error-handling-expected.md`.
+- **Markdown file per card** (the "thick" layer, full five sections). Filename: `axis-difficulty-topic-NNN.md`, e.g. `A-starter-vector-001.md`, `B-intermediate-auto-001.md`, `D-advanced-coroutine-001.md`. `difficulty` is `starter`/`intermediate`/`advanced`, `topic` is one lowercase word, and `NNN` is a topic-local sequence: the next free number for that topic, independent of axis and difficulty (so `vector` owns `001`, `002`, …).
+- **`index.yaml` is the catalog**: it maps each topic-local ID (`topic-NNN`, e.g. `vector-001`) to its current `file` and full `topic`, plus optional physical-card paths. Keep it in sync when a card's axis, difficulty, topic, or physical paths change; use the next free `NNN` for that topic.
 - Optional YAML front matter: `axis`, `scenario`, `syntax`, `difficulty: starter/intermediate/advanced`, `status: draft/passed/retired`, `last_reviewed`. `difficulty` measures prerequisite depth, not axis: `starter` = first contact with the feature; `intermediate` = combines core mechanics; `advanced` = multiple prerequisites or systems-level edge cases. Enables filtering "not yet passed" and "due for review."
 - Keep in a Git repo — commit history is evidence of the learning trajectory.
 - **Physical flash cards** (the "thin" layer, daily review surface): 9×5.4 cm preferred over 4×7 cm (room for one short code line + one rule). Front = production prompt; back = thinnest correct answer; write the Markdown filename in the corner. Color/mark the corner by axis.

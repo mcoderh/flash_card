@@ -3,7 +3,7 @@
 - **Size:** 90 × 54 mm (9 × 5.4 cm)
 - **Axis:** A — Build (blue corner)
 - **Difficulty:** starter
-- **Source:** `A-dynamic-array-vector.md`
+- **Source:** `A-starter-vector-001.md`
 - **Status:** draft — do not finalize until the Markdown card's acceptance criteria pass.
 
 ## Front
@@ -40,7 +40,7 @@ clear(): size 0, capacity kept.
 
 ## Print notes
 
-- Printable draft: `A-dynamic-array-vector.card.html` (A4 sheet, two cards side by side).
+- Printable draft: `A-starter-vector-001.card.html` (A4 sheet, two cards side by side).
 - Print at **100% / actual size**, not “fit to page”.
 - Cut on the dashed lines; each card body is exactly 90 × 54 mm.
 - The source filename belongs in the bottom-left corner, and the axis color in the top-right corner.
