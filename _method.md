@@ -18,9 +18,16 @@ A C++ flash card is a **minimal, self-contained, verifiable modern C++ skill uni
 - **Retire**: when you use the feature correctly in real code without thinking, and can spot misuse in code review at a glance. Retire = move from "practice" to "internalized," not delete.
 - **Revise**: every time real-world experience conflicts with a judgment rule, update the card. Cards get more precise with practice.
 
-## Three axes (capability tags)
+## Axes (capability tags)
 
 Each card belongs to exactly one axis. If a card seems to fit two, split it into two cards.
+
+The initial set is **A, B, C**. The set is open: add an axis when a capability is distinct enough to track separately, not merely a new topic. A new axis should have:
+- acceptance criteria that differ in kind from the existing axes;
+- its own examples and failure modes;
+- a clear answer to "what does weak in this axis look like?"
+
+Use the next unused letter (D, E, ...), add it below with the same format, and keep existing letters stable once cards use them.
 
 - **Axis A — Build**: acceptance criteria center on "write a working thing from scratch, no references." Trains production ability. Examples: `shared_ptr`, `unique_ptr`, RAII wrapper, Rule-of-Five class, concept-constrained template, simple coroutine generator.
 - **Axis B — Diagnose**: counterexamples are the core; acceptance criteria center on "reproduce the trap, explain why, give the fix." Trains debugging ability. Examples: `auto` deduction traps, dangling references, `vector<bool>` proxy, iterator invalidation, data races, `shared_ptr` cycles.
