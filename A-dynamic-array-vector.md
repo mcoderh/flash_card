@@ -2,6 +2,7 @@
 axis: A
 scenario: dynamic-array
 syntax: std::vector
+difficulty: starter
 status: draft
 last_reviewed: 2026-12-12
 ---

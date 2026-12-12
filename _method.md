@@ -32,7 +32,7 @@ Without axes, cards become a flat list of syntax points with no structure and no
 ## Storage and format
 
 - **Markdown file per card** (the "thick" layer, full five sections). Filename: `axis-scenario-syntax.md`, e.g. `A-shared-ownership-shared_ptr.md`, `B-type-deduction-auto.md`, `C-error-handling-expected.md`.
-- Optional YAML front matter: `axis`, `scenario`, `syntax`, `status: draft/passed/retired`, `last_reviewed`. Enables filtering "not yet passed" and "due for review."
+- Optional YAML front matter: `axis`, `scenario`, `syntax`, `difficulty: starter/intermediate/advanced`, `status: draft/passed/retired`, `last_reviewed`. `difficulty` measures prerequisite depth, not axis: `starter` = first contact with the feature; `intermediate` = combines core mechanics; `advanced` = multiple prerequisites or systems-level edge cases. Enables filtering "not yet passed" and "due for review."
 - Keep in a Git repo — commit history is evidence of the learning trajectory.
 - **Physical flash cards** (the "thin" layer, daily review surface): 9×5.4 cm preferred over 4×7 cm (room for one short code line + one rule). Front = production prompt; back = thinnest correct answer; write the Markdown filename in the corner. Color/mark the corner by axis.
   - **Rule**: no physical card is made until the corresponding Markdown card's acceptance criteria are all checked. The physical card can only contain things you've already proven you can do; its only job is to keep them fresh.

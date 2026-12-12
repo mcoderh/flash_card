@@ -1,14 +1,15 @@
 # Physical card — A · `std::vector`
 
-**Size:** 90 × 54 mm (9 × 5.4 cm)  
-**Axis:** A — Build (blue corner)  
-**Source:** `A-dynamic-array-vector.md`  
-**Status:** draft — do not finalize until the Markdown card's acceptance criteria pass.
+- **Size:** 90 × 54 mm (9 × 5.4 cm)
+- **Axis:** A — Build (blue corner)
+- **Difficulty:** starter
+- **Source:** `A-dynamic-array-vector.md`
+- **Status:** draft — do not finalize until the Markdown card's acceptance criteria pass.
 
 ## Front
 
 ```text
-Axis A · Build
+Axis A · Build · Starter
 
 std::vector<int>
 
@@ -24,6 +25,8 @@ size() vs capacity()?
 ## Back
 
 ```text
+Axis A · Build · Starter
+
 std::vector<int> v{1, 2, 3};
 v.push_back(4);
 for (int x : v) std::cout << x;

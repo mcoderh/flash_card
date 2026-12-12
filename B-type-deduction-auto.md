@@ -2,6 +2,7 @@
 axis: B
 scenario: type-deduction
 syntax: auto
+difficulty: intermediate
 status: draft
 last_reviewed: 2026-12-12
 ---
