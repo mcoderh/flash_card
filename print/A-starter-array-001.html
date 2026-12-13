@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::array — fixed-size sequence</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis A · Starter</div>
+  <h1>std::array — fixed-size sequence</h1>
+  <div class="meta"><span><b>Axis</b> A</span><span><b>Difficulty</b> Starter</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-13</span><span><b>Syntax</b> <code>std::array</code></span></div>
+</header>
+<p><strong>Axis A — Build.</strong> Scope: <code>std::array&lt;int, N&gt;</code> as a fixed-size contiguous sequence — aggregate initialization, <code>size</code>/<code>empty</code>/<code>max_size</code>, <code>operator[]</code>/<code>.at()</code>/<code>front</code>/<code>back</code>/<code>data</code>, range-for/iterators, <code>fill</code>, copy/move, comparison, and <code>std::get</code>. Container choice is covered by <code>C-intermediate-container-001.md</code>. Out of scope: C arrays, <code>std::span</code>, <code>std::to_array</code>, <code>std::array&lt;T, 0&gt;</code> edge cases, allocators, and template internals.</p>
+<h2>1. Define</h2>
+<p><code>std::array&lt;T, N&gt;</code> is a fixed-size contiguous sequence that owns exactly <code>N</code> elements inline; <code>N</code> is part of the type, there is no dynamic allocation, and there is no resize operation.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>creates <code>std::array&lt;int, 3&gt; a{1, 2, 3}</code> and confirms its size;</li>
+<li>reads elements with <code>operator[]</code>, <code>.at()</code>, <code>.front()</code>, <code>.back()</code>, and checks <code>data() == &amp;a[0]</code>;</li>
+<li>sums all elements with a range-for;</li>
+<li>calls <code>fill(7)</code> and confirms every element changed;</li>
+<li>copies the array, modifies the copy, and confirms the original is unchanged;</li>
+<li>uses <code>static_assert</code> to verify the type and the compile-time size;</li>
+<li>prints the size, the earlier sum, and the filled value.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined array_minimal.cpp -o array_minimal
+./array_minimal</code></pre>
+<pre data-lang="cpp"><code>// array_minimal.cpp
+#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;tuple&gt;
+#include &lt;type_traits&gt;
+
+int main() {
+    std::array&lt;int, 3&gt; a{1, 2, 3};
+    assert(a.size() == 3);
+    assert(a[0] == 1);
+    assert(a.at(2) == 3);
+    assert(a.front() == 1);
+    assert(a.back() == 3);
+    assert(a.data() == &amp;a[0]);
+
+    int sum = 0;
+    for (int x : a) sum += x;
+    assert(sum == 6);
+
+    a.fill(7);
+    assert(a[0] == 7 &amp;&amp; a[1] == 7 &amp;&amp; a[2] == 7);
+
+    auto b = a;
+    b[0] = 9;
+    assert(a[0] == 7);
+    assert(b[0] == 9);
+
+    static_assert(std::is_same_v&lt;decltype(a), std::array&lt;int, 3&gt;&gt;);
+    static_assert(std::tuple_size_v&lt;decltype(a)&gt; == 3);
+
+    std::cout &lt;&lt; "size=" &lt;&lt; a.size() &lt;&lt; " sum=" &lt;&lt; sum &lt;&lt; " fill=" &lt;&lt; a[0] &lt;&lt; '\n';
+}</code></pre>
+<p>Expected output:</p>
+<pre data-lang="text"><code>size=3 sum=6 fill=7</code></pre>
+<h2>3. Recite</h2>
+<p>This is the complete member/non-member map for <code>std::array&lt;T, N&gt;</code>. The whole type and its members are C++11; only later additions are marked with a superscript.</p>
+<table>
+<thead><tr>
+<th>Group</th>
+<th>API</th>
+<th>Core</th>
+<th>Note</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Types</td>
+<td><code>value_type</code>, <code>size_type</code>, <code>difference_type</code></td>
+<td>✓</td>
+<td>element/size/difference types</td>
+</tr>
+<tr>
+<td></td>
+<td><code>reference</code>, <code>const_reference</code>, <code>pointer</code>, <code>const_pointer</code></td>
+<td>later</td>
+<td>reference/pointer aliases</td>
+</tr>
+<tr>
+<td></td>
+<td><code>iterator</code>, <code>const_iterator</code>, <code>reverse_iterator</code>, <code>const_reverse_iterator</code></td>
+<td>later</td>
+<td>iterator types</td>
+</tr>
+<tr>
+<td>Construct</td>
+<td><code>std::array&lt;int, 3&gt; a{};</code></td>
+<td>✓</td>
+<td>value-initialized elements (<code>0</code> for <code>int</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>std::array&lt;int, 3&gt; a{1, 2, 3};</code></td>
+<td>✓</td>
+<td>aggregate initialization</td>
+</tr>
+<tr>
+<td></td>
+<td><code>auto b = a;</code></td>
+<td>✓</td>
+<td>copy: all <code>N</code> elements</td>
+</tr>
+<tr>
+<td></td>
+<td><code>b = a;</code></td>
+<td>✓</td>
+<td>copy assignment: all <code>N</code> elements</td>
+</tr>
+<tr>
+<td></td>
+<td><code>std::array a{1, 2, 3};</code>¹⁷</td>
+<td>later</td>
+<td>CTAD</td>
+</tr>
+<tr>
+<td>Size</td>
+<td><code>a.size()</code> / <code>a.empty()</code></td>
+<td>✓</td>
+<td>always <code>N</code>; <code>empty()</code> is <code>N == 0</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>a.max_size()</code></td>
+<td>later</td>
+<td>also <code>N</code></td>
+</tr>
+<tr>
+<td>Access</td>
+<td><code>a[i]</code> / <code>a.at(i)</code></td>
+<td>✓</td>
+<td>unchecked / checked</td>
+</tr>
+<tr>
+<td></td>
+<td><code>a.front()</code> / <code>a.back()</code></td>
+<td>✓</td>
+<td>requires <code>N &gt; 0</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>a.data()</code></td>
+<td>✓</td>
+<td>pointer to <code>N</code> contiguous elements</td>
+</tr>
+<tr>
+<td>Iterate</td>
+<td><code>a.begin()</code> / <code>a.end()</code></td>
+<td>✓</td>
+<td>half-open range; range-for preferred</td>
+</tr>
+<tr>
+<td></td>
+<td><code>a.cbegin()</code> / <code>a.cend()</code></td>
+<td>later</td>
+<td>const iteration</td>
+</tr>
+<tr>
+<td></td>
+<td><code>a.rbegin()</code> / <code>a.rend()</code> / <code>a.crbegin()</code> / <code>a.crend()</code></td>
+<td>later</td>
+<td>reverse iteration</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td><code>a.fill(x)</code></td>
+<td>✓</td>
+<td>assign <code>x</code> to every element</td>
+</tr>
+<tr>
+<td></td>
+<td><code>a.swap(b)</code></td>
+<td>later</td>
+<td>swap all elements</td>
+</tr>
+<tr>
+<td>Non-member</td>
+<td><code>std::get&lt;I&gt;(a)</code></td>
+<td>later</td>
+<td>compile-time index</td>
+</tr>
+<tr>
+<td></td>
+<td><code>std::tuple_size&lt;decltype(a)&gt;</code> / <code>std::tuple_element&lt;I, decltype(a)&gt;</code></td>
+<td>later</td>
+<td>compile-time traits</td>
+</tr>
+<tr>
+<td></td>
+<td>structured binding <code>auto [x, y, z] = a;</code>¹⁷</td>
+<td>later</td>
+<td>aggregate decomposition</td>
+</tr>
+<tr>
+<td>Compare</td>
+<td><code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td>
+<td>later</td>
+<td>lexicographical comparison</td>
+</tr>
+<tr>
+<td></td>
+<td><code>&lt;=&gt;</code>²⁰</td>
+<td>later</td>
+<td>three-way comparison</td>
+</tr>
+<tr>
+<td>Non-member</td>
+<td><code>std::swap(a, b)</code></td>
+<td>later</td>
+<td>same effect as member <code>swap</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>std::to_array(c_array)</code>²⁰</td>
+<td>later</td>
+<td>make an array from a C array</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not members:</strong> <code>push_back</code>, <code>pop_back</code>, <code>insert</code>, <code>erase</code>, <code>clear</code>, <code>resize</code>, <code>capacity</code>, <code>reserve</code>, and <code>shrink_to_fit</code> do not exist; <code>std::array</code> cannot change size.</p>
+<h2>4. Traps</h2>
+<h3>Trap 1 — default-initialized elements are not zeroed</h3>
+<pre data-lang="cpp"><code>std::array&lt;int, 3&gt; a;     // elements uninitialized
+std::array&lt;int, 3&gt; b{};   // elements value-initialized to 0</code></pre>
+<p><strong>Why:</strong> <code>std::array</code> is an aggregate; <code>a</code> default-initializes its elements, while <code>b{}</code> value-initializes them. Use <code>{}</code> when you need a known starting state.</p>
+<h3>Trap 2 — the size is compile-time, and there is no resize</h3>
+<pre data-lang="cpp"><code>int n = 3;
+std::array&lt;int, n&gt; a;      // error: n is not a constant expression
+
+std::array&lt;int, 3&gt; b{};
+b.push_back(4);            // error: no push_back</code></pre>
+<p><strong>Why:</strong> <code>N</code> is part of the type and cannot be read from a runtime variable; <code>std::array</code> has no dynamic growth. Use <code>std::vector</code> when the size changes at runtime.</p>
+<h3>Trap 3 — <code>operator[]</code> does not check bounds; <code>.at()</code> does</h3>
+<pre data-lang="cpp"><code>std::array&lt;int, 3&gt; a{1, 2, 3};
+std::cout &lt;&lt; a[3] &lt;&lt; '\n';      // UB: no bounds check
+std::cout &lt;&lt; a.at(3) &lt;&lt; '\n';   // throws std::out_of_range</code></pre>
+<p><strong>Why:</strong> <code>operator[]</code> assumes <code>0 &lt;= i &lt; N</code>; <code>.at()</code> checks and throws. Use <code>.at()</code> when the index is not proven valid.</p>
+<h2>5. Misc</h2>
+<ul>
+<li><code>std::array&lt;T, N&gt;</code> stores its <code>N</code> elements inline; it has no dynamic allocation of its own.</li>
+<li>Use <code>std::array</code> when the size is fixed at compile time; use <code>std::vector</code> when the size is a runtime property; use a raw array only at a C API boundary.</li>
+<li>Pass read-only arrays by <code>const std::array&lt;T, N&gt;&amp;</code>; by value only when you need an independent copy or intend to sink it.</li>
+<li>Copying or moving a <code>std::array</code> copies or moves all <code>N</code> elements; there is no buffer to steal, so large arrays should usually be passed by reference.</li>
+<li><code>a.fill(x)</code> assigns <code>x</code> to every element; <code>a.swap(b)</code> swaps all elements.</li>
+<li><code>std::get&lt;I&gt;(a)</code> provides a compile-time index; structured bindings (<code>auto [x, y, z] = a;</code>) decompose a fixed-size array.</li>
+<li><code>std::array&lt;T, 0&gt;</code> is valid: <code>size() == 0</code>, <code>empty()</code> is true, and <code>begin() == end()</code>; <code>front()</code>/<code>back()</code> remain invalid.</li>
+<li><code>std::array</code> is a contiguous range, so it can be viewed by <code>std::span</code> without copying.</li>
+<li><code>std::to_array</code> (C++20) creates a <code>std::array</code> from a C array when needed.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; output matches <code>size=3 sum=6 fill=7</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain why <code>std::array&lt;int, 3&gt; a;</code> is not zeroed while <code>std::array&lt;int, 3&gt; a{};</code> is.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Show the compile error for a runtime <code>N</code> and for <code>push_back</code>; explain why both fail.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3 and state when <code>.at()</code> is preferable to <code>operator[]</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Given three scenarios, choose <code>std::array</code>, <code>std::vector</code>, or a C array and justify each choice with one rule.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Write <code>template&lt;std::size_t N&gt; int sum(const std::array&lt;int, N&gt;&amp; a)</code> from scratch and explain the <code>const&amp;</code> and template parameter.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain the copy/move cost of <code>std::array</code> and why passing a large array by value is expensive.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain <code>std::get&lt;I&gt;</code>, <code>std::tuple_size</code>, and structured bindings for <code>std::array</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">State the exact type of <code>a.size()</code> and why <code>std::array</code> can be used with <code>std::span</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From memory, write one correct use of every API marked <strong>✓</strong> in the table; name the operations that do not exist on <code>std::array</code>.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: A-starter-array-001.md</span>
+  <span>Axis A · Starter · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

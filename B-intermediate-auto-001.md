@@ -11,13 +11,23 @@ last_reviewed: 2026-12-12
 
 **Axis B — Diagnose.** The core is reproducing the deduction traps and explaining the fix; the build example exists only to anchor the rules in compilable evidence.
 
-## 1. One-sentence definition
+## 1. Define
 
 `auto x = expr;` deduces `x`'s type by the rules for a by-value template parameter, so it drops the expression's reference-ness and top-level `const`/`volatile`; `auto&`, `const auto&`, and `auto&&` add a reference form, while `decltype(auto)` uses `decltype` rules instead of by-value deduction. A braced-init-list used with `=` is the special case that deduces `std::initializer_list<T>` (direct-list-init `auto x{1}` is `int` since C++17).
 
-## 2. Minimal runnable example
+## 2. Implement
 
-Write this from an empty file, predict every `static_assert` before compiling, then compile:
+Write a program that:
+
+1. declares `int i = 1`, `const int ci = 42`, and `int& ri = i`;
+2. initializes variables with `auto`, `auto&`, `const auto&`, `auto&&`, and both forms of `decltype(auto)` from those expressions;
+3. uses `static_assert` with `std::is_same_v` to prove the deduced type of every variable, including the reference and top-level `const` cases;
+4. distinguishes top-level from low-level `const` using `const int*` and `int* const`;
+5. deduces `std::initializer_list<int>` from `auto one = {1}` and `auto three = {1, 2, 3}`;
+6. shows that `auto` on `std::vector<bool>::operator[]` deduces the proxy type, while a `bool` variable receives a real copy;
+7. prints the values, list sizes, and the proxy/copy results.
+
+Reference implementation (write your own first):
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror auto_minimal.cpp -o auto_minimal
@@ -88,7 +98,20 @@ bit=1 real_bit=1
 
 The important lines are the `static_assert`s: each one is a claim about deduction, checked by the compiler rather than by inspection.
 
-## 3. Counterexamples / common traps
+## 3. Recite
+
+### Pick the form by intent
+
+| Intent | Write | Result |
+|---|---|---|
+| Plain value; copy is fine | `auto` | Drops references and top-level cv-qualifiers |
+| Mutate the original | `auto&` | Non-const lvalue reference; rejects rvalues |
+| Read without copying | `const auto&` | Binds lvalues and rvalues; no copy |
+| Forward / preserve value category | `auto&&` | Lvalue → `T&`, rvalue → `T&&` |
+| Preserve exact `decltype` semantics | `decltype(auto)` | May be a reference; lifetime must be proven |
+| Value that must stay const | `const auto` | Top-level const kept on the new object |
+
+## 4. Traps
 
 Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses (`<cassert>`, `<type_traits>`, `<vector>`, etc.). Do not just read these; compile them and observe.
 
@@ -190,18 +213,7 @@ static_assert(std::is_same_v<decltype(b), int&>);
 
 **Why:** an unparenthesized id-expression in `decltype` yields the declared type, while a parenthesized one yields a reference for an lvalue; the parentheses are the difference between a copy and a potentially dangling alias.
 
-## 4. Judgment rules
-
-### Pick the form by intent
-
-| Intent | Write | Result |
-|---|---|---|
-| Plain value; copy is fine | `auto` | Drops references and top-level cv-qualifiers |
-| Mutate the original | `auto&` | Non-const lvalue reference; rejects rvalues |
-| Read without copying | `const auto&` | Binds lvalues and rvalues; no copy |
-| Forward / preserve value category | `auto&&` | Lvalue → `T&`, rvalue → `T&&` |
-| Preserve exact `decltype` semantics | `decltype(auto)` | May be a reference; lifetime must be proven |
-| Value that must stay const | `const auto` | Top-level const kept on the new object |
+## 5. Misc
 
 ### Use `auto`
 
@@ -226,11 +238,11 @@ static_assert(std::is_same_v<decltype(b), int&>);
 - **Return types:** `auto` returns by value; `decltype(auto)` can return a reference. Never return a reference to a local or a temporary; for public functions, write the return type explicitly.
 - **Top-level vs low-level const:** `auto` drops top-level `const` (`const int` → `int`, `int* const` → `int*`) but preserves low-level `const` (`const int*` stays `const int*`). Write `const auto` if the new object must be const.
 
-## 5. Acceptance criteria
+### Assessment
 
 Review means re-performing these, not re-reading the card.
 
-- [ ] From an empty file, write `auto_minimal.cpp` without looking; before compiling, write down the deduced type of every `auto`/`decltype(auto)` line; compile with `-Wall -Wextra -Wpedantic -Werror`; all `static_assert`s pass and the output matches the expected output.
+- [ ] From an empty file, implement the numbered spec in section 2 without looking; before compiling, write down the deduced type of every `auto`/`decltype(auto)` line; compile with `-Wall -Wextra -Wpedantic -Werror`; all `static_assert`s pass and the output matches the expected output.
 - [ ] Explain in one sentence why `auto b = ci` loses `const` while `auto& d = ci` keeps it, and why `auto p = pc` keeps `const` when `pc` is `const int*`.
 - [ ] Reproduce Trap 1 and show the one-character fix; state whether `const auto&` would also fix it and why.
 - [ ] Reproduce Trap 2 and state two operations `std::vector<int>` supports that `std::initializer_list<int>` does not.

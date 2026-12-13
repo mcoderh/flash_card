@@ -11,15 +11,26 @@ last_reviewed: 2026-12-12
 
 **Axis B — Diagnose.** This card separates what the standard guarantees from what a particular implementation happens to do. Prerequisite: `A-starter-vector-001.md`, basic move semantics, and a sanitizer workflow.
 
-**Scope:** growth and capacity, reallocation and invalidation, `reserve` vs `resize`, moved-from state, `data()`, `vector<bool>`, and exception-safety/allocator caveats. **Out of scope:** writing an allocator, reverse-engineering a specific standard library, ABI details, and debug-mode internals.
+**Scope:** growth and capacity, reallocation and invalidation, `reserve` vs `resize`, moved-from state, `data()`/bounds, `vector<bool>`, `size_type` underflow, and exception-safety/allocator caveats. **Out of scope:** writing an allocator, reverse-engineering a specific standard library, ABI details, and debug-mode internals.
 
-## 1. One-sentence definition
+## 1. Define
 
 `std::vector` is a contiguous owning buffer with `size()` live elements and room for `capacity()` elements; the standard fixes contiguity, complexity, invalidation, and exception guarantees, while growth factor, exact capacity, object layout, and the exact contents of a moved-from vector are not portable contracts.
 
-## 2. Minimal runnable example
+## 2. Implement
 
-This is a probe, not production code. It asserts only portable guarantees and prints implementation-specific observations.
+Write a probe program that:
+
+1. appends 20 integers to an empty `std::vector<int>` and records `capacity()` each time it changes, then prints the capacity sequence;
+2. asserts contiguity for every element: `v.data() + i == &v[i]`;
+3. reserves capacity for 100, asserts that `size()` is still 0 and `capacity() >= 100`, then appends 50 elements while checking whether the `data()` pointer moves before capacity is exhausted;
+4. move-constructs a second vector from the first and records whether the destination reused the source buffer; then reuses the moved-from source safely;
+5. verifies that `std::vector<bool>::operator[]` returns the proxy type, that proxy assignment writes through, and that a `bool` copy does not;
+6. prints `sizeof(std::vector<int>)` and flags for the contiguity, reserve, move, and proxy observations.
+
+Assert only portable guarantees; print implementation-specific observations instead of asserting them.
+
+Reference implementation (write your own first):
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
@@ -105,7 +116,24 @@ vector_bool_proxy=yes
 
 If `capacities` starts `1 2 4 8 …` on your implementation, that is libstdc++'s growth policy, not a rule you may rely on. The guaranteed part is amortized O(1) `push_back`, not the exact sequence.
 
-## 3. Counterexamples / common traps
+## 3. Recite
+
+### Guaranteed vs implementation-specific
+
+| Property | Contract |
+|---|---|
+| Elements are contiguous | Guaranteed: `data() + i == &v[i]` |
+| `push_back` is amortized O(1) | Guaranteed |
+| Exact growth factor and capacity | Not specified |
+| `reserve(n)` → `capacity() >= n` | Guaranteed; exact `n` is not |
+| Reallocation invalidates all pointers/references/iterators | Guaranteed |
+| `clear()` keeps capacity | Guaranteed; it does not reallocate |
+| `shrink_to_fit()` reduces capacity | Non-binding request |
+| `vector<bool>` is a proxy specialization | Guaranteed |
+| `sizeof(vector)` and object layout | Implementation-defined |
+| Moved-from contents | Valid but unspecified |
+
+## 4. Traps
 
 ### Trap 1 — exact capacity is not a contract
 
@@ -199,7 +227,38 @@ v.emplace_back();      // reallocation prints "copy"
 
 **Why:** reallocation follows the `move_if_noexcept` policy: if `T` is copy-constructible and its move constructor can throw, the vector copies to preserve the strong guarantee. Mark moves `noexcept` when they cannot throw.
 
-### Trap 7 — `data()` is not an emptiness test
+### Trap 7 — `operator[]` and `data()` are unchecked; `data()` is not an emptiness test
+
+```cpp
+std::vector<int> v{1, 2, 3};
+std::cout << v[3] << '\n';      // UB: operator[] does not check
+std::cout << v.at(3) << '\n';   // throws std::out_of_range
+int* p = v.data();
+std::cout << p[3] << '\n';      // same out-of-bounds access
+```
+
+Complete ASan file:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    int* p = v.data();
+    std::cout << p[3] << '\n';   // heap-buffer-overflow
+}
+```
+
+```bash
+g++ -std=c++20 -g -fsanitize=address -fno-omit-frame-pointer \
+    vector_bounds_advanced.cpp -o vector_bounds_advanced
+./vector_bounds_advanced
+```
+
+ASan reports a heap-buffer-overflow. A hardened standard library may abort `v[3]` with an assertion before ASan sees it; that is a safety net, not a guarantee.
+
+`data()` is also not an emptiness test:
 
 ```cpp
 std::vector<int> v;
@@ -208,24 +267,19 @@ assert(v.empty());
 assert(v.data() != nullptr);   // true here; not guaranteed
 ```
 
-**Why:** `data()` may be non-null when `size() == 0` (for example after `reserve` or `clear`) and may be null for a default-constructed vector; use `empty()`. The valid range is `[data(), data() + size())`; writing at `data()[i]` for `i >= size()` is UB even if `i < capacity()`.
+**Why:** `operator[]` and `data()[i]` assume a valid index; `.at()` checks and throws. `data()` may be non-null when `size() == 0` (after `reserve` or `clear`), and may be null for a default-constructed vector; use `empty()`. The valid range is `[data(), data() + size())`; accessing beyond `size()` is UB even when `i < capacity()`.
 
-## 4. Judgment rules
+### Trap 8 — `size()` is unsigned; `size() - 1` wraps on an empty vector
 
-### Guaranteed vs implementation-specific
+```cpp
+std::vector<int> v;                              // empty
+std::vector<int>::size_type n = v.size() - 1;    // wraps
+assert(n == std::numeric_limits<std::vector<int>::size_type>::max());
+```
 
-| Property | Contract |
-|---|---|
-| Elements are contiguous | Guaranteed: `data() + i == &v[i]` |
-| `push_back` is amortized O(1) | Guaranteed |
-| Exact growth factor and capacity | Not specified |
-| `reserve(n)` → `capacity() >= n` | Guaranteed; exact `n` is not |
-| Reallocation invalidates all pointers/references/iterators | Guaranteed |
-| `clear()` keeps capacity | Guaranteed; it does not reallocate |
-| `shrink_to_fit()` reduces capacity | Non-binding request |
-| `vector<bool>` is a proxy specialization | Guaranteed |
-| `sizeof(vector)` and object layout | Implementation-defined |
-| Moved-from contents | Valid but unspecified |
+**Why:** `size()` returns an unsigned `size_type`, so `0 - 1` wraps instead of producing -1; a loop like `for (std::size_t i = 0; i < v.size() - 1; ++i)` then has a huge bound and indexes out of bounds. Fix with `!v.empty()`, `std::ssize(v)` (C++20, `<iterator>`), or `i + 1 < v.size()`.
+
+## 5. Misc
 
 ### Capacity and element lifetime
 
@@ -256,17 +310,18 @@ assert(v.data() != nullptr);   // true here; not guaranteed
 - Use `std::vector<char>` or `std::bitset` instead of `vector<bool>` when you need real element references or a contiguous bool array.
 - Do not cache `data()` or iterators across mutations; this is the most common production bug this card targets.
 
-## 5. Acceptance criteria
+### Assessment
 
 Review means re-performing these, not re-reading the card.
 
-- [ ] From an empty file, write the probe without looking; before compiling, label each printed line as a guarantee or an implementation observation; compile with `-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined`; the guarantees pass.
+- [ ] From an empty file, implement the probe spec in section 2 without looking; before compiling, label each printed line as a guarantee or an implementation observation; compile with `-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined`; the guarantees pass.
 - [ ] List five vector properties that are guaranteed and five that are implementation-specific or unspecified; no code may depend on the latter.
 - [ ] Reproduce Trap 2 under ASan; show the heap-use-after-free; fix it once with `reserve` and once by reacquiring the pointer.
 - [ ] Reproduce Trap 3; explain why `reserve(10)` leaves `size() == 0`, and why `data()[0]` can evade ASan while still being UB.
 - [ ] Demonstrate Trap 4: move a vector, then show valid reuse of the source without assuming it is empty.
 - [ ] Demonstrate Trap 5; explain why `bool&` fails, what the proxy does on assignment, and when to use `vector<char>` or `bitset` instead.
 - [ ] Reproduce Trap 6; explain `move_if_noexcept` and the strong guarantee, then change the move to `noexcept` and show the output change.
-- [ ] Explain Trap 7 and the difference between `size()`, `capacity()`, `data()`, and `empty()`.
+- [ ] Reproduce Trap 7: show `v[3]` is UB, `.at(3)` throws, and `data()[3]` triggers ASan; explain why `data()` cannot test emptiness.
+- [ ] Reproduce Trap 8 on an empty vector and show two correct fixes: an `empty()` check, and either `std::ssize(v)` or an `i + 1 < v.size()` loop.
 - [ ] Review a function that caches `data()` or an iterator across `push_back`; identify the invalidation bug and propose the fix.
 - [ ] 20-minute closed-book: write a capacity-growth probe and a move-steal probe that print observations without asserting non-portable behavior.

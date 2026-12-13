@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing a sequence container</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis C · Intermediate</div>
+  <h1>Choosing a sequence container</h1>
+  <div class="meta"><span><b>Axis</b> C</span><span><b>Difficulty</b> Intermediate</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-12</span><span><b>Syntax</b> <code>std::vector / std::array / std::span</code></span></div>
+</header>
+<p><strong>Axis C — Judge.</strong> Prerequisite: <code>A-starter-vector-001.md</code> for <code>vector</code> usage. Scope: choosing among <code>std::vector</code>, <code>std::array</code>, <code>std::string</code>, <code>std::deque</code>, <code>std::list</code>, <code>std::span</code>, and <code>std::string_view</code>; pass/return conventions; when <code>vector</code> is the wrong default. Out of scope: associative-container APIs beyond the key-lookup contrast, allocators, implementation details, and the full API of each container.</p>
+<h2>1. Define</h2>
+<p>Choose a sequence container from ownership, size flexibility, access/mutation pattern, and interface: <code>vector</code> is the default owning dynamic sequence, <code>array</code> is fixed-size and inline, <code>string</code> is text, <code>deque</code> is double-ended, <code>list</code> is stable-node, and <code>span</code>/<code>string_view</code> are non-owning views.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>defines <code>sum(std::span&lt;const int&gt;)</code> to add any contiguous range of <code>int</code> values without copying;</li>
+<li>creates a <code>std::vector&lt;int&gt;</code> from <code>{1, 2, 3}</code> and a <code>std::array&lt;int, 3&gt;</code> from <code>{4, 5, 6}</code>;</li>
+<li>calls <code>sum</code> with both containers and asserts the results are 6 and 15;</li>
+<li>creates a <code>std::string</code> containing <code>"vector"</code> and a <code>std::string_view</code> over it; asserts the size is 6 and the view compares equal to the text;</li>
+<li>uses <code>static_assert</code> to verify the vector, array, and string-view types;</li>
+<li>prints the text and the combined sum, which should be <code>vector 21</code>.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    container_minimal.cpp -o container_minimal
+./container_minimal</code></pre>
+<pre data-lang="cpp"><code>// container_minimal.cpp
+#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;span&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+int sum(std::span&lt;const int&gt; xs) {
+    int total = 0;
+    for (int x : xs) total += x;
+    return total;
+}
+
+int main() {
+    std::vector&lt;int&gt; dynamic{1, 2, 3};
+    std::array&lt;int, 3&gt; fixed{4, 5, 6};
+    std::string text = "vector";
+    std::string_view view = text;
+
+    assert(sum(dynamic) == 6);
+    assert(sum(fixed) == 15);
+    assert(text.size() == 6);
+    assert(view == "vector");
+
+    static_assert(std::is_same_v&lt;decltype(dynamic), std::vector&lt;int&gt;&gt;);
+    static_assert(std::is_same_v&lt;decltype(fixed), std::array&lt;int, 3&gt;&gt;);
+    static_assert(std::is_same_v&lt;decltype(view), std::string_view&gt;);
+
+    std::cout &lt;&lt; text &lt;&lt; ' ' &lt;&lt; sum(dynamic) + sum(fixed) &lt;&lt; '\n';
+}</code></pre>
+<p>Expected output:</p>
+<pre data-lang="text"><code>vector 21</code></pre>
+<p>The point is not that <code>span</code> is always better. The point is that one non-owning function signature covers <code>vector</code> and <code>array</code>, while <code>dynamic</code> and <code>fixed</code> still own their elements.</p>
+<h2>3. Recite</h2>
+<h3>Choose by requirement</h3>
+<table>
+<thead><tr>
+<th>Requirement</th>
+<th>Choose</th>
+<th>Why</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Runtime-sized owning sequence; default</td>
+<td><code>std::vector&lt;T&gt;</code></td>
+<td>Contiguous, amortized growth, cache-friendly</td>
+</tr>
+<tr>
+<td>Fixed size known at compile time</td>
+<td><code>std::array&lt;T, N&gt;</code></td>
+<td>Size is part of the type; no dynamic allocation</td>
+</tr>
+<tr>
+<td>Text and characters</td>
+<td><code>std::string</code></td>
+<td>Owns characters; text operations and C interop</td>
+</tr>
+<tr>
+<td>Non-owning contiguous ints/objects</td>
+<td><code>std::span&lt;T&gt;</code></td>
+<td>Pointer + length; no copy, no ownership</td>
+</tr>
+<tr>
+<td>Non-owning text</td>
+<td><code>std::string_view</code></td>
+<td>No copy, no ownership; valid only while the string lives</td>
+</tr>
+<tr>
+<td>Push/pop at both ends</td>
+<td><code>std::deque&lt;T&gt;</code></td>
+<td>O(1) at both ends; segmented storage</td>
+</tr>
+<tr>
+<td>Stable iterators/references; splice</td>
+<td><code>std::list&lt;T&gt;</code></td>
+<td>Stable nodes; poor locality and no random access</td>
+</tr>
+<tr>
+<td>Key-based lookup</td>
+<td><code>std::map</code>/<code>std::unordered_map</code></td>
+<td>Not a sequence container; ordered/average-O(1) lookup</td>
+</tr>
+<tr>
+<td>C API boundary</td>
+<td><code>.data()</code> + <code>.size()</code> or <code>span</code></td>
+<td>The API speaks pointer + length</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Traps</h2>
+<h3>Trap 1 — <code>vector</code> for a compile-time fixed size</h3>
+<pre data-lang="cpp"><code>std::array&lt;int, 3&gt; fixed{1, 2, 3};   // size is part of the type
+std::vector&lt;int&gt; dynamic(3);          // runtime size; owns a heap buffer</code></pre>
+<p><strong>Why:</strong> <code>array</code> is the better expression of a fixed, compile-time size and needs no dynamic allocation; use <code>vector</code> when the size is a runtime property or must grow. This is a design trap, not a crash.</p>
+<h3>Trap 2 — passing by value when you mean "read-only"</h3>
+<pre data-lang="cpp"><code>int sum_copy(std::vector&lt;int&gt; xs);              // copies every element
+int sum_ref(const std::vector&lt;int&gt;&amp; xs);        // no copy
+int sum_span(std::span&lt;const int&gt; xs);          // no copy, any contiguous ints</code></pre>
+<p><strong>Why:</strong> by-value means "I need an independent copy or I intend to sink it"; <code>const&amp;</code> means "read this concrete type"; <code>span&lt;const T&gt;</code> means "read any contiguous sequence" without taking ownership.</p>
+<h3>Trap 3 — returning a view to a local temporary</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;span&gt;
+#include &lt;vector&gt;
+
+std::span&lt;const int&gt; bad() {
+    std::vector&lt;int&gt; v{1, 2, 3};
+    return v;          // span to a destroyed vector
+}
+
+int main() {
+    auto xs = bad();
+    std::cout &lt;&lt; xs[0] &lt;&lt; '\n';
+}</code></pre>
+<pre data-lang="bash"><code>g++ -std=c++20 -g -fsanitize=address -fno-omit-frame-pointer \
+    container_span.cpp -o container_span
+./container_span</code></pre>
+<p>ASan reports a heap-use-after-free.</p>
+<p><strong>Why:</strong> <code>span</code> is a pointer plus a length, not an owner; return the <code>vector</code> itself (by value) or ensure the owner outlives the span. The same rule applies to <code>string_view</code> returned from a local <code>string</code>.</p>
+<h3>Trap 4 — choosing <code>list</code> just because it is a linked list</h3>
+<pre data-lang="cpp"><code>std::list&lt;int&gt; xs{1, 2, 3};
+int total = 0;
+for (int x : xs) total += x;   // pointer chasing, cache-unfriendly</code></pre>
+<p><strong>Why:</strong> <code>list</code> wins when you need stable iterators/references or <code>splice</code>; it loses on traversal and random access. <code>vector</code> is usually faster for ordinary iteration and should be the default until a measured requirement says otherwise.</p>
+<h3>Trap 5 — scanning a vector for a key</h3>
+<pre data-lang="cpp"><code>std::vector&lt;std::pair&lt;int, std::string&gt;&gt; rows; // linear search
+std::map&lt;int, std::string&gt; by_id;              // keyed lookup</code></pre>
+<p><strong>Why:</strong> <code>map</code>/<code>unordered_map</code> are not sequence containers; choose them when the access pattern is key-based, not positional. A vector scan is linear and loses as the table grows.</p>
+<h3>Trap 6 — C arrays at an internal boundary</h3>
+<pre data-lang="cpp"><code>void c_api(const int* p, std::size_t n);   // required by a C API
+std::array&lt;int, 3&gt; a{1, 2, 3};
+c_api(a.data(), a.size());</code></pre>
+<p><strong>Why:</strong> use <code>array</code>/<code>span</code> inside C++ and pass pointer + length only at the C API boundary; a raw array does not carry its size and decays to a pointer.</p>
+<h2>5. Misc</h2>
+<h3>Default and ownership</h3>
+<ul>
+<li>Start with <code>std::vector</code> unless a specific requirement contradicts it; choose <code>list</code>/<code>deque</code> only for a concrete reason, not by name.</li>
+<li><code>vector</code>, <code>array</code>, <code>string</code>, <code>deque</code>, and <code>list</code> own their elements. <code>span</code> and <code>string_view</code> do not.</li>
+<li><code>std::array</code> owns its elements inline; it has no dynamic allocation of its own.</li>
+<li>A view must never outlive its owner. Do not return a <code>span</code>/<code>string_view</code> to a local or temporary.</li>
+<li><code>vector&lt;bool&gt;</code> is a packed proxy specialization, not a general bool container; use <code>std::vector&lt;char&gt;</code> for byte elements or <code>std::bitset</code> for fixed-size bits.</li>
+</ul>
+<h3>Pass and return</h3>
+<ul>
+<li>Read-only concrete <code>vector&lt;T&gt;</code>: <code>const std::vector&lt;T&gt;&amp;</code>.</li>
+<li>Mutating <code>vector&lt;T&gt;</code>: <code>std::vector&lt;T&gt;&amp;</code>.</li>
+<li>Need an independent copy or intend to sink: pass by value.</li>
+<li>Read-only generic contiguous data: <code>std::span&lt;const T&gt;</code>.</li>
+<li>Mutating generic contiguous data: <code>std::span&lt;T&gt;</code>.</li>
+<li>Read-only text: <code>std::string_view</code>.</li>
+<li>Return owning containers by value; return a view only when the owner provably outlives the view.</li>
+</ul>
+<h3>When <code>vector</code> is the wrong default</h3>
+<ul>
+<li>Fixed compile-time size: <code>array</code>.</li>
+<li>Text: <code>string</code>.</li>
+<li>Both-end insertion/removal: <code>deque</code>.</li>
+<li>Stable iterators/references or splice: <code>list</code>.</li>
+<li>Key lookup: <code>map</code>/<code>unordered_map</code>.</li>
+<li>Non-owning view: <code>span</code>/<code>string_view</code>.</li>
+<li>C API boundary: pointer + length, with <code>array</code>/<code>span</code> at the C++ side.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror</code>; output matches <code>vector 21</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Given six scenarios, choose among <code>vector</code>, <code>array</code>, <code>string</code>, <code>deque</code>, <code>list</code>, <code>span</code>, and <code>map</code>; justify each with one rule from the table.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain which types own their elements and which are non-owning views; state the lifetime rule for views.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2 and explain the difference between by-value, <code>const&amp;</code>, and <code>std::span&lt;const T&gt;</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3 under ASan; fix it by returning the owner or ensuring the owner outlives the span.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain when <code>list</code> or <code>deque</code> beats <code>vector</code>, and when <code>vector</code> wins despite the asymptotic complexity of the alternative.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Rewrite <code>int sum(const std::vector&lt;int&gt;&amp;)</code> as <code>int sum(std::span&lt;const int&gt;)</code>; state what new callers it accepts and what it gives up.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">State three cases where <code>std::span</code> or <code>std::string_view</code> is the wrong tool.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Decide between <code>std::string</code> and <code>std::vector&lt;char&gt;</code> for three text/byte scenarios.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">10-minute closed-book: implement <code>sum(std::span&lt;const int&gt;)</code> and call it with both a <code>vector</code> and an <code>array</code>.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: C-intermediate-container-001.md</span>
+  <span>Axis C · Intermediate · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

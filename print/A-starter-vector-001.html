@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::vector — owning dynamic array</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis A · Starter</div>
+  <h1>std::vector — owning dynamic array</h1>
+  <div class="meta"><span><b>Axis</b> A</span><span><b>Difficulty</b> Starter</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-12</span><span><b>Syntax</b> <code>std::vector</code></span></div>
+</header>
+<p><strong>Axis A — Build.</strong> Scope: <code>std::vector&lt;int&gt;</code> as an owning sequence — construction, <code>size</code>/<code>empty</code>, <code>capacity</code>/<code>reserve</code>, <code>push_back</code>/<code>pop_back</code>, <code>resize</code>/<code>clear</code>, <code>operator[]</code>/<code>.at()</code>/<code>front</code>/<code>back</code>/<code>data</code>, range-for/<code>begin</code>/<code>end</code>, and copy/move. Container choice among STL types is a separate card: <code>C-intermediate-container-001.md</code>. Out of scope: <code>insert</code>/<code>erase</code>, reverse iterators, <code>emplace_back</code>, growth-factor details, and template internals. Brief answers for physical-card prompts cover <code>size() - 1</code>, <code>vector&lt;bool&gt;</code>, allocators, exception safety, ABI/layout, and debug tooling.</p>
+<h2>1. Define</h2>
+<p><code>std::vector&lt;T&gt;</code> is a contiguous, dynamically sized sequence that owns its elements: it keeps <code>size()</code> live elements in a block with room for <code>capacity()</code> elements, grows by allocating a larger block and moving the elements into it when needed, and destroys the elements and frees the block in its destructor.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>creates an empty <code>std::vector&lt;int&gt;</code> and confirms <code>empty()</code> and <code>size() == 0</code>;</li>
+<li>creates a second vector from <code>{4, 5, 6}</code> and confirms its size and last element;</li>
+<li>appends <code>10</code>, <code>20</code>, <code>30</code> to the first vector, confirms the size, reads the first and last elements, and sums all elements with a range-for;</li>
+<li>overwrites the middle element with <code>21</code>;</li>
+<li>reserves capacity for 10 elements, confirms <code>capacity() &gt;= 10</code> while <code>size()</code> is still 3;</li>
+<li>clears the vector, confirms it is empty, and confirms capacity was not reduced;</li>
+<li>uses <code>static_assert</code> to verify the element type, the size type, and the reference type returned by <code>operator[]</code> and <code>.at()</code>;</li>
+<li>prints the final size and emptiness.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined vector_minimal.cpp -o vector_minimal
+./vector_minimal</code></pre>
+<pre data-lang="cpp"><code>// vector_minimal.cpp
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v;                 // empty
+    assert(v.empty());
+    assert(v.size() == 0);
+
+    std::vector&lt;int&gt; w{4, 5, 6};        // initializer-list construction
+    assert(w.size() == 3);
+    assert(w[2] == 6);
+
+    v.push_back(10);
+    v.push_back(20);
+    v.push_back(30);
+    assert(v.size() == 3);
+    assert(v[0] == 10);
+    assert(v.at(2) == 30);
+
+    int sum = 0;
+    for (int x : v) sum += x;
+    assert(sum == 60);
+
+    v[1] = 21;
+    assert(v[1] == 21);
+
+    v.reserve(10);
+    assert(v.capacity() &gt;= 10);
+    assert(v.size() == 3);
+
+    v.clear();
+    assert(v.empty());
+    assert(v.size() == 0);
+    assert(v.capacity() &gt;= 10);         // clear() keeps capacity
+
+    static_assert(std::is_same_v&lt;std::vector&lt;int&gt;::value_type, int&gt;);
+    static_assert(std::is_same_v&lt;decltype(v.size()), std::vector&lt;int&gt;::size_type&gt;);
+    static_assert(std::is_same_v&lt;decltype(v[0]), int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(v.at(0)), int&amp;&gt;);
+
+    std::cout &lt;&lt; "size=" &lt;&lt; v.size() &lt;&lt; '\n';
+    std::cout &lt;&lt; "empty=" &lt;&lt; std::boolalpha &lt;&lt; v.empty() &lt;&lt; '\n';
+}</code></pre>
+<p>Expected output:</p>
+<pre data-lang="text"><code>size=0
+empty=true</code></pre>
+<p>The <code>static_assert</code>s verify the types; the <code>assert</code>s verify behavior. <code>size() == 0</code> and <code>empty() == true</code> after <code>clear()</code> are the visible final state.</p>
+<h2>3. Recite</h2>
+<p>This is the complete member/non-member map for <code>std::vector&lt;T&gt;</code>; the <strong>Core</strong> column marks the starter subset. Anything marked <strong>later</strong> is deliberately deferred.</p>
+<table>
+<thead><tr>
+<th>Group</th>
+<th>API</th>
+<th>Core</th>
+<th>Note</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Types</td>
+<td><code>value_type</code>, <code>size_type</code></td>
+<td>✓</td>
+<td>element and size types used in signatures</td>
+</tr>
+<tr>
+<td></td>
+<td><code>reference</code>, <code>const_reference</code>, <code>pointer</code>, <code>const_pointer</code>, <code>difference_type</code>, <code>allocator_type</code></td>
+<td>later</td>
+<td>reference/pointer/iterator plumbing</td>
+</tr>
+<tr>
+<td></td>
+<td><code>iterator</code>, <code>const_iterator</code>, <code>reverse_iterator</code>, <code>const_reverse_iterator</code></td>
+<td>later</td>
+<td>iterator types</td>
+</tr>
+<tr>
+<td>Construct</td>
+<td><code>vector()</code></td>
+<td>✓</td>
+<td>empty</td>
+</tr>
+<tr>
+<td></td>
+<td><code>vector(n)</code></td>
+<td>✓</td>
+<td><code>n</code> value-initialized elements (<code>0</code> for <code>int</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>vector(n, x)</code></td>
+<td>✓</td>
+<td><code>n</code> copies of <code>x</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>vector{1, 2, 3}</code>¹¹</td>
+<td>✓</td>
+<td>initializer-list construction</td>
+</tr>
+<tr>
+<td></td>
+<td><code>vector(first, last)</code></td>
+<td>later</td>
+<td>copy a range</td>
+</tr>
+<tr>
+<td></td>
+<td><code>vector(const vector&amp;)</code> / <code>vector(vector&amp;&amp;)</code>¹¹</td>
+<td>✓</td>
+<td>copy is O(n); move is cheap</td>
+</tr>
+<tr>
+<td></td>
+<td>allocator-aware constructors¹¹</td>
+<td>later</td>
+<td>allocator-extended copy/move; basic allocator args are C++98</td>
+</tr>
+<tr>
+<td>Assign</td>
+<td><code>operator=(const vector&amp;)</code> / <code>operator=(vector&amp;&amp;)</code>¹¹</td>
+<td>✓</td>
+<td>copy/move replacement</td>
+</tr>
+<tr>
+<td></td>
+<td><code>operator=(initializer_list)</code>¹¹</td>
+<td>later</td>
+<td>replace contents from a list</td>
+</tr>
+<tr>
+<td></td>
+<td><code>assign(n, x)</code> / <code>assign(first, last)</code> / <code>assign(ilist)</code>¹¹</td>
+<td>later</td>
+<td>replace all contents</td>
+</tr>
+<tr>
+<td></td>
+<td><code>get_allocator()</code></td>
+<td>later</td>
+<td>allocator access</td>
+</tr>
+<tr>
+<td>Access</td>
+<td><code>at(i)</code></td>
+<td>✓</td>
+<td>checked; throws <code>std::out_of_range</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>v[i]</code></td>
+<td>✓</td>
+<td>unchecked</td>
+</tr>
+<tr>
+<td></td>
+<td><code>front()</code> / <code>back()</code></td>
+<td>✓</td>
+<td>requires a non-empty vector</td>
+</tr>
+<tr>
+<td></td>
+<td><code>data()</code></td>
+<td>✓</td>
+<td>pointer to <code>size()</code> contiguous elements</td>
+</tr>
+<tr>
+<td>Iterate</td>
+<td><code>begin()</code> / <code>end()</code></td>
+<td>✓</td>
+<td>half-open range; range-for preferred</td>
+</tr>
+<tr>
+<td></td>
+<td><code>cbegin()</code> / <code>cend()</code>¹¹</td>
+<td>later</td>
+<td>const iteration</td>
+</tr>
+<tr>
+<td></td>
+<td><code>rbegin()</code> / <code>rend()</code> / <code>crbegin()</code> / <code>crend()</code>¹¹</td>
+<td>later</td>
+<td><code>rbegin</code>/<code>rend</code> are C++98; <code>crbegin</code>/<code>crend</code> are C++11</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td><code>empty()</code> / <code>size()</code></td>
+<td>✓</td>
+<td>live elements; <code>size_type</code> is unsigned</td>
+</tr>
+<tr>
+<td></td>
+<td><code>capacity()</code> / <code>reserve(n)</code></td>
+<td>✓</td>
+<td><code>reserve</code> changes capacity, not size</td>
+</tr>
+<tr>
+<td></td>
+<td><code>max_size()</code></td>
+<td>later</td>
+<td>implementation limit</td>
+</tr>
+<tr>
+<td></td>
+<td><code>shrink_to_fit()</code>¹¹</td>
+<td>✓</td>
+<td>non-binding request to reduce capacity</td>
+</tr>
+<tr>
+<td>Modify</td>
+<td><code>push_back(x)</code></td>
+<td>✓</td>
+<td>append; may reallocate</td>
+</tr>
+<tr>
+<td></td>
+<td><code>pop_back()</code></td>
+<td>✓</td>
+<td>requires a non-empty vector</td>
+</tr>
+<tr>
+<td></td>
+<td><code>resize(n)</code> / <code>resize(n, x)</code></td>
+<td>✓</td>
+<td>change size; value-initialize or copy</td>
+</tr>
+<tr>
+<td></td>
+<td><code>clear()</code></td>
+<td>✓</td>
+<td>size 0; keeps capacity</td>
+</tr>
+<tr>
+<td></td>
+<td><code>insert(pos, value)</code> / <code>insert(pos, count, value)</code></td>
+<td>later</td>
+<td>shifts elements; invalidation rules</td>
+</tr>
+<tr>
+<td></td>
+<td><code>insert(pos, first, last)</code> / <code>insert(pos, ilist)</code>¹¹</td>
+<td>later</td>
+<td>range insertion; returns iterator since C++11</td>
+</tr>
+<tr>
+<td></td>
+<td><code>emplace(pos, args...)</code>¹¹</td>
+<td>later</td>
+<td>construct in place; returns iterator since C++17</td>
+</tr>
+<tr>
+<td></td>
+<td><code>erase(pos)</code> / <code>erase(first, last)</code></td>
+<td>later</td>
+<td>shifts elements; returns iterator since C++11</td>
+</tr>
+<tr>
+<td></td>
+<td><code>emplace_back(args...)</code>¹¹</td>
+<td>later</td>
+<td>construct in place; returns reference since C++17</td>
+</tr>
+<tr>
+<td></td>
+<td><code>swap(other)</code></td>
+<td>later</td>
+<td>O(1) buffer swap</td>
+</tr>
+<tr>
+<td>Compare</td>
+<td><code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td>
+<td>later</td>
+<td>lexicographical comparison</td>
+</tr>
+<tr>
+<td></td>
+<td><code>&lt;=&gt;</code>²⁰</td>
+<td>later</td>
+<td>three-way comparison</td>
+</tr>
+<tr>
+<td>Non-member</td>
+<td><code>std::swap(a, b)</code></td>
+<td>later</td>
+<td>same effect as member <code>swap</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>std::erase(v, x)</code> / <code>std::erase_if(v, pred)</code>²⁰</td>
+<td>later</td>
+<td>erase helpers</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Superscripts</strong> mark the standard that introduced the form: ¹¹ = C++11, ²⁰ = C++20. Unmarked forms are C++98/03. Signature-only changes (return types) are noted in the Note column.</p>
+<p><strong>Not members:</strong> <code>sort</code>, <code>find</code>, and <code>lower_bound</code> live in <code>&lt;algorithm&gt;</code> (or <code>std::ranges</code> later). <strong>Not this table:</strong> <code>vector&lt;bool&gt;</code> is a packed proxy specialization, not a normal <code>vector&lt;T&gt;</code>.</p>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete. Compile the complete ones and observe the failure; do not just read the explanation.</p>
+<h3>Trap 1 — accessing an empty vector</h3>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v;
+std::cout &lt;&lt; v.front() &lt;&lt; '\n';   // UB: v is empty
+v.pop_back();                     // UB: v is empty</code></pre>
+<p>Correct pattern:</p>
+<pre data-lang="cpp"><code>if (!v.empty()) {
+    std::cout &lt;&lt; v.front() &lt;&lt; ' ' &lt;&lt; v.back() &lt;&lt; '\n';
+    v.pop_back();
+}</code></pre>
+<p><strong>Why:</strong> <code>front()</code>, <code>back()</code>, and <code>pop_back()</code> require <code>!empty()</code>; violating that precondition is undefined behavior. Guard the operation with <code>empty()</code> or prove the vector is non-empty.</p>
+<h3>Trap 2 — copying a vector copies every element</h3>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v{1, 2, 3};
+std::vector&lt;int&gt; w = v;   // deep copy: O(n)
+w[0] = 99;
+assert(v[0] == 1);        // original unchanged
+assert(w[0] == 99);</code></pre>
+<p><strong>Why:</strong> <code>std::vector</code> has value semantics; its copy constructor allocates a new buffer and copies every element. Passing a vector by value does the same thing; the parameter-passing rules are in <code>C-intermediate-container-001.md</code>.</p>
+<h3>Trap 3 — <code>vector&lt;bool&gt;</code> is a proxy specialization</h3>
+<pre data-lang="cpp"><code>std::vector&lt;bool&gt; bits{true, false};
+// bool&amp; r = bits[0];                  // error: proxy, not bool&amp;
+std::vector&lt;bool&gt;::reference x = bits[0];
+x = false;                              // writes through
+bool value = bits[0];                   // real bool copy
+assert(bits[0] == false);
+assert(value == false);</code></pre>
+<p><strong>Why:</strong> <code>vector&lt;bool&gt;</code> packs bits; <code>operator[]</code> returns a proxy class, not <code>bool&amp;</code>. Use <code>bool</code> when you need a value, <code>std::vector&lt;char&gt;</code> for byte elements, or <code>std::bitset</code> for fixed-size bits.</p>
+<h2>5. Misc</h2>
+<p>Container choice is a separate card: <code>C-intermediate-container-001.md</code>; implementation traps are in <code>B-advanced-vector-002.md</code>. The rules below are specific to using <code>vector</code> once you have chosen it.</p>
+<h3>Access and traverse</h3>
+<ul>
+<li><code>v[i]</code> is unchecked; use it only when you have proven <code>0 &lt;= i &lt; v.size()</code>. Otherwise <code>v.at(i)</code> checks and throws <code>std::out_of_range</code>.</li>
+<li>Check <code>!v.empty()</code> before <code>v.front()</code>, <code>v.back()</code>, or any <code>size() - 1</code> arithmetic.</li>
+<li>Prefer range-for for whole-container traversal: <code>for (const int&amp; x : v)</code> to read without copies; <code>for (int&amp; x : v)</code> to mutate.</li>
+<li>Use an index loop only when you need the index or a non-default step. For a reverse loop, use <code>std::ssize(v)</code> or reverse iterators, not <code>v.size() - 1</code> on an unchecked vector.</li>
+</ul>
+<h3>Size, capacity, and lifetime</h3>
+<ul>
+<li><code>size()</code> is the number of live elements; <code>capacity()</code> is how many could fit before reallocation. Only indices below <code>size()</code> are valid.</li>
+<li><code>reserve(n)</code> changes capacity, not size; use it before a known number of <code>push_back</code> calls to avoid repeated reallocations.</li>
+<li><code>resize(n)</code> changes <code>size()</code>: it appends value-initialized elements (<code>0</code> for <code>int</code>) or copies of a supplied value, and destroys elements when shrinking. <code>reserve(n)</code> only changes capacity.</li>
+<li><code>clear()</code> destroys all elements and leaves capacity unchanged; <code>shrink_to_fit()</code> is a non-binding request to reduce capacity.</li>
+<li>Copying is O(n); moving is cheap and leaves the source valid but unspecified (usually empty). Do not keep using a moved-from vector except to assign, clear, or destroy it.</li>
+<li>Do not keep a reference or pointer to an element across <code>push_back</code>, <code>reserve</code>, or <code>resize</code>: the buffer may move. This is iterator invalidation; treat it as an advanced topic for now.</li>
+</ul>
+<h3>Physical-card extras</h3>
+<ul>
+<li><strong><code>size() - 1</code>:</strong> <code>size()</code> returns an unsigned <code>size_type</code>; on an empty vector, <code>v.size() - 1</code> wraps to the largest value. Check <code>!v.empty()</code>, use <code>std::ssize(v)</code> (C++20), or write <code>i + 1 &lt; v.size()</code>.</li>
+<li><strong>Allocators:</strong> <code>vector</code> allocates through its allocator (<code>std::allocator&lt;T&gt;</code> by default). Stateful allocator propagation is advanced; do not assume a custom allocator behaves like <code>std::allocator</code>.</li>
+<li><strong>Exception safety:</strong> <code>push_back</code> and <code>reserve</code> provide the strong guarantee except when a non-CopyInsertable <code>T</code> has a throwing move constructor. Reallocation uses <code>move_if_noexcept</code> to choose copy vs move.</li>
+<li><strong>ABI/layout:</strong> <code>sizeof(vector)</code> and the object layout are implementation-defined; do not <code>memcpy</code>, <code>memset</code>, or reinterpret a vector.</li>
+<li><strong>Debug tooling:</strong> ASan/UBSan and debug-mode library assertions can catch some invalid accesses; they are tooling, not language guarantees.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; predict every assertion and the output; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; all assertions pass and the output matches.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain the difference between <code>size()</code> and <code>capacity()</code>, and state exactly what <code>reserve(10)</code>, <code>clear()</code>, and <code>shrink_to_fit()</code> do to each.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 1: call <code>front()</code>, <code>back()</code>, or <code>pop_back()</code> on an empty vector on paper; explain the undefined behavior and show the <code>!empty()</code> guard.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2 and explain why <code>w[0] = 99</code> does not change <code>v</code>, and why passing a vector by value is expensive.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; explain why <code>bool&amp;</code> fails, what the proxy does on assignment, and when to use <code>vector&lt;char&gt;</code> or <code>bitset</code> instead.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">State the precondition for <code>v[i]</code> and what <code>.at(i)</code> does when it fails; the ASan bounds demonstration is in <code>B-advanced-vector-002.md</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">State one case where <code>vector</code> is the wrong container and name the alternative; the full decision table lives in <code>C-intermediate-container-001.md</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">In a real program, find an unchecked <code>v[i]</code> whose index is not proven valid; replace it with <code>.at(i)</code> or add the proof.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">State the exact type of <code>v.size()</code> and why it is unsigned; the <code>size() - 1</code> underflow trap is in <code>B-advanced-vector-002.md</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">10-minute closed-book exercise: read integers into a vector, print their sum, minimum, and maximum, and handle empty input without reading <code>v[0]</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From memory, write one correct use of every API marked <strong>✓</strong> in the table; name the operations marked <strong>later</strong>, explain why they are deferred, and explain the difference between <code>resize</code> and <code>reserve</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Answer every prompt on the physical card from memory; the traps and Miscellaneous extras cover <code>size() - 1</code>, <code>vector&lt;bool&gt;</code>, allocators, exception safety, ABI/layout, and debug tooling.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: A-starter-vector-001.md</span>
+  <span>Axis A · Starter · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

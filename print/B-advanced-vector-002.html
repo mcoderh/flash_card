@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::vector — internals</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis B · Advanced</div>
+  <h1>std::vector — internals</h1>
+  <div class="meta"><span><b>Axis</b> B</span><span><b>Difficulty</b> Advanced</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-12</span><span><b>Syntax</b> <code>std::vector</code></span></div>
+</header>
+<p><strong>Axis B — Diagnose.</strong> This card separates what the standard guarantees from what a particular implementation happens to do. Prerequisite: <code>A-starter-vector-001.md</code>, basic move semantics, and a sanitizer workflow.</p>
+<p><strong>Scope:</strong> growth and capacity, reallocation and invalidation, <code>reserve</code> vs <code>resize</code>, moved-from state, <code>data()</code>/bounds, <code>vector&lt;bool&gt;</code>, <code>size_type</code> underflow, and exception-safety/allocator caveats. <strong>Out of scope:</strong> writing an allocator, reverse-engineering a specific standard library, ABI details, and debug-mode internals.</p>
+<h2>1. Define</h2>
+<p><code>std::vector</code> is a contiguous owning buffer with <code>size()</code> live elements and room for <code>capacity()</code> elements; the standard fixes contiguity, complexity, invalidation, and exception guarantees, while growth factor, exact capacity, object layout, and the exact contents of a moved-from vector are not portable contracts.</p>
+<h2>2. Implement</h2>
+<p>Write a probe program that:</p>
+<ol>
+<li>appends 20 integers to an empty <code>std::vector&lt;int&gt;</code> and records <code>capacity()</code> each time it changes, then prints the capacity sequence;</li>
+<li>asserts contiguity for every element: <code>v.data() + i == &amp;v[i]</code>;</li>
+<li>reserves capacity for 100, asserts that <code>size()</code> is still 0 and <code>capacity() &gt;= 100</code>, then appends 50 elements while checking whether the <code>data()</code> pointer moves before capacity is exhausted;</li>
+<li>move-constructs a second vector from the first and records whether the destination reused the source buffer; then reuses the moved-from source safely;</li>
+<li>verifies that <code>std::vector&lt;bool&gt;::operator[]</code> returns the proxy type, that proxy assignment writes through, and that a <code>bool</code> copy does not;</li>
+<li>prints <code>sizeof(std::vector&lt;int&gt;)</code> and flags for the contiguity, reserve, move, and proxy observations.</li>
+</ol>
+<p>Assert only portable guarantees; print implementation-specific observations instead of asserting them.</p>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined vector_internals.cpp -o vector_internals
+./vector_internals</code></pre>
+<pre data-lang="cpp"><code>// vector_internals.cpp
+#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+int main() {
+    // 1. Growth policy is implementation-specific.
+    std::vector&lt;int&gt; growth;
+    std::vector&lt;std::size_t&gt; caps;
+    for (int i = 0; i &lt; 20; ++i) {
+        const std::size_t before = growth.capacity();
+        growth.push_back(i);
+        if (growth.capacity() != before) caps.push_back(growth.capacity());
+    }
+    std::cout &lt;&lt; "capacities:";
+    for (std::size_t c : caps) std::cout &lt;&lt; ' ' &lt;&lt; c;
+    std::cout &lt;&lt; '\n';
+
+    // 2. Contiguity is guaranteed.
+    for (std::size_t i = 0; i &lt; growth.size(); ++i) {
+        assert(growth.data() + i == &amp;growth[i]);
+    }
+
+    // 3. reserve changes capacity, not size.
+    std::vector&lt;int&gt; reserved;
+    reserved.reserve(100);
+    assert(reserved.empty());
+    assert(reserved.capacity() &gt;= 100);
+    int* p = reserved.data();
+    bool no_realloc = true;
+    for (int i = 0; i &lt; 50; ++i) {
+        reserved.push_back(i);
+        if (reserved.data() != p) no_realloc = false;
+    }
+    assert(reserved.size() == 50);
+
+    // 4. Move construction usually steals the buffer.
+    std::vector&lt;int&gt; source{1, 2, 3};
+    int* old = source.data();
+    std::vector&lt;int&gt; moved = std::move(source);
+    const bool stole = (moved.data() == old);
+    assert(moved.size() == 3);
+    source.clear();
+    source.push_back(42);               // moved-from is valid but unspecified
+
+    // 5. vector&lt;bool&gt; is a proxy specialization.
+    std::vector&lt;bool&gt; bits{true, false};
+    static_assert(std::is_same_v&lt;decltype(bits[0]), std::vector&lt;bool&gt;::reference&gt;);
+    bool value = bits[0];
+    bits[0] = false;
+    assert(bits[0] == false);
+    assert(value == true);
+
+    std::cout &lt;&lt; "sizeof(vector&lt;int&gt;)=" &lt;&lt; sizeof(std::vector&lt;int&gt;) &lt;&lt; '\n';
+    std::cout &lt;&lt; "contiguous=yes\n";
+    std::cout &lt;&lt; "reserve_no_realloc=" &lt;&lt; (no_realloc ? "yes" : "no") &lt;&lt; '\n';
+    std::cout &lt;&lt; "move_stole_buffer=" &lt;&lt; (stole ? "yes" : "no") &lt;&lt; '\n';
+    std::cout &lt;&lt; "vector_bool_proxy=yes\n";
+}</code></pre>
+<p>Expected output on this machine (GCC 15.2, libstdc++; growth/sizeof/move-steal are observations, not contracts):</p>
+<pre data-lang="text"><code>capacities: 1 2 4 8 16 32
+sizeof(vector&lt;int&gt;)=24
+contiguous=yes
+reserve_no_realloc=yes
+move_stole_buffer=yes
+vector_bool_proxy=yes</code></pre>
+<p>If <code>capacities</code> starts <code>1 2 4 8 …</code> on your implementation, that is libstdc++'s growth policy, not a rule you may rely on. The guaranteed part is amortized O(1) <code>push_back</code>, not the exact sequence.</p>
+<h2>3. Recite</h2>
+<h3>Guaranteed vs implementation-specific</h3>
+<table>
+<thead><tr>
+<th>Property</th>
+<th>Contract</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Elements are contiguous</td>
+<td>Guaranteed: <code>data() + i == &amp;v[i]</code></td>
+</tr>
+<tr>
+<td><code>push_back</code> is amortized O(1)</td>
+<td>Guaranteed</td>
+</tr>
+<tr>
+<td>Exact growth factor and capacity</td>
+<td>Not specified</td>
+</tr>
+<tr>
+<td><code>reserve(n)</code> → <code>capacity() &gt;= n</code></td>
+<td>Guaranteed; exact <code>n</code> is not</td>
+</tr>
+<tr>
+<td>Reallocation invalidates all pointers/references/iterators</td>
+<td>Guaranteed</td>
+</tr>
+<tr>
+<td><code>clear()</code> keeps capacity</td>
+<td>Guaranteed; it does not reallocate</td>
+</tr>
+<tr>
+<td><code>shrink_to_fit()</code> reduces capacity</td>
+<td>Non-binding request</td>
+</tr>
+<tr>
+<td><code>vector&lt;bool&gt;</code> is a proxy specialization</td>
+<td>Guaranteed</td>
+</tr>
+<tr>
+<td><code>sizeof(vector)</code> and object layout</td>
+<td>Implementation-defined</td>
+</tr>
+<tr>
+<td>Moved-from contents</td>
+<td>Valid but unspecified</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Traps</h2>
+<h3>Trap 1 — exact capacity is not a contract</h3>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v;
+v.reserve(10);
+assert(v.capacity() &gt;= 10);   // guaranteed
+assert(v.capacity() == 10);   // may fail on another implementation</code></pre>
+<p><strong>Why:</strong> <code>reserve(n)</code> guarantees capacity at least <code>n</code>; it does not promise exactly <code>n</code>, and the growth policy is not specified. Code must depend on <code>capacity() &gt;= needed</code>, never on a particular capacity value.</p>
+<h3>Trap 2 — reallocation invalidates every pointer, reference, and iterator</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v{1, 2, 3};
+    int* p = v.data();
+    v.push_back(4);            // may reallocate
+    std::cout &lt;&lt; p[0] &lt;&lt; '\n'; // dangling if it did
+}</code></pre>
+<pre data-lang="bash"><code>g++ -std=c++20 -g -fsanitize=address -fno-omit-frame-pointer \
+    vector_dangling.cpp -o vector_dangling
+./vector_dangling</code></pre>
+<p>ASan reports a heap-use-after-free.</p>
+<p><strong>Why:</strong> <code>push_back</code> may allocate a new buffer, move the elements, and free the old one; every pointer, reference, and iterator into the old buffer is invalidated. Reacquire them after the mutation or <code>reserve</code> enough capacity first.</p>
+<h3>Trap 3 — <code>reserve</code> does not create elements</h3>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v;
+v.reserve(10);
+assert(v.empty());     // size is still 0
+v[0] = 1;              // UB: no element exists</code></pre>
+<p><strong>Why:</strong> <code>reserve</code> allocates raw storage but does not construct elements; <code>resize(10)</code> is what creates live elements. Writing through <code>v.data()[0]</code> is also UB, and ASan may not catch it because the bytes are allocated — allocated storage is not the same as a live object.</p>
+<h3>Trap 4 — a moved-from vector is valid but unspecified</h3>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v{1, 2, 3};
+std::vector&lt;int&gt; w = std::move(v);
+
+// Do not assume v.empty(), v.size() == 0, or v.data() == nullptr.
+v.clear();             // valid
+v.push_back(42);       // valid</code></pre>
+<p><strong>Why:</strong> the standard leaves the moved-from vector in a valid but unspecified state; an implementation may empty it, but portable code may only assign, clear, or destroy it before reuse. Move assignment with unequal stateful allocators may also not steal the buffer.</p>
+<h3>Trap 5 — <code>vector&lt;bool&gt;</code> is a proxy specialization</h3>
+<pre data-lang="cpp"><code>std::vector&lt;bool&gt; bits{true, false};
+// bool&amp; r = bits[0];                  // error: proxy, not bool&amp;
+std::vector&lt;bool&gt;::reference x = bits[0];
+x = false;                              // writes through
+bool value = bits[0];                   // real bool copy
+assert(bits[0] == false);
+assert(value == false);</code></pre>
+<p><strong>Why:</strong> <code>vector&lt;bool&gt;</code> packs bits and <code>operator[]</code> returns a proxy class; there is no <code>bool&amp;</code> or <code>bool*</code> view. Use <code>bool</code> when you need a value, <code>std::vector&lt;char&gt;</code> when you need ordinary byte elements, and <code>std::bitset</code> for fixed-size bits.</p>
+<h3>Trap 6 — a throwing move makes reallocation copy</h3>
+<pre data-lang="cpp"><code>struct ThrowingMove {
+    ThrowingMove() = default;
+    ThrowingMove(const ThrowingMove&amp;) { std::cout &lt;&lt; "copy\n"; }
+    ThrowingMove(ThrowingMove&amp;&amp;) noexcept(false) { std::cout &lt;&lt; "move\n"; }
+};
+
+std::vector&lt;ThrowingMove&gt; v;
+v.reserve(1);
+v.emplace_back();
+v.emplace_back();      // reallocation prints "copy"</code></pre>
+<p><strong>Why:</strong> reallocation follows the <code>move_if_noexcept</code> policy: if <code>T</code> is copy-constructible and its move constructor can throw, the vector copies to preserve the strong guarantee. Mark moves <code>noexcept</code> when they cannot throw.</p>
+<h3>Trap 7 — <code>operator[]</code> and <code>data()</code> are unchecked; <code>data()</code> is not an emptiness test</h3>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v{1, 2, 3};
+std::cout &lt;&lt; v[3] &lt;&lt; '\n';      // UB: operator[] does not check
+std::cout &lt;&lt; v.at(3) &lt;&lt; '\n';   // throws std::out_of_range
+int* p = v.data();
+std::cout &lt;&lt; p[3] &lt;&lt; '\n';      // same out-of-bounds access</code></pre>
+<p>Complete ASan file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v{1, 2, 3};
+    int* p = v.data();
+    std::cout &lt;&lt; p[3] &lt;&lt; '\n';   // heap-buffer-overflow
+}</code></pre>
+<pre data-lang="bash"><code>g++ -std=c++20 -g -fsanitize=address -fno-omit-frame-pointer \
+    vector_bounds_advanced.cpp -o vector_bounds_advanced
+./vector_bounds_advanced</code></pre>
+<p>ASan reports a heap-buffer-overflow. A hardened standard library may abort <code>v[3]</code> with an assertion before ASan sees it; that is a safety net, not a guarantee.</p>
+<p><code>data()</code> is also not an emptiness test:</p>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v;
+v.reserve(10);
+assert(v.empty());
+assert(v.data() != nullptr);   // true here; not guaranteed</code></pre>
+<p><strong>Why:</strong> <code>operator[]</code> and <code>data()[i]</code> assume a valid index; <code>.at()</code> checks and throws. <code>data()</code> may be non-null when <code>size() == 0</code> (after <code>reserve</code> or <code>clear</code>), and may be null for a default-constructed vector; use <code>empty()</code>. The valid range is <code>[data(), data() + size())</code>; accessing beyond <code>size()</code> is UB even when <code>i &lt; capacity()</code>.</p>
+<h3>Trap 8 — <code>size()</code> is unsigned; <code>size() - 1</code> wraps on an empty vector</h3>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v;                              // empty
+std::vector&lt;int&gt;::size_type n = v.size() - 1;    // wraps
+assert(n == std::numeric_limits&lt;std::vector&lt;int&gt;::size_type&gt;::max());</code></pre>
+<p><strong>Why:</strong> <code>size()</code> returns an unsigned <code>size_type</code>, so <code>0 - 1</code> wraps instead of producing -1; a loop like <code>for (std::size_t i = 0; i &lt; v.size() - 1; ++i)</code> then has a huge bound and indexes out of bounds. Fix with <code>!v.empty()</code>, <code>std::ssize(v)</code> (C++20, <code>&lt;iterator&gt;</code>), or <code>i + 1 &lt; v.size()</code>.</p>
+<h2>5. Misc</h2>
+<h3>Capacity and element lifetime</h3>
+<ul>
+<li>Use <code>reserve(n)</code> when the final size is known; it changes capacity only.</li>
+<li>Use <code>resize(n)</code> to create or destroy live elements; new elements are value-initialized (<code>T{}</code>), or use <code>resize(n, value)</code>.</li>
+<li>Do not encode the growth sequence (<code>1,2,4,8…</code> or <code>1.5×</code>) in logic; measure it only in tests or benchmarks.</li>
+<li><code>clear()</code> destroys elements but retains capacity; <code>shrink_to_fit()</code> may or may not release memory.</li>
+<li><code>reserve</code> throws <code>std::length_error</code> if <code>n &gt; max_size()</code> and <code>std::bad_alloc</code> if allocation fails; <code>max_size()</code> is implementation-specific.</li>
+</ul>
+<h3>Pointers, references, and iterators</h3>
+<ul>
+<li>Reacquire pointers, references, and iterators after any operation that can reallocate: <code>push_back</code>, <code>emplace_back</code>, <code>resize</code>, <code>reserve</code>, <code>insert</code>.</li>
+<li><code>reserve</code> itself invalidates everything if it reallocates; it is not a "safe point" just because it does not change <code>size()</code>.</li>
+<li><code>data()</code> is not an emptiness test; use <code>empty()</code>.</li>
+<li><code>erase</code>/<code>insert</code> in the middle invalidate iterators and references at or after the operation point; <code>erase</code> does not reduce capacity.</li>
+</ul>
+<h3>Move, allocator, and exception safety</h3>
+<ul>
+<li>Move construction normally steals the buffer; move assignment steals only when allocators permit it (or propagate). With unequal stateful allocators it may move element by element.</li>
+<li>A moved-from vector is valid but unspecified; assign, clear, or destroy it before relying on its contents.</li>
+<li><code>push_back</code> and <code>reserve</code> provide the strong guarantee except when a non-CopyInsertable <code>T</code> has a throwing move constructor; <code>move_if_noexcept</code> is why marking moves <code>noexcept</code> matters.</li>
+<li><code>emplace_back</code> constructs in place and can avoid a temporary; <code>push_back</code> is clearer when you already have a <code>T</code>. Prefer <code>emplace_back</code> when constructing from arguments is the point.</li>
+</ul>
+<h3>When not to rely on internals</h3>
+<ul>
+<li>Portable code uses only the standard guarantees; implementation probes belong in tests, benchmarks, or diagnostics, not production logic.</li>
+<li>Never <code>memcpy</code>/<code>memset</code> a vector or assume it is exactly three pointers; the object representation is not a contract.</li>
+<li>Use <code>std::vector&lt;char&gt;</code> or <code>std::bitset</code> instead of <code>vector&lt;bool&gt;</code> when you need real element references or a contiguous bool array.</li>
+<li>Do not cache <code>data()</code> or iterators across mutations; this is the most common production bug this card targets.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the probe spec in section 2 without looking; before compiling, label each printed line as a guarantee or an implementation observation; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; the guarantees pass.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">List five vector properties that are guaranteed and five that are implementation-specific or unspecified; no code may depend on the latter.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2 under ASan; show the heap-use-after-free; fix it once with <code>reserve</code> and once by reacquiring the pointer.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; explain why <code>reserve(10)</code> leaves <code>size() == 0</code>, and why <code>data()[0]</code> can evade ASan while still being UB.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Demonstrate Trap 4: move a vector, then show valid reuse of the source without assuming it is empty.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Demonstrate Trap 5; explain why <code>bool&amp;</code> fails, what the proxy does on assignment, and when to use <code>vector&lt;char&gt;</code> or <code>bitset</code> instead.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 6; explain <code>move_if_noexcept</code> and the strong guarantee, then change the move to <code>noexcept</code> and show the output change.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 7: show <code>v[3]</code> is UB, <code>.at(3)</code> throws, and <code>data()[3]</code> triggers ASan; explain why <code>data()</code> cannot test emptiness.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 8 on an empty vector and show two correct fixes: an <code>empty()</code> check, and either <code>std::ssize(v)</code> or an <code>i + 1 &lt; v.size()</code> loop.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Review a function that caches <code>data()</code> or an iterator across <code>push_back</code>; identify the invalidation bug and propose the fix.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">20-minute closed-book: write a capacity-growth probe and a move-steal probe that print observations without asserting non-portable behavior.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: B-advanced-vector-002.md</span>
+  <span>Axis B · Advanced · draft</span>
+</footer>
+
+</main>
+</body>
+</html>
