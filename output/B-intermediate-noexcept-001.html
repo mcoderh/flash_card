@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>noexcept — exception specification</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis B · Intermediate</div>
+  <h1>noexcept — exception specification</h1>
+  <div class="meta"><span><b>Axis</b> B</span><span><b>Difficulty</b> Intermediate</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-15</span><span><b>Syntax</b> <code>noexcept</code></span></div>
+</header>
+<p><strong>Axis B — Diagnose.</strong> Prerequisite: exceptions, functions, templates, and move semantics. Scope: the <code>noexcept</code> specifier and operator, conditional exception specifications, <code>noexcept</code> as part of function types since C++17, implicit destructor specifications, <code>std::move_if_noexcept</code> and container reallocation, and diagnosing termination and performance traps. <strong>Out of scope:</strong> exception-safety guarantees in full, dynamic exception specifications (<code>throw(...)</code>), coroutines, and implementation details of <code>std::terminate</code> beyond the default behavior.</p>
+<h2>1. Define</h2>
+<p><code>noexcept</code> is both a function exception specification (<code>f() noexcept</code>, equivalent to <code>f() noexcept(true)</code>) and a compile-time operator (<code>noexcept(expr)</code>), where the specifier is a promise that no exception will escape the function — if one does, <code>std::terminate</code> is called instead of normal stack unwinding — and the operator reports whether evaluating an unevaluated expression may throw, without evaluating it.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>defines <code>NoThrow</code> with a <code>noexcept</code> move constructor and move assignment, and <code>ThrowingMove</code> with a potentially throwing move constructor and move assignment;</li>
+<li>verifies with <code>static_assert</code> that <code>NoThrow</code> is nothrow-move-constructible while <code>ThrowingMove</code> is not;</li>
+<li>defines a conditional <code>noexcept</code> helper <code>move_out(T&amp;)</code> whose specification is <code>std::is_nothrow_move_constructible_v&lt;T&gt;</code>, and checks both types with <code>noexcept(...)</code>;</li>
+<li>proves that <code>noexcept(expr)</code> does not evaluate its operand using a counter;</li>
+<li>checks that <code>std::move_if_noexcept</code> returns <code>const ThrowingMove&amp;</code> for the throwing type and <code>NoThrow&amp;&amp;</code> for the nothrow type;</li>
+<li>checks <code>std::is_nothrow_destructible_v</code> for a defaulted destructor and a <code>noexcept(false)</code> destructor;</li>
+<li>prints the observations.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined noexcept_probe.cpp -o noexcept_probe
+./noexcept_probe</code></pre>
+<pre data-lang="cpp"><code>// noexcept_probe.cpp
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+struct NoThrow {
+    int value = 0;
+    NoThrow() = default;
+    explicit NoThrow(int v) : value(v) {}
+    NoThrow(const NoThrow&amp;) = default;
+    NoThrow(NoThrow&amp;&amp; other) noexcept : value(other.value) {}
+    NoThrow&amp; operator=(const NoThrow&amp;) = default;
+    NoThrow&amp; operator=(NoThrow&amp;&amp; other) noexcept {
+        value = other.value;
+        return *this;
+    }
+};
+
+struct ThrowingMove {
+    int value = 0;
+    ThrowingMove() = default;
+    explicit ThrowingMove(int v) : value(v) {}
+    ThrowingMove(const ThrowingMove&amp;) = default;
+    ThrowingMove(ThrowingMove&amp;&amp; other) noexcept(false) : value(other.value) {}
+    ThrowingMove&amp; operator=(const ThrowingMove&amp;) = default;
+    ThrowingMove&amp; operator=(ThrowingMove&amp;&amp; other) noexcept(false) {
+        value = other.value;
+        return *this;
+    }
+};
+
+template &lt;class T&gt;
+T move_out(T&amp; x) noexcept(std::is_nothrow_move_constructible_v&lt;T&gt;) {
+    return std::move(x);
+}
+
+int bump(int&amp; x) noexcept { return ++x; }
+
+int main() {
+    static_assert(std::is_nothrow_move_constructible_v&lt;NoThrow&gt;);
+    static_assert(!std::is_nothrow_move_constructible_v&lt;ThrowingMove&gt;);
+    static_assert(noexcept(NoThrow(std::declval&lt;NoThrow&amp;&amp;&gt;())));
+    static_assert(!noexcept(ThrowingMove(std::declval&lt;ThrowingMove&amp;&amp;&gt;())));
+
+    NoThrow n{1};
+    ThrowingMove t{2};
+    static_assert(noexcept(move_out(n)));
+    static_assert(!noexcept(move_out(t)));
+    assert(move_out(n).value == 1);
+    assert(move_out(t).value == 2);
+
+    int calls = 0;
+    static_assert(noexcept(bump(calls)));
+    assert(calls == 0);  // noexcept does not evaluate its operand
+    assert(bump(calls) == 1 &amp;&amp; calls == 1);
+
+    using ThrowRef = decltype(std::move_if_noexcept(std::declval&lt;ThrowingMove&amp;&gt;()));
+    using NoThrowRef = decltype(std::move_if_noexcept(std::declval&lt;NoThrow&amp;&gt;()));
+    static_assert(std::is_same_v&lt;ThrowRef, const ThrowingMove&amp;&gt;);
+    static_assert(std::is_same_v&lt;NoThrowRef, NoThrow&amp;&amp;&gt;);
+
+    struct SafeDtor { ~SafeDtor() = default; };
+    struct RiskyDtor { ~RiskyDtor() noexcept(false) {} };
+    static_assert(std::is_nothrow_destructible_v&lt;SafeDtor&gt;);
+    static_assert(!std::is_nothrow_destructible_v&lt;RiskyDtor&gt;);
+
+    std::cout &lt;&lt; "nothrow_move=yes\n";
+    std::cout &lt;&lt; "throwing_move_noexcept=no\n";
+    std::cout &lt;&lt; "conditional_noexcept="
+              &lt;&lt; (noexcept(move_out(n)) ? "yes" : "no") &lt;&lt; '\n';
+    std::cout &lt;&lt; "noexcept_operand_not_evaluated=yes\n";
+    std::cout &lt;&lt; "move_if_noexcept_throw="
+              &lt;&lt; (std::is_same_v&lt;ThrowRef, const ThrowingMove&amp;&gt; ? "const&amp;" : "other") &lt;&lt; '\n';
+    std::cout &lt;&lt; "move_if_noexcept_nothrow="
+              &lt;&lt; (std::is_same_v&lt;NoThrowRef, NoThrow&amp;&amp;&gt; ? "&amp;&amp;" : "other") &lt;&lt; '\n';
+    std::cout &lt;&lt; "nothrow_destructor=yes\n";
+}</code></pre>
+<p>Expected output (GCC 15.2, libstdc++):</p>
+<pre data-lang="text"><code>nothrow_move=yes
+throwing_move_noexcept=no
+conditional_noexcept=yes
+noexcept_operand_not_evaluated=yes
+move_if_noexcept_throw=const&amp;
+move_if_noexcept_nothrow=&amp;&amp;
+nothrow_destructor=yes</code></pre>
+<p>The two <code>move_if_noexcept</code> checks are the bridge to containers: when a move constructor may throw and a copy constructor exists, <code>std::move_if_noexcept(x)</code> returns <code>const T&amp;</code>; when moving is nothrow, it returns <code>T&amp;&amp;</code>.</p>
+<h2>3. Recite</h2>
+<h3>Forms of <code>noexcept</code></h3>
+<table>
+<thead><tr>
+<th>Form</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>f() noexcept</code></td>
+<td>Non-throwing promise; same as <code>noexcept(true)</code>; escaping exception calls <code>std::terminate</code></td>
+<td><code>void f() noexcept;</code></td>
+</tr>
+<tr>
+<td><code>f() noexcept(false)</code></td>
+<td>Potentially throwing; at least as weak as the default for user-defined functions</td>
+<td><code>~Bad() noexcept(false);</code></td>
+</tr>
+<tr>
+<td><code>f() noexcept(cond)</code></td>
+<td>Conditional specification; <code>cond</code> is a compile-time bool</td>
+<td><code>void swap(T&amp; a, T&amp; b) noexcept(std::is_nothrow_swappable_v&lt;T&gt;);</code></td>
+</tr>
+<tr>
+<td><code>noexcept(expr)</code></td>
+<td>Operator; compile-time bool for whether <code>expr</code> may throw; operand is unevaluated</td>
+<td><code>static_assert(noexcept(T(std::declval&lt;T&amp;&amp;&gt;())));</code></td>
+</tr>
+<tr>
+<td><code>void (*p)() noexcept</code></td>
+<td>Pointer to a non-throwing function; part of the function type since C++17</td>
+<td><code>using Fn = void(*)() noexcept;</code></td>
+</tr>
+<tr>
+<td><code>std::move_if_noexcept(x)</code></td>
+<td>Returns <code>const T&amp;</code> when moving may throw and copying is available, otherwise <code>T&amp;&amp;</code></td>
+<td>container reallocation</td>
+</tr>
+<tr>
+<td><code>throw()</code> (legacy)</td>
+<td>Pre-C++17 dynamic specification; use <code>noexcept</code> in new code</td>
+<td><code>void f() throw();</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Default exception specifications</h3>
+<table>
+<thead><tr>
+<th>Declaration</th>
+<th>Exception specification</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Ordinary user-defined function without a specifier</td>
+<td>Potentially throwing (<code>noexcept(false)</code>)</td>
+</tr>
+<tr>
+<td>User-defined function with <code>noexcept</code></td>
+<td>Non-throwing (<code>noexcept(true)</code>)</td>
+</tr>
+<tr>
+<td>Implicitly-declared or <code>= default</code> copy/move constructor or assignment</td>
+<td><code>noexcept(true)</code> if every member/base operation is nothrow, otherwise <code>noexcept(false)</code></td>
+</tr>
+<tr>
+<td>User-provided copy/move constructor or assignment without <code>noexcept</code></td>
+<td>Potentially throwing — write <code>noexcept</code> explicitly when safe</td>
+</tr>
+<tr>
+<td>User-declared destructor without a specifier</td>
+<td>Implicitly <code>noexcept(true)</code> unless a member/base destructor is potentially throwing</td>
+</tr>
+<tr>
+<td>Lambda call operator without <code>noexcept</code></td>
+<td>Potentially throwing; add <code>noexcept</code> after the parameter list when safe</td>
+</tr>
+<tr>
+<td>Function declared <code>noexcept</code> that throws internally</td>
+<td>Compiles as a promise; if the exception escapes the body, <code>std::terminate</code> runs</td>
+</tr>
+</tbody>
+</table>
+<h3><code>noexcept</code> and type traits</h3>
+<table>
+<thead><tr>
+<th>Question</th>
+<th>Trait or expression</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Can <code>T</code> be moved without throwing?</td>
+<td><code>std::is_nothrow_move_constructible_v&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Can <code>T</code> be copied without throwing?</td>
+<td><code>std::is_nothrow_copy_constructible_v&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Are moves/assignments non-throwing?</td>
+<td><code>std::is_nothrow_move_constructible_v</code>, <code>std::is_nothrow_move_assignable_v</code></td>
+</tr>
+<tr>
+<td>Is swapping <code>T</code> non-throwing?</td>
+<td><code>std::is_nothrow_swappable_v&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Is destruction non-throwing?</td>
+<td><code>std::is_nothrow_destructible_v&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Is <code>f(args...)</code> non-throwing?</td>
+<td><code>noexcept(f(std::declval&lt;Args&gt;()...))</code></td>
+</tr>
+<tr>
+<td>Does a generic wrapper need conditional <code>noexcept</code>?</td>
+<td><code>noexcept(noexcept(std::forward&lt;F&gt;(f)(std::forward&lt;Args&gt;(args)...)))</code></td>
+</tr>
+</tbody>
+</table>
+<p>Traits such as <code>std::is_nothrow_move_constructible_v&lt;T&gt;</code> are built on the same information as <code>noexcept(T(std::declval&lt;T&amp;&amp;&gt;()))</code>; <code>noexcept</code> is not checked at runtime and does not mean the function body was proven safe by the compiler.</p>
+<h3>When to mark <code>noexcept</code></h3>
+<ul>
+<li>Mark move constructors and move assignment operators <code>noexcept</code> when they truly cannot throw — containers and generic code use this for <code>std::move_if_noexcept</code>, buffer stealing, and strong exception guarantees.</li>
+<li>Mark swap operations <code>noexcept</code> when swapping elements is nothrow; containers query <code>std::is_nothrow_swappable</code>.</li>
+<li>Leave destructors non-throwing (the default for well-behaved members); never let an exception escape a destructor.</li>
+<li>Use conditional <code>noexcept</code> in generic wrappers instead of promising more than the wrapped operation guarantees.</li>
+<li>Do not mark operations <code>noexcept</code> if they allocate, do I/O, call user-provided callbacks, or call virtual functions that may throw; a wrong promise turns a catchable exception into termination.</li>
+<li>Remember that <code>noexcept</code> affects overload resolution and function-pointer conversions in C++17+; it is part of the API surface, not just documentation.</li>
+</ul>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses. Do not just read these; compile them and observe.</p>
+<h3>Trap 1 — an exception escaping a <code>noexcept</code> function calls <code>std::terminate</code></h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+void bad() noexcept {
+    throw std::runtime_error("boom");
+}
+
+int main() {
+    try {
+        bad();
+    } catch (...) {
+        std::cout &lt;&lt; "caught\n";
+    }
+}</code></pre>
+<p>Compile and run without turning <code>-Wterminate</code> into an error:</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -g -fsanitize=address,undefined \
+    noexcept_terminate.cpp -o noexcept_terminate
+./noexcept_terminate</code></pre>
+<p>The program aborts with:</p>
+<pre data-lang="text"><code>terminate called after throwing an instance of 'std::runtime_error'
+  what():  boom
+Aborted</code></pre>
+<p>The <code>catch (...)</code> block never runs.</p>
+<p><strong>Why:</strong> <code>noexcept</code> does not catch exceptions; it promises none will leave the function. If one does, the runtime calls <code>std::terminate</code> immediately, before normal stack unwinding can reach the caller's catch handler. GCC warns with <code>-Wterminate</code>, and with <code>-Werror</code> this becomes a compile error; the warning is helpful, not a guarantee for indirect calls. Catch exceptions inside the <code>noexcept</code> function if you must handle them there.</p>
+<h3>Trap 2 — the compiler does not prove a <code>noexcept</code> promise</h3>
+<pre data-lang="cpp"><code>void may_throw() { throw 1; }
+
+void bad_wrapper() noexcept { may_throw(); }
+void good_wrapper() noexcept(noexcept(may_throw())) { may_throw(); }
+
+static_assert(noexcept(bad_wrapper()));
+static_assert(!noexcept(good_wrapper()));</code></pre>
+<p><strong>Why:</strong> <code>bad_wrapper</code> compiles even though <code>may_throw</code> can throw; if the exception escapes <code>bad_wrapper</code>, <code>std::terminate</code> runs. <code>good_wrapper</code> uses the conditional form <code>noexcept(noexcept(expr))</code>: its specification is <code>noexcept(false)</code> because <code>noexcept(may_throw())</code> is <code>false</code>. In generic code, derive <code>noexcept</code> from the actual operations you call instead of asserting <code>noexcept</code> unconditionally. Direct <code>throw</code> statements may trigger <code>-Wterminate</code>; calls to throwing functions may not.</p>
+<h3>Trap 3 — missing <code>noexcept</code> on a move constructor makes <code>std::vector</code> copy</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+struct Tracked {
+    static inline int copies = 0;
+    static inline int moves = 0;
+    int value;
+    explicit Tracked(int v = 0) : value(v) {}
+    Tracked(const Tracked&amp; other) : value(other.value) { ++copies; }
+    Tracked(Tracked&amp;&amp; other) noexcept(false) : value(other.value) { ++moves; }
+};
+
+int main() {
+    std::vector&lt;Tracked&gt; v;
+    v.reserve(1);
+    v.emplace_back(1);
+    v.emplace_back(2);
+    std::cout &lt;&lt; "copies=" &lt;&lt; Tracked::copies &lt;&lt; " moves=" &lt;&lt; Tracked::moves &lt;&lt; '\n';
+}</code></pre>
+<p>Compile and run:</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -g -fsanitize=address,undefined \
+    noexcept_vector.cpp -o noexcept_vector
+./noexcept_vector</code></pre>
+<p>Output on libstdc++:</p>
+<pre data-lang="text"><code>copies=1 moves=0</code></pre>
+<p>Change <code>Tracked(Tracked&amp;&amp;) noexcept(false)</code> to <code>Tracked(Tracked&amp;&amp;) noexcept</code>, and the output becomes <code>copies=0 moves=1</code>.</p>
+<p><strong>Why:</strong> during reallocation, <code>std::vector</code> uses <code>std::move_if_noexcept</code> to preserve the strong exception-safety guarantee when a move constructor is potentially throwing and a copy constructor is available. A throwing move makes the container copy the old elements; a <code>noexcept</code> move lets it move them and is typically faster. Mark a move constructor <code>noexcept</code> only if it truly cannot throw, and then recheck <code>std::is_nothrow_move_constructible_v&lt;T&gt;</code>.</p>
+<h3>Trap 4 — <code>noexcept(expr)</code> is a compile-time, unevaluated check</h3>
+<pre data-lang="cpp"><code>int calls = 0;
+auto f = [&amp;]() { ++calls; return 1; };          // potentially throwing
+auto g = [&amp;]() noexcept { ++calls; return 2; }; // non-throwing promise
+
+static_assert(!noexcept(f()));
+static_assert(noexcept(g()));
+assert(calls == 0);   // neither noexcept(f()) nor noexcept(g()) evaluated the lambda
+assert(f() == 1 &amp;&amp; calls == 1);</code></pre>
+<p><strong>Why:</strong> <code>noexcept(expr)</code> asks at compile time whether <code>expr</code> has an empty set of potential exceptions; it does not execute <code>expr</code>, does not catch anything, and does not inspect the body for <code>throw</code>. A lambda or function without a <code>noexcept</code> specifier is potentially throwing even if its body never throws. Do not use <code>noexcept(expr)</code> as a runtime guard; use <code>try</code>/<code>catch</code> or fix the function's specification.</p>
+<h3>Trap 5 — destructors are implicitly <code>noexcept</code> and must not throw</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+struct BadDtor {
+    ~BadDtor() {                 // implicitly noexcept(true)
+        throw std::runtime_error("dtor");
+    }
+};
+
+int main() {
+    try {
+        BadDtor b;
+    } catch (...) {
+        std::cout &lt;&lt; "caught\n";
+    }
+}</code></pre>
+<p>Compile without <code>-Werror</code> so it links; GCC warns <code>‘throw’ will always call ‘terminate’ [-Wterminate]</code>. Running it prints:</p>
+<pre data-lang="text"><code>terminate called after throwing an instance of 'std::runtime_error'
+  what():  dtor
+Aborted</code></pre>
+<p><strong>Why:</strong> a user-declared destructor without an exception specification is implicitly <code>noexcept(true)</code> unless a member or base destructor is potentially throwing. Throwing from a destructor therefore calls <code>std::terminate</code>; during stack unwinding it would abort even if the destructor were marked <code>noexcept(false)</code>, because two live exceptions cannot unwind simultaneously. Keep destructors non-throwing, use <code>noexcept(false)</code> only when a caller can safely handle it outside unwinding, and avoid throwing members in destructor-heavy types.</p>
+<h2>5. Misc</h2>
+<h3><code>noexcept</code> in types and declarations</h3>
+<ul>
+<li>Since C++17, the exception specification is part of the function type: <code>void(*)() noexcept</code> is a distinct type from <code>void(*)()</code>.</li>
+<li>A pointer/reference to a <code>noexcept</code> function can be implicitly converted to a pointer/reference to a potentially throwing function, but not the reverse.</li>
+<li>Redeclarations of the same function must use a compatible exception specification; a mismatch is a compile error.</li>
+<li><code>noexcept</code> is not part of the function signature for name mangling/overload resolution in the same way as parameter types; do not design overloads that differ only by <code>noexcept</code>.</li>
+<li><code>override</code> of a virtual function cannot be more throwing than the base declaration; a throwing destructor cannot override a non-throwing virtual destructor.</li>
+<li>A <code>noexcept</code> function may contain <code>try</code>/<code>catch</code> and handle exceptions internally; it only fails if an exception escapes its body.</li>
+<li>Lambdas put <code>noexcept</code> after the parameter list and optional specifiers: <code>[&amp;]() mutable noexcept -&gt; int { ... }</code>.</li>
+</ul>
+<h3>Performance and ABI</h3>
+<ul>
+<li><code>noexcept</code> can let the compiler omit unwind tables and make move/swap-based algorithms faster, but the main reason to use it is semantic: enabling moves and strong guarantees.</li>
+<li>Wrongly marking an operation <code>noexcept</code> is not a speed optimization; it turns exceptions into <code>std::terminate</code>.</li>
+<li><code>noexcept</code> does not make allocation, I/O, or callbacks non-throwing; wrap them in <code>try</code>/<code>catch</code> inside the function or leave the function potentially throwing.</li>
+<li>Moving a <code>noexcept</code> function into/out of a template parameter can change overload resolution and traits; use <code>static_assert</code> on <code>std::is_nothrow_*</code> to verify the public contract.</li>
+<li>The compiler may allocate storage for exceptions in non-<code>noexcept</code> functions; exceptions in <code>noexcept</code> functions call <code>std::terminate</code> through the runtime.</li>
+</ul>
+<h3>Reading and testing <code>noexcept</code></h3>
+<ul>
+<li>Start with the function's actual operations: list every call/allocation/callback; if any can throw and you do not catch it locally, do not mark <code>noexcept</code>.</li>
+<li>Check the property at compile time with <code>noexcept(expr)</code> or <code>std::is_nothrow_*</code>; check the runtime behavior of a throwing path with a trap program and observe termination.</li>
+<li>Inspect containers' behavior with counters: compare a copyable type with a throwing move and with a <code>noexcept</code> move under <code>std::vector</code> reallocation.</li>
+<li>When moving a declaration to a header and definition to a <code>.cpp</code>, repeat the <code>noexcept</code> specification on both declarations; an exception-specification mismatch is ill-formed.</li>
+<li>For a wrapper, prefer <code>noexcept(noexcept(call))</code> or a trait-based condition over an unconditional <code>noexcept</code>; the wrapper then mirrors the wrapped operation.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; output matches the seven lines.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain the difference between <code>f() noexcept</code> and <code>noexcept(f())</code>; state what each does at compile time and runtime.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 1; explain why the <code>catch (...)</code> block does not run and how to handle the error inside the function instead.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2; rewrite the wrapper using conditional <code>noexcept(noexcept(...))</code> and verify both <code>noexcept</code> values with <code>static_assert</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; change the move constructor to <code>noexcept</code> and show <code>copies=0 moves=1</code>; explain <code>std::move_if_noexcept</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 4 and explain why <code>noexcept(f())</code> does not evaluate <code>f</code> or inspect its body.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 5; explain why destructors are implicitly <code>noexcept</code> and why throwing from a destructor during unwinding terminates.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Given three functions (a move constructor, a wrapper around <code>std::vector::push_back</code>, and a destructor), decide whether each should be <code>noexcept(true)</code>, <code>noexcept(false)</code>, or conditional; justify each.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Check <code>std::is_nothrow_move_constructible_v</code>, <code>std::is_nothrow_swappable_v</code>, and <code>std::is_nothrow_destructible_v</code> for a small type and fix its declarations so all three are <code>true</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">10-minute closed-book: write a generic <code>swap_values(T&amp;, T&amp;)</code> with conditional <code>noexcept</code>, verify it with <code>static_assert</code>, and explain what happens if the condition is false.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: B-intermediate-noexcept-001.md</span>
+  <span>Axis B · Intermediate · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

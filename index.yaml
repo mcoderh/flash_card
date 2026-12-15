@@ -30,6 +30,9 @@ cards:
       last_modified: 2026-12-13
       md: output/B-intermediate-auto-001.card.md
       html: output/B-intermediate-auto-001.card.html
+  noexcept-001:
+    file: B-intermediate-noexcept-001.md
+    topic: "noexcept — exception specification"
   container-001:
     file: C-intermediate-container-001.md
     topic: "Choosing a sequence container"
