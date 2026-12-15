@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allocator named requirement</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis A · Advanced</div>
+  <h1>Allocator named requirement</h1>
+  <div class="meta"><span><b>Axis</b> A</span><span><b>Difficulty</b> Advanced</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-14</span><span><b>Syntax</b> <code>Allocator named requirement / std::allocator_traits</code></span></div>
+</header>
+<p><strong>Axis A — Build.</strong> Prerequisite: <code>C-intermediate-requirements-001.md</code> for Named Requirements vs concepts, and <code>B-advanced-vector-002.md</code> for how a container owns <code>_Vector_impl</code> (allocator plus pointer state). Scope: the <code>Allocator</code> Named Requirement, a minimal stateful allocator, <code>std::allocator_traits</code>, rebinding, equality, propagation traits, and allocation/alignment traps. <strong>Out of scope:</strong> writing a production thread-safe pool allocator, <code>std::pmr::memory_resource</code> internals, fancy-pointer implementations, allocator-aware container internals beyond <code>std::vector</code> and <code>std::list</code>, and allocator debugging modes.</p>
+<h2>1. Define</h2>
+<p>An <code>Allocator</code> is a copyable, equality-comparable policy object that allocates and releases raw storage for arrays of objects (<code>allocate(n)</code> / <code>deallocate(p, n)</code>), can be rebound to another element type, and keeps its copy/move operations and equality comparisons non-throwing; the container — through <code>std::allocator_traits</code> — constructs and destroys the elements, while allocator equality defines which allocator instances may deallocate each other's storage.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>defines <code>AllocStats</code> and a stateful <code>CountingAllocator&lt;T&gt;</code> whose copies and rebound copies share a <code>std::shared_ptr&lt;AllocStats&gt;</code>;</li>
+<li>implements <code>value_type</code>, <code>allocate</code>, <code>deallocate</code>, a templated converting constructor, non-destructive move operations, and equality/inequality across rebound types;</li>
+<li>lets <code>std::allocator_traits</code> supply the default pointer, size, difference, rebind, construct, and destroy machinery, and checks the allocator requirements with <code>static_assert</code>;</li>
+<li>uses the allocator with <code>std::vector&lt;int, CountingAllocator&lt;int&gt;&gt;</code>, reserves 4 elements, pushes 4 values, and observes live allocation statistics;</li>
+<li>lets the vector leave scope and checks that the allocation was deallocated exactly once with <code>live_bytes == 0</code>;</li>
+<li>checks that <code>CountingAllocator&lt;int&gt;</code> and <code>CountingAllocator&lt;long&gt;</code> sharing the same statistics compare equal, a fresh allocator does not compare equal, and moving an allocator leaves both allocators equal;</li>
+<li>prints the observations.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined allocator_probe.cpp -o allocator_probe
+./allocator_probe</code></pre>
+<pre data-lang="cpp"><code>// allocator_probe.cpp
+#include &lt;cassert&gt;
+#include &lt;concepts&gt;
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include &lt;memory&gt;
+#include &lt;new&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+struct AllocStats {
+    std::size_t allocations = 0;
+    std::size_t deallocations = 0;
+    std::size_t live_bytes = 0;
+    std::size_t total_bytes = 0;
+};
+
+template &lt;class T&gt;
+class CountingAllocator {
+    std::shared_ptr&lt;AllocStats&gt; stats_;
+
+public:
+    using value_type = T;
+    using is_always_equal = std::false_type;
+
+    CountingAllocator() : stats_(std::make_shared&lt;AllocStats&gt;()) {}
+    explicit CountingAllocator(std::shared_ptr&lt;AllocStats&gt; stats) noexcept
+        : stats_(std::move(stats)) {}
+
+    CountingAllocator(const CountingAllocator&amp;) noexcept = default;
+    CountingAllocator&amp; operator=(const CountingAllocator&amp;) noexcept = default;
+
+    // Allocator move operations must not steal state: the source stays equal.
+    CountingAllocator(CountingAllocator&amp;&amp; other) noexcept
+        : stats_(other.stats_) {}
+    CountingAllocator&amp; operator=(CountingAllocator&amp;&amp; other) noexcept {
+        if (this != &amp;other) stats_ = other.stats_;
+        return *this;
+    }
+
+    template &lt;class U&gt;
+    CountingAllocator(const CountingAllocator&lt;U&gt;&amp; other) noexcept
+        : stats_(other.shared_stats()) {}
+
+    const std::shared_ptr&lt;AllocStats&gt;&amp; shared_stats() const noexcept {
+        return stats_;
+    }
+
+    [[nodiscard]] T* allocate(std::size_t n) {
+        if (n &gt; std::numeric_limits&lt;std::size_t&gt;::max() / sizeof(T))
+            throw std::bad_array_new_length();
+        T* p = std::allocator&lt;T&gt;{}.allocate(n);
+        stats_-&gt;allocations++;
+        stats_-&gt;live_bytes += n * sizeof(T);
+        stats_-&gt;total_bytes += n * sizeof(T);
+        return p;
+    }
+
+    void deallocate(T* p, std::size_t n) noexcept {
+        if (p) {
+            stats_-&gt;deallocations++;
+            stats_-&gt;live_bytes -= n * sizeof(T);
+        }
+        std::allocator&lt;T&gt;{}.deallocate(p, n);
+    }
+};
+
+template &lt;class T, class U&gt;
+bool operator==(const CountingAllocator&lt;T&gt;&amp; a,
+                const CountingAllocator&lt;U&gt;&amp; b) noexcept {
+    return a.shared_stats() == b.shared_stats();
+}
+
+template &lt;class T, class U&gt;
+bool operator!=(const CountingAllocator&lt;T&gt;&amp; a,
+                const CountingAllocator&lt;U&gt;&amp; b) noexcept {
+    return !(a == b);
+}
+
+int main() {
+    using Alloc = CountingAllocator&lt;int&gt;;
+    using Traits = std::allocator_traits&lt;Alloc&gt;;
+
+    static_assert(std::copy_constructible&lt;Alloc&gt;);
+    static_assert(std::equality_comparable&lt;Alloc&gt;);
+    static_assert(std::is_nothrow_copy_constructible_v&lt;Alloc&gt;);
+    static_assert(std::is_nothrow_move_constructible_v&lt;Alloc&gt;);
+    static_assert(std::is_nothrow_copy_assignable_v&lt;Alloc&gt;);
+    static_assert(std::is_nothrow_move_assignable_v&lt;Alloc&gt;);
+    static_assert(std::is_nothrow_swappable_v&lt;Alloc&gt;);
+    static_assert(std::is_same_v&lt;Traits::value_type, int&gt;);
+    static_assert(std::is_same_v&lt;Traits::pointer, int*&gt;);
+    static_assert(std::is_same_v&lt;Traits::rebind_alloc&lt;long&gt;, CountingAllocator&lt;long&gt;&gt;);
+    static_assert(!Traits::is_always_equal::value);
+
+    auto stats = std::make_shared&lt;AllocStats&gt;();
+
+    {
+        std::vector&lt;int, Alloc&gt; v(Alloc{stats});
+        v.reserve(4);
+        v.push_back(10);
+        v.push_back(20);
+        v.push_back(30);
+        v.push_back(40);
+        assert(v.size() == 4);
+        assert(v[0] == 10 &amp;&amp; v[3] == 40);
+        std::cout &lt;&lt; "vector_size=" &lt;&lt; v.size() &lt;&lt; '\n';
+        std::cout &lt;&lt; "while_alive allocations=" &lt;&lt; stats-&gt;allocations
+                  &lt;&lt; " deallocations=" &lt;&lt; stats-&gt;deallocations
+                  &lt;&lt; " live_bytes=" &lt;&lt; stats-&gt;live_bytes &lt;&lt; '\n';
+    }
+
+    assert(stats-&gt;allocations == 1);
+    assert(stats-&gt;deallocations == 1);
+    assert(stats-&gt;live_bytes == 0);
+    std::cout &lt;&lt; "after_scope allocations=" &lt;&lt; stats-&gt;allocations
+              &lt;&lt; " deallocations=" &lt;&lt; stats-&gt;deallocations
+              &lt;&lt; " live_bytes=" &lt;&lt; stats-&gt;live_bytes
+              &lt;&lt; " total_bytes=" &lt;&lt; stats-&gt;total_bytes &lt;&lt; '\n';
+
+    Alloc a{stats};
+    CountingAllocator&lt;long&gt; b{stats};
+    Alloc c;
+    assert(a == b);
+    assert(a != c);
+    Alloc moved(std::move(a));
+    assert(moved == a);
+    std::cout &lt;&lt; "rebound_equal=" &lt;&lt; (a == b ? "yes" : "no") &lt;&lt; '\n';
+    std::cout &lt;&lt; "fresh_equal=" &lt;&lt; (a == c ? "yes" : "no") &lt;&lt; '\n';
+    std::cout &lt;&lt; "moved_equal=" &lt;&lt; (moved == a ? "yes" : "no") &lt;&lt; '\n';
+}</code></pre>
+<p>Expected output (GCC 15.2, libstdc++):</p>
+<pre data-lang="text"><code>vector_size=4
+while_alive allocations=1 deallocations=0 live_bytes=16
+after_scope allocations=1 deallocations=1 live_bytes=0 total_bytes=16
+rebound_equal=yes
+fresh_equal=no
+moved_equal=yes</code></pre>
+<p>Why this works:</p>
+<ul>
+<li><code>std::vector</code> calls <code>std::allocator_traits&lt;Alloc&gt;::allocate</code> and <code>deallocate</code>; it does not require <code>CountingAllocator</code> to define <code>pointer</code>, <code>size_type</code>, <code>difference_type</code>, <code>rebind</code>, <code>construct</code>, or <code>destroy</code>.</li>
+<li>Because <code>CountingAllocator</code> is a template with one type parameter, <code>allocator_traits</code> automatically rebinds <code>CountingAllocator&lt;int&gt;</code> to <code>CountingAllocator&lt;long&gt;</code>.</li>
+<li>Copies and rebound copies share the same <code>AllocStats</code>, so they compare equal and can safely deallocate each other's storage.</li>
+<li><code>reserve(4)</code> allocates 16 bytes once; pushing 4 elements constructs elements in that raw storage without reallocating; the vector's destructor destroys the elements and calls <code>deallocate</code> once, so <code>live_bytes</code> returns to 0.</li>
+<li><code>Alloc moved(std::move(a))</code> copies the shared pointer instead of stealing it, keeping <code>moved == a</code> and leaving <code>a</code> usable.</li>
+</ul>
+<h2>3. Recite</h2>
+<h3>The Allocator Named Requirement</h3>
+<table>
+<thead><tr>
+<th>Piece</th>
+<th>Required?</th>
+<th>Contract</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>value_type</code></td>
+<td>Required</td>
+<td>Must name the element type <code>T</code> (a cv-unqualified object type)</td>
+</tr>
+<tr>
+<td><code>allocate(n)</code></td>
+<td>Required</td>
+<td>Returns storage suitable for <code>T[n]</code>, creates the array object but does not construct elements; throws on failure; <code>n == 0</code> return value is unspecified</td>
+</tr>
+<tr>
+<td><code>deallocate(p, n)</code></td>
+<td>Required</td>
+<td>Releases storage from a previous <code>allocate</code>; <code>p</code> must be valid and <code>n</code> must match; must not throw</td>
+</tr>
+<tr>
+<td><code>a == b</code> and <code>a != b</code></td>
+<td>Required</td>
+<td>Equality is reflexive, symmetric, transitive, and non-throwing; <code>a == b</code> is true only if storage from <code>a</code> can be deallocated through <code>b</code></td>
+</tr>
+<tr>
+<td>Copy operations</td>
+<td>Required</td>
+<td>Copy construction and assignment are valid and non-throwing; copies compare equal</td>
+</tr>
+<tr>
+<td>Move operations</td>
+<td>Required</td>
+<td>Move construction is non-throwing and leaves the source unchanged and equal; keep move assignment non-destructive too</td>
+</tr>
+<tr>
+<td>Converting constructor <code>template&lt;class U&gt; A(const A&lt;U&gt;&amp;)</code></td>
+<td>Required for rebinding</td>
+<td>Rebound allocators share the resource and compare equal: <code>B(a) == b</code> and <code>A(b) == a</code></td>
+</tr>
+<tr>
+<td><code>pointer</code>, <code>const_pointer</code>, <code>void_pointer</code>, <code>const_void_pointer</code>, <code>size_type</code>, <code>difference_type</code></td>
+<td>Optional</td>
+<td><code>allocator_traits</code> supplies defaults; a custom <code>pointer</code> is a fancy pointer and must meet <code>NullablePointer</code>, <code>LegacyRandomAccessIterator</code>, and <code>LegacyContiguousIterator</code></td>
+</tr>
+<tr>
+<td><code>rebind&lt;U&gt;::other</code></td>
+<td>Optional for <code>SomeAllocator&lt;T, Args...&gt;</code></td>
+<td><code>allocator_traits</code> rebinds automatically for a template of that form; a non-template allocator must provide <code>rebind</code></td>
+</tr>
+<tr>
+<td><code>is_always_equal</code></td>
+<td>Optional</td>
+<td><code>std::true_type</code> only if any two instances always compare equal; a stateful allocator should be <code>std::false_type</code></td>
+</tr>
+<tr>
+<td><code>propagate_on_container_copy_assignment</code>, <code>propagate_on_container_move_assignment</code>, <code>propagate_on_container_swap</code></td>
+<td>Optional</td>
+<td>Default to <code>false_type</code>; when <code>true_type</code>, the corresponding allocator operation must be non-throwing and the allocator is copied/moved/swapped with the container</td>
+</tr>
+<tr>
+<td><code>select_on_container_copy_construction()</code></td>
+<td>Optional</td>
+<td>Chooses the allocator for a copy-constructed container; <code>allocator_traits</code> supplies the default</td>
+</tr>
+<tr>
+<td><code>max_size()</code>, <code>construct()</code>, <code>destroy()</code></td>
+<td>Optional</td>
+<td><code>allocator_traits</code> supplies defaults; <code>std::allocator</code>'s <code>construct</code>/<code>destroy</code>/<code>address</code> members were removed in C++20, so use <code>std::construct_at</code> / <code>allocator_traits</code></td>
+</tr>
+<tr>
+<td><code>allocate(n, hint)</code></td>
+<td>Optional</td>
+<td>Hint is not dereferenced; an allocator may ignore it</td>
+</tr>
+<tr>
+<td><code>allocate_at_least(n)</code></td>
+<td>Optional since C++23</td>
+<td>Returns <code>std::allocation_result&lt;pointer&gt;</code> with count at least <code>n</code>; <code>allocator_traits</code> synthesizes it from <code>allocate</code> when absent</td>
+</tr>
+</tbody>
+</table>
+<h3>Use <code>std::allocator_traits</code>, not raw member calls</h3>
+<table>
+<thead><tr>
+<th>Need</th>
+<th>Generic call</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Allocate raw storage</td>
+<td><code>Traits::allocate(a, n)</code></td>
+</tr>
+<tr>
+<td>Release raw storage</td>
+<td><code>Traits::deallocate(a, p, n)</code></td>
+</tr>
+<tr>
+<td>Construct an element in raw storage</td>
+<td><code>Traits::construct(a, p, args...)</code></td>
+</tr>
+<tr>
+<td>Destroy an element</td>
+<td><code>Traits::destroy(a, p)</code></td>
+</tr>
+<tr>
+<td>Rebind to another element type</td>
+<td><code>typename Traits::rebind_alloc&lt;U&gt;</code></td>
+</tr>
+<tr>
+<td>Maximum allocation size</td>
+<td><code>Traits::max_size(a)</code></td>
+</tr>
+<tr>
+<td>Detect propagation behavior</td>
+<td><code>Traits::propagate_on_container_swap::value</code> and the copy/move variants</td>
+</tr>
+<tr>
+<td>Detect always-equal allocators</td>
+<td><code>Traits::is_always_equal::value</code></td>
+</tr>
+<tr>
+<td>Choose allocator for a copy</td>
+<td><code>Traits::select_on_container_copy_construction(a)</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Stateful vs stateless</h3>
+<table class="keep">
+<thead><tr>
+<th>Kind</th>
+<th>Example</th>
+<th>Equality</th>
+<th>Container impact</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Stateless</td>
+<td>Empty <code>template&lt;class T&gt; struct MyAlloc { using value_type = T; ... };</code> over global <code>new</code>/<code>delete</code></td>
+<td>All instances compare equal</td>
+<td>Empty-base optimization can keep <code>sizeof(std::vector&lt;int&gt;) == 24</code>; <code>is_always_equal = true_type</code> is appropriate</td>
+</tr>
+<tr>
+<td>Stateful</td>
+<td><code>CountingAllocator</code> with <code>shared_ptr&lt;AllocStats&gt;</code>, pool pointer, or <code>memory_resource*</code></td>
+<td>Equal exactly when they share the same resource</td>
+<td>Copies and rebound copies share the resource; distinct resources compare unequal; containers store allocator state</td>
+</tr>
+</tbody>
+</table>
+<h3>Minimal allocator checklist</h3>
+<ol>
+<li>Set <code>using value_type = T;</code> and make the class a template over <code>T</code> when you want automatic <code>rebind</code>.</li>
+<li>Implement <code>allocate(n)</code> with an overflow check and storage alignment for <code>T</code>; implement <code>deallocate(p, n)</code> with matching <code>n</code> and <code>noexcept</code>.</li>
+<li>Make copy/move construction and assignment non-throwing and non-destructive; provide the templated converting constructor so rebound allocators share the resource.</li>
+<li>Define <code>operator==</code> and <code>operator!=</code> as non-throwing resource-identity comparisons; set <code>is_always_equal</code> to <code>false_type</code> for stateful allocators.</li>
+<li>Use <code>std::allocator_traits</code> for pointer/size/difference aliases, rebinding, construction, destruction, and max size instead of hand-writing optional members.</li>
+<li>Add propagation traits only when your resource semantics require the container to copy, move, or swap the allocator itself.</li>
+</ol>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses. Do not just read these; compile them and observe.</p>
+<h3>Trap 1 — <code>allocate</code> must return raw storage, not constructed objects</h3>
+<p><code>new T[n]</code> default-constructs <code>n</code> objects; the container then constructs elements over them with placement new, and <code>delete[]</code> destroys elements after the container has already destroyed them.</p>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+template &lt;class T&gt;
+struct BadAllocator {
+    using value_type = T;
+    T* allocate(std::size_t n) { return new T[n]; }       // constructs elements
+    void deallocate(T* p, std::size_t) noexcept { delete[] p; }
+};
+
+template &lt;class T, class U&gt;
+bool operator==(const BadAllocator&lt;T&gt;&amp;, const BadAllocator&lt;U&gt;&amp;) { return true; }
+template &lt;class T, class U&gt;
+bool operator!=(const BadAllocator&lt;T&gt;&amp;, const BadAllocator&lt;U&gt;&amp;) { return false; }
+
+int main() {
+    std::vector&lt;std::string, BadAllocator&lt;std::string&gt;&gt; v;
+    v.emplace_back("a very long string that defeats small string optimization 1234567890");
+    v.emplace_back("another very long string that defeats small string optimization 1234567890");
+    std::cout &lt;&lt; v[0].size() &lt;&lt; ' ' &lt;&lt; v[1].size() &lt;&lt; '\n';
+}</code></pre>
+<pre data-lang="bash"><code>g++ -std=c++20 -g -fsanitize=address -fno-omit-frame-pointer \
+    bad_allocator.cpp -o bad_allocator
+./bad_allocator</code></pre>
+<p>ASan reports a <strong>double-free</strong> in <code>BadAllocator&lt;std::string&gt;::deallocate</code>. Short strings may hide the bug through small-string optimization; long strings make the second destruction hit freed heap memory.</p>
+<p><strong>Why:</strong> <code>allocate</code> must create uninitialized storage only; constructing and destroying objects is the container's job through <code>allocator_traits::construct</code>/<code>destroy</code>. Use <code>std::allocator&lt;T&gt;::allocate</code>, <code>::operator new</code>, or <code>std::malloc</code> for raw storage and a matching deallocation function.</p>
+<h3>Trap 2 — an allocator move must not steal its state</h3>
+<pre data-lang="cpp"><code>struct Stats { int allocations = 0; };
+
+struct NaiveAllocator {
+    using value_type = int;
+    std::shared_ptr&lt;Stats&gt; stats = std::make_shared&lt;Stats&gt;();
+
+    NaiveAllocator() = default;
+    NaiveAllocator(const NaiveAllocator&amp;) noexcept = default;
+    NaiveAllocator(NaiveAllocator&amp;&amp;) noexcept = default;  // BUG: moves the shared_ptr
+};
+
+bool operator==(const NaiveAllocator&amp; a, const NaiveAllocator&amp; b) noexcept {
+    return a.stats == b.stats;
+}
+
+NaiveAllocator a;
+NaiveAllocator b(std::move(a));
+assert(a == b);   // fails: a.stats became null</code></pre>
+<p><strong>Why:</strong> the Allocator requirement says move-constructing an allocator leaves the source unchanged and equal to the result; moving a <code>shared_ptr</code> or pool pointer out of the allocator breaks that, empties the source, and can crash on its next <code>allocate</code>/<code>deallocate</code>. Allocator move operations should copy the resource handle, not steal it.</p>
+<h3>Trap 3 — stateful equality must reflect interchangeable deallocation</h3>
+<pre data-lang="cpp"><code>struct TagStats { std::size_t alloc_n = 0, dealloc_n = 0; };
+
+template &lt;class T&gt;
+struct TagAllocator {
+    using value_type = T;
+    using is_always_equal = std::false_type;
+    TagStats* stats;
+    explicit TagAllocator(TagStats* s) : stats(s) {}
+    template &lt;class U&gt;
+    TagAllocator(const TagAllocator&lt;U&gt;&amp; other) noexcept : stats(other.stats) {}
+    T* allocate(std::size_t n) {
+        stats-&gt;alloc_n += n;
+        return std::allocator&lt;T&gt;{}.allocate(n);
+    }
+    void deallocate(T* p, std::size_t n) noexcept {
+        stats-&gt;dealloc_n += n;
+        std::allocator&lt;T&gt;{}.deallocate(p, n);
+    }
+};
+
+template &lt;class T, class U&gt;
+bool operator==(const TagAllocator&lt;T&gt;&amp;, const TagAllocator&lt;U&gt;&amp;) noexcept {
+    return true;  // BUG: ignores stats
+}
+template &lt;class T, class U&gt;
+bool operator!=(const TagAllocator&lt;T&gt;&amp; a, const TagAllocator&lt;U&gt;&amp; b) noexcept {
+    return !(a == b);
+}</code></pre>
+<p>Complete <code>main</code>:</p>
+<pre data-lang="cpp"><code>int main() {
+    TagStats as, bs;
+    {
+        std::vector&lt;int, TagAllocator&lt;int&gt;&gt; va(TagAllocator&lt;int&gt;{&amp;as});
+        std::vector&lt;int, TagAllocator&lt;int&gt;&gt; vb(TagAllocator&lt;int&gt;{&amp;bs});
+        va.reserve(1);
+        va.push_back(1);
+        vb.reserve(4);
+        vb.push_back(2);
+        va.swap(vb);   // propagation is false, yet equality lied
+    }
+    std::cout &lt;&lt; "a: alloc=" &lt;&lt; as.alloc_n &lt;&lt; " dealloc=" &lt;&lt; as.dealloc_n &lt;&lt; '\n';
+    std::cout &lt;&lt; "b: alloc=" &lt;&lt; bs.alloc_n &lt;&lt; " dealloc=" &lt;&lt; bs.dealloc_n &lt;&lt; '\n';
+}</code></pre>
+<p>Output:</p>
+<pre data-lang="text"><code>a: alloc=1 dealloc=4
+b: alloc=4 dealloc=1</code></pre>
+<p><strong>Why:</strong> the <code>Allocator</code> requirement says <code>a == b</code> is true only if storage allocated by <code>a</code> can be deallocated through <code>b</code>; here <code>as</code> allocated 1 element but its allocator deallocated 4 elements from <code>bs</code>'s buffer, and vice versa. With real pools or arenas this corrupts memory or crashes. Compare the resource identity (or for stateless allocators return <code>true</code> and set <code>is_always_equal = true_type</code>). Also remember if <code>propagate_on_container_swap</code> is <code>false</code> and the allocators do not compare equal, swapping the containers has undefined behavior; opt into propagation only when the allocator is nothrow-swappable.</p>
+<h3>Trap 4 — a non-template allocator needs <code>rebind</code></h3>
+<pre data-lang="cpp"><code>#include &lt;cstddef&gt;
+#include &lt;list&gt;
+#include &lt;memory&gt;
+
+struct IntAllocator {
+    using value_type = int;
+    int* allocate(std::size_t n) { return std::allocator&lt;int&gt;{}.allocate(n); }
+    void deallocate(int* p, std::size_t n) noexcept {
+        std::allocator&lt;int&gt;{}.deallocate(p, n);
+    }
+};
+bool operator==(const IntAllocator&amp;, const IntAllocator&amp;) noexcept { return true; }
+bool operator!=(const IntAllocator&amp;, const IntAllocator&amp;) noexcept { return false; }
+
+int main() {
+    std::list&lt;int, IntAllocator&gt; xs;   // compile error: cannot rebind to the node type
+    xs.push_back(1);
+}</code></pre>
+<p><strong>Why:</strong> <code>std::list</code> must allocate its node type, not <code>int</code>; it asks <code>std::allocator_traits&lt;IntAllocator&gt;::rebind_alloc&lt;node&gt;</code>. <code>allocator_traits</code> can infer rebinding only for a template of the form <code>SomeAllocator&lt;T, Args...&gt;</code>; a non-template allocator must provide <code>template&lt;class U&gt; struct rebind { using other = ...; };</code>. Also keep <code>value_type</code> consistent with the element type: a rebound allocator must have its own <code>value_type = U</code>, share the resource, compare equal to the original, and convert between types non-throwing.</p>
+<h3>Trap 5 — the allocation size can overflow and alignment can be too small</h3>
+<pre data-lang="cpp"><code>template &lt;class T&gt;
+struct UnsafeAllocator {
+    using value_type = T;
+    T* allocate(std::size_t n) {
+        return static_cast&lt;T*&gt;(::operator new(n * sizeof(T)));  // overflow!
+    }
+    void deallocate(T* p, std::size_t) noexcept { ::operator delete(p); }
+};
+
+UnsafeAllocator&lt;int&gt; a;
+const std::size_t impossible =
+    std::numeric_limits&lt;std::size_t&gt;::max() / sizeof(int) + 1;
+int* p = a.allocate(impossible);   // n * sizeof(int) wraps to 0
+std::cout &lt;&lt; "allocated=" &lt;&lt; (p != nullptr ? "yes" : "no") &lt;&lt; '\n';  // allocated=yes</code></pre>
+<p><strong>Why:</strong> the product <code>n * sizeof(T)</code> wraps for an impossibly large request, so the allocator returns a small pointer instead of throwing; the container may then write far past it. Check <code>n &gt; max_size() / sizeof(T)</code> and throw <code>std::bad_array_new_length</code> or <code>std::bad_alloc</code>. Use storage properly aligned for <code>T</code>: plain <code>::operator new(size)</code> guarantees only default alignment, not over-alignment such as <code>alignas(64)</code>; use <code>std::allocator&lt;T&gt;::allocate</code> or aligned <code>::operator new(n * sizeof(T), std::align_val_t{alignof(T)})</code> with matching aligned delete.</p>
+<h2>5. Misc</h2>
+<h3>Choosing the allocator strategy</h3>
+<ul>
+<li>Start with <code>std::allocator&lt;T&gt;</code>; it is stateless, satisfies the Allocator requirement, and keeps container layout small through empty-base optimization. Its own interface is covered in <code>A-starter-allocator-002.md</code>.</li>
+<li>Use <code>std::pmr::polymorphic_allocator&lt;T&gt;</code> with a <code>std::pmr::memory_resource</code> when the allocation policy must be chosen at runtime or shared across containers; use <code>std::pmr::vector&lt;T&gt;</code> for the common case. Equality compares the resource pointer.</li>
+<li>Write a custom allocator for a concrete purpose: fixed-size pools, arenas, tracking/leak diagnostics, embedded allocation, or teaching the contract — not merely to wrap <code>new</code>/<code>delete</code> without a reason.</li>
+<li>Use <code>std::scoped_allocator_adaptor</code> when a container's elements are themselves allocator-aware containers.</li>
+</ul>
+<h3>Container interaction rules</h3>
+<ul>
+<li>The allocator type is part of the container type (<code>std::vector&lt;T, Alloc&gt;</code>); two allocators of the same type can still be unequal and refer to different resources.</li>
+<li>Containers store an allocator copy. Copy-construction chooses the new allocator via <code>allocator_traits::select_on_container_copy_construction</code>.</li>
+<li><code>propagate_on_container_move_assignment = false_type</code> with unequal allocators prevents buffer stealing; the container moves elements individually. <code>true_type</code> propagates the allocator and allows the buffer to transfer.</li>
+<li><code>propagate_on_container_swap = false_type</code> with unequal allocators makes <code>swap</code> undefined behavior; if you set it to <code>true_type</code>, the allocator must be <code>Swappable</code> and swapping must not throw.</li>
+<li>A stateful allocator's equality should be cheap and non-throwing; comparing shared resource handles is the usual pattern.</li>
+<li><code>is_always_equal</code> must be truthful: returning <code>true_type</code> for a stateful allocator whose instances can differ turns a safety check into a wrong deallocation.</li>
+</ul>
+<h3>Lifetime, storage, and exception safety</h3>
+<ul>
+<li><code>allocate(n)</code> creates storage for <code>T[n]</code> and does not call any <code>T</code> constructor; <code>deallocate(p, n)</code> must receive the same <code>p</code> and matching <code>n</code> and must not throw.</li>
+<li>Let the container drive construction and destruction through <code>allocator_traits::construct</code> and <code>destroy</code>; do not call constructors in <code>allocate</code>.</li>
+<li>If constructing the 5th element throws during reallocation, the container destroys the already-constructed elements and deallocates the new buffer through the same allocator; your <code>deallocate</code> must therefore be safe for that cleanup path.</li>
+<li>Handle <code>n == 0</code> without dereferencing storage; the return value is unspecified but must be usable with <code>deallocate</code> as required by the traits.</li>
+<li>For over-aligned <code>T</code>, aligned storage is mandatory; misaligned storage is UB even if the bytes are allocated.</li>
+<li>Allocator completeness (since C++17): the allocator type and all <code>allocator_traits</code> member types except <code>value_type</code> must be complete even when <code>T</code> is incomplete; keep allocator state independent of <code>sizeof(T)</code> when you need containers of incomplete types.</li>
+</ul>
+<h3>Fancy pointers and optional members</h3>
+<ul>
+<li>Most allocators can let <code>allocator_traits</code> define <code>pointer = T*</code>, <code>size_type = std::size_t</code>, and <code>difference_type = std::ptrdiff_t</code>.</li>
+<li>A custom <code>pointer</code> is a fancy pointer and must support <code>NullablePointer</code>, <code>LegacyRandomAccessIterator</code>, <code>LegacyContiguousIterator</code>, conversions among pointer types, <code>*</code>, <code>-&gt;</code>, and <code>pointer_traits::pointer_to</code>; use <code>std::to_address</code> to recover a raw address.</li>
+<li>Do not hand-write <code>construct</code>, <code>destroy</code>, <code>max_size</code>, <code>select_on_container_copy_construction</code>, or rebind unless you need to customize them; prefer the <code>allocator_traits</code> defaults.</li>
+<li><code>allocate_at_least(n)</code> matters for containers that can use spare capacity (C++23); it is optional, and <code>allocator_traits</code> falls back to <code>allocate(n)</code> returning <code>{p, n}</code>.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the <code>CountingAllocator</code> program in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; output matches the six lines.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">List the required and optional pieces of the <code>Allocator</code> Named Requirement and say what <code>std::allocator_traits</code> supplies for each optional piece.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain why <code>allocate(n)</code> returns raw storage and why <code>deallocate(p, n)</code> must be <code>noexcept</code> with matching <code>n</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 1 under ASan with long strings; explain the double-free and fix <code>BadAllocator</code> by using raw storage and matching deallocation.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2; explain the allocator move-construction requirement (source unchanged and equal) and fix the move operations.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; fix equality to compare the resource; explain why <code>swap</code> between unequal allocators with <code>propagate_on_container_swap = false_type</code> is undefined behavior.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 4 by making the allocator templated or adding <code>rebind</code>; successfully use it with <code>std::list&lt;int, ...&gt;</code> and check rebound equality.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 5; add overflow checking and aligned allocation for a <code>struct alignas(64)</code> type; verify an impossible request throws and the returned pointer is 64-byte aligned.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Given three scenarios (default dynamic storage, runtime-selected memory resource, fixed-size pool with tracking), choose among <code>std::allocator</code>, <code>std::pmr::polymorphic_allocator</code>, and a custom allocator; justify each.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain how <code>std::vector</code> uses <code>allocator_traits</code> for rebinding, construction/destruction, and move assignment; connect this to the <code>_Vector_impl</code> layering in <code>B-advanced-vector-002.md</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">20-minute closed-book: write a minimal stateful allocator that satisfies the <code>Allocator</code> Named Requirement, use it with both <code>std::vector</code> and <code>std::list</code>, and print allocation/deallocation counts.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: A-advanced-allocator-001.md</span>
+  <span>Axis A · Advanced · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

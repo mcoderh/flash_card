@@ -1,0 +1,906 @@
+{
+  "topic": "std::vector",
+  "version": 1,
+  "questions": [
+    {
+      "id": 1,
+      "question": "std::vector<int> v; creates an empty vector.",
+      "answer": true,
+      "explanation": "default constructor creates an empty vector."
+    },
+    {
+      "id": 2,
+      "question": "std::vector<int> v(3); creates three value-initialized int elements.",
+      "answer": true,
+      "explanation": "vector(n) value-inserts n elements; for int that means zeros."
+    },
+    {
+      "id": 3,
+      "question": "std::vector<int> v(3, 7); creates three copies of 7.",
+      "answer": true,
+      "explanation": "vector(n, x) copies x n times."
+    },
+    {
+      "id": 4,
+      "question": "std::vector<int> v{1, 2, 3}; uses the initializer-list constructor.",
+      "answer": true,
+      "explanation": "braced initialization selects the initializer-list constructor."
+    },
+    {
+      "id": 5,
+      "question": "A range constructor can build a vector from the half-open range [first, last).",
+      "answer": true,
+      "explanation": "the range constructor consumes [first, last)."
+    },
+    {
+      "id": 6,
+      "question": "Copying a vector performs a shallow copy of its element buffer.",
+      "answer": false,
+      "explanation": "std::vector has value semantics: its copy constructor allocates a new buffer and copy-constructs every element into it. The source and the copy do not share storage, so this is a deep copy. Each element still follows T's own copy semantics."
+    },
+    {
+      "id": 7,
+      "question": "Move-constructing a vector may leave the source empty, and that state is guaranteed.",
+      "answer": false,
+      "explanation": "Move-constructing a std::vector normally transfers ownership of the buffer, but the standard only guarantees that the source is valid but unspecified. It may be empty on a given implementation, but portable code must not assume size() == 0, data() == nullptr, or capacity() == 0; assign, clear, or destroy it before reuse."
+    },
+    {
+      "id": 8,
+      "question": "std::vector<int> v(3, 7, std::allocator<int>{}); is an allocator-aware constructor.",
+      "answer": true,
+      "explanation": "this is the allocator-aware count/value constructor."
+    },
+    {
+      "id": 9,
+      "question": "std::vector<int> v = {1, 2, 3}; selects the initializer-list constructor.",
+      "answer": true,
+      "explanation": "copy-list-initialization also selects the initializer-list constructor."
+    },
+    {
+      "id": 10,
+      "question": "std::vector<int> v(3); creates three default-initialized ints, not value-initialized ones.",
+      "answer": false,
+      "explanation": "vector(n) default-inserts/value-initializes elements; for int they are zero."
+    },
+    {
+      "id": 11,
+      "question": "size() returns the number of live elements.",
+      "answer": true,
+      "explanation": "size() counts live elements."
+    },
+    {
+      "id": 12,
+      "question": "capacity() returns how many elements can be stored without reallocation.",
+      "answer": true,
+      "explanation": "capacity() is the allocated slot count."
+    },
+    {
+      "id": 13,
+      "question": "empty() is equivalent to size() == 0.",
+      "answer": true,
+      "explanation": "empty() is exactly size() == 0."
+    },
+    {
+      "id": 14,
+      "question": "max_size() is the largest size this vector type and allocator can support.",
+      "answer": true,
+      "explanation": "max_size() is the implementation/allocator limit."
+    },
+    {
+      "id": 15,
+      "question": "reserve(n) guarantees capacity() >= n.",
+      "answer": true,
+      "explanation": "reserve(n) guarantees at least n slots."
+    },
+    {
+      "id": 16,
+      "question": "reserve(n) sets size() to n.",
+      "answer": false,
+      "explanation": "reserve never changes size()."
+    },
+    {
+      "id": 17,
+      "question": "resize(n) can make size() larger or smaller.",
+      "answer": true,
+      "explanation": "resize changes the number of live elements."
+    },
+    {
+      "id": 18,
+      "question": "When resize(n) grows the vector, the new elements are value-initialized.",
+      "answer": true,
+      "explanation": "new elements are value-initialized, or copied from the supplied value."
+    },
+    {
+      "id": 19,
+      "question": "clear() sets size() to 0 and guarantees capacity() == 0.",
+      "answer": false,
+      "explanation": "clear() leaves capacity unchanged; it does not guarantee zero."
+    },
+    {
+      "id": 20,
+      "question": "shrink_to_fit() is guaranteed to set capacity() == size().",
+      "answer": false,
+      "explanation": "shrink_to_fit() is a non-binding request."
+    },
+    {
+      "id": 21,
+      "question": "v[i] performs bounds checking.",
+      "answer": false,
+      "explanation": "operator[] is unchecked."
+    },
+    {
+      "id": 22,
+      "question": "v.at(i) throws std::out_of_range for an invalid index.",
+      "answer": true,
+      "explanation": ".at() throws std::out_of_range."
+    },
+    {
+      "id": 23,
+      "question": "front() is valid on an empty vector.",
+      "answer": false,
+      "explanation": "front() on an empty vector is undefined behavior."
+    },
+    {
+      "id": 24,
+      "question": "back() is valid on an empty vector.",
+      "answer": false,
+      "explanation": "back() on an empty vector is undefined behavior."
+    },
+    {
+      "id": 25,
+      "question": "data() returns a pointer to contiguous storage; for an empty vector it may be null or non-null.",
+      "answer": true,
+      "explanation": "data() provides the contiguous storage pointer; empty may be null or non-null."
+    },
+    {
+      "id": 26,
+      "question": "For std::vector<int>, &v[i] == v.data() + i for every valid index i.",
+      "answer": true,
+      "explanation": "valid elements are contiguous."
+    },
+    {
+      "id": 27,
+      "question": "v.at(0) on a non-empty vector returns a reference to the first element.",
+      "answer": true,
+      "explanation": ".at(0) returns the first element for a non-empty vector."
+    },
+    {
+      "id": 28,
+      "question": "v[0] on an empty vector is defined to return a value-initialized int.",
+      "answer": false,
+      "explanation": "v[0] on an empty vector is undefined behavior."
+    },
+    {
+      "id": 29,
+      "question": "On a const std::vector<int>&, operator[] returns const int&.",
+      "answer": true,
+      "explanation": "const access returns const int&."
+    },
+    {
+      "id": 30,
+      "question": "Writing to v.data()[v.size()] is safe whenever capacity() > size().",
+      "answer": false,
+      "explanation": "storage beyond size() does not contain live elements; writing there is UB."
+    },
+    {
+      "id": 31,
+      "question": "begin() points to the first element, or to end() when the vector is empty.",
+      "answer": true,
+      "explanation": "begin() is the first element or end()."
+    },
+    {
+      "id": 32,
+      "question": "end() points one past the last element.",
+      "answer": true,
+      "explanation": "end() is one past the last element."
+    },
+    {
+      "id": 33,
+      "question": "cbegin() returns a const_iterator.",
+      "answer": true,
+      "explanation": "cbegin() returns const_iterator."
+    },
+    {
+      "id": 34,
+      "question": "rbegin() iterates from the last element toward the first.",
+      "answer": true,
+      "explanation": "rbegin() starts at the last element."
+    },
+    {
+      "id": 35,
+      "question": "crbegin() returns a const_reverse_iterator.",
+      "answer": true,
+      "explanation": "crbegin() returns const_reverse_iterator."
+    },
+    {
+      "id": 36,
+      "question": "begin() == end() for an empty vector.",
+      "answer": true,
+      "explanation": "an empty vector has begin() == end()."
+    },
+    {
+      "id": 37,
+      "question": "std::vector iterators are random-access iterators.",
+      "answer": true,
+      "explanation": "vector iterators are random-access."
+    },
+    {
+      "id": 38,
+      "question": "A range-for over a vector visits each element once in order.",
+      "answer": true,
+      "explanation": "range-for visits each element once in order."
+    },
+    {
+      "id": 39,
+      "question": "for (auto x : v) ++x; modifies the vector's elements.",
+      "answer": false,
+      "explanation": "auto x copies each element."
+    },
+    {
+      "id": 40,
+      "question": "for (int& x : v) ++x; modifies the vector's elements.",
+      "answer": true,
+      "explanation": "int& binds to each element and mutates it."
+    },
+    {
+      "id": 41,
+      "question": "push_back(x) may invalidate references and iterators.",
+      "answer": true,
+      "explanation": "push_back may reallocate and invalidate references/iterators."
+    },
+    {
+      "id": 42,
+      "question": "pop_back() removes the last element; calling it on an empty vector is undefined behavior.",
+      "answer": true,
+      "explanation": "pop_back() requires a non-empty vector."
+    },
+    {
+      "id": 43,
+      "question": "emplace_back(args...) constructs an element in place at the end.",
+      "answer": true,
+      "explanation": "emplace_back constructs in place at the end."
+    },
+    {
+      "id": 44,
+      "question": "insert(pos, value) inserts before pos and returns an iterator since C++11.",
+      "answer": true,
+      "explanation": "insert inserts before pos and returns an iterator since C++11."
+    },
+    {
+      "id": 45,
+      "question": "erase(pos) removes one element and returns an iterator since C++11.",
+      "answer": true,
+      "explanation": "erase(pos) returns an iterator to the next element since C++11."
+    },
+    {
+      "id": 46,
+      "question": "erase(first, last) erases the half-open range [first, last).",
+      "answer": true,
+      "explanation": "the range erase is half-open."
+    },
+    {
+      "id": 47,
+      "question": "clear() invalidates references and iterators but keeps capacity.",
+      "answer": true,
+      "explanation": "clear() invalidates element references/iterators but keeps capacity."
+    },
+    {
+      "id": 48,
+      "question": "resize(0) leaves size() == 0, just like clear().",
+      "answer": true,
+      "explanation": "resize(0) destroys all elements, leaving size 0."
+    },
+    {
+      "id": 49,
+      "question": "swap(other) exchanges contents and does not need to move the elements.",
+      "answer": true,
+      "explanation": "member swap exchanges buffers and does not move elements."
+    },
+    {
+      "id": 50,
+      "question": "v.emplace(v.begin(), 42); inserts 42 at the beginning.",
+      "answer": true,
+      "explanation": "emplace constructs the new element at the given position."
+    },
+    {
+      "id": 51,
+      "question": "Copy assignment replaces the contents with a copy of the source.",
+      "answer": true,
+      "explanation": "copy assignment replaces the contents."
+    },
+    {
+      "id": 52,
+      "question": "Move assignment leaves the source valid but unspecified.",
+      "answer": true,
+      "explanation": "move assignment leaves the source valid but unspecified."
+    },
+    {
+      "id": 53,
+      "question": "v = {1, 2, 3}; uses initializer-list assignment.",
+      "answer": true,
+      "explanation": "initializer-list assignment replaces the contents."
+    },
+    {
+      "id": 54,
+      "question": "assign(n, x) replaces the contents with n copies of x.",
+      "answer": true,
+      "explanation": "assign(n, x) replaces with n copies of x."
+    },
+    {
+      "id": 55,
+      "question": "assign(first, last) replaces the contents with a range.",
+      "answer": true,
+      "explanation": "the range assign replaces the contents."
+    },
+    {
+      "id": 56,
+      "question": "std::vector supports lexicographical comparison with == and <.",
+      "answer": true,
+      "explanation": "vector comparison is lexicographical."
+    },
+    {
+      "id": 57,
+      "question": "std::erase(v, x) removes all elements equal to x in C++20.",
+      "answer": true,
+      "explanation": "std::erase removes all matching values in C++20."
+    },
+    {
+      "id": 58,
+      "question": "std::erase_if(v, pred) removes all elements satisfying pred in C++20.",
+      "answer": true,
+      "explanation": "std::erase_if removes all matching elements in C++20."
+    },
+    {
+      "id": 59,
+      "question": "std::swap(a, b) can exchange two vectors.",
+      "answer": true,
+      "explanation": "std::swap works for vectors."
+    },
+    {
+      "id": 60,
+      "question": "a.swap(b) requires both vectors to have the same capacity.",
+      "answer": false,
+      "explanation": "swap does not require equal capacity."
+    },
+    {
+      "id": 61,
+      "question": "Keeping an iterator across push_back is always safe.",
+      "answer": false,
+      "explanation": "push_back may reallocate and invalidate the iterator."
+    },
+    {
+      "id": 62,
+      "question": "If push_back does not reallocate, references to existing elements remain valid.",
+      "answer": true,
+      "explanation": "without reallocation, references to existing elements stay valid."
+    },
+    {
+      "id": 63,
+      "question": "reserve(n) can invalidate references even though size() does not change.",
+      "answer": true,
+      "explanation": "reserve may reallocate and invalidate references even though size is unchanged."
+    },
+    {
+      "id": 64,
+      "question": "A reference to an element remains valid after clear().",
+      "answer": false,
+      "explanation": "clear() destroys the elements; references are invalid."
+    },
+    {
+      "id": 65,
+      "question": "A moved-from vector may be empty, but you cannot rely on it.",
+      "answer": true,
+      "explanation": "moved-from is valid but unspecified."
+    },
+    {
+      "id": 66,
+      "question": "v.size() - 1 on an empty vector is a large unsigned value.",
+      "answer": true,
+      "explanation": "unsigned size_type wraps on 0 - 1."
+    },
+    {
+      "id": 67,
+      "question": "std::ssize(v) returns a signed size in C++20.",
+      "answer": true,
+      "explanation": "std::ssize returns a signed size in C++20."
+    },
+    {
+      "id": 68,
+      "question": "auto bit = bits[0] from std::vector<bool> gives a real bool.",
+      "answer": false,
+      "explanation": "auto deduces the proxy type, not bool."
+    },
+    {
+      "id": 69,
+      "question": "A std::vector<bool> element can bind to bool&.",
+      "answer": false,
+      "explanation": "vector<bool> does not provide a real bool&."
+    },
+    {
+      "id": 70,
+      "question": "std::vector<int> v; v.reserve(10); v[0] = 1; creates an element.",
+      "answer": false,
+      "explanation": "reserve does not create elements; v[0] is UB."
+    },
+    {
+      "id": 71,
+      "question": "std::vector<bool> is a specialization of std::vector.",
+      "answer": true,
+      "explanation": "vector<bool> is a class template specialization."
+    },
+    {
+      "id": 72,
+      "question": "std::vector<bool> is optimized for space.",
+      "answer": true,
+      "explanation": "it is space-optimized."
+    },
+    {
+      "id": 73,
+      "question": "std::vector<bool>::reference is a proxy class.",
+      "answer": true,
+      "explanation": "reference is a proxy class."
+    },
+    {
+      "id": 74,
+      "question": "bool& r = bits[0]; compiles for std::vector<bool>.",
+      "answer": false,
+      "explanation": "bool& cannot bind to the proxy."
+    },
+    {
+      "id": 75,
+      "question": "auto bit = bits[0]; bit = false; can modify bits[0].",
+      "answer": true,
+      "explanation": "proxy assignment writes through to the vector."
+    },
+    {
+      "id": 76,
+      "question": "A bool variable initialized from bits[0] is independent of the vector.",
+      "answer": true,
+      "explanation": "a bool copy is independent."
+    },
+    {
+      "id": 77,
+      "question": "std::vector<bool> has the same iterator/reference guarantees as std::vector<char>.",
+      "answer": false,
+      "explanation": "vector<bool> has proxy references and different guarantees."
+    },
+    {
+      "id": 78,
+      "question": "std::vector<char> is often better when you need real byte elements.",
+      "answer": true,
+      "explanation": "vector<char> gives real byte elements."
+    },
+    {
+      "id": 79,
+      "question": "std::bitset is fixed-size; std::vector<bool> is dynamic.",
+      "answer": true,
+      "explanation": "bitset is fixed-size; vector<bool> is dynamic."
+    },
+    {
+      "id": 80,
+      "question": "std::vector<bool>::data() returns bool*.",
+      "answer": false,
+      "explanation": "vector<bool> does not provide a bool* view."
+    },
+    {
+      "id": 81,
+      "question": "emplace and emplace_back were introduced in C++11.",
+      "answer": true,
+      "explanation": "both were introduced in C++11."
+    },
+    {
+      "id": 82,
+      "question": "cbegin/cend were introduced in C++11.",
+      "answer": true,
+      "explanation": "cbegin/cend are C++11."
+    },
+    {
+      "id": 83,
+      "question": "shrink_to_fit was introduced in C++11.",
+      "answer": true,
+      "explanation": "shrink_to_fit is C++11."
+    },
+    {
+      "id": 84,
+      "question": "std::erase and std::erase_if for vector are C++20.",
+      "answer": true,
+      "explanation": "both helpers are C++20."
+    },
+    {
+      "id": 85,
+      "question": "operator<=> for vector is C++20.",
+      "answer": true,
+      "explanation": "operator<=> is C++20."
+    },
+    {
+      "id": 86,
+      "question": "std::vector was introduced in C++11.",
+      "answer": false,
+      "explanation": "std::vector is C++98."
+    },
+    {
+      "id": 87,
+      "question": "Initializer-list construction for vector is C++11.",
+      "answer": true,
+      "explanation": "initializer-list construction is C++11."
+    },
+    {
+      "id": 88,
+      "question": "std::vector::data only exists since C++17.",
+      "answer": false,
+      "explanation": "data() existed before C++17 (C++11; retroactively C++98 via LWG 464)."
+    },
+    {
+      "id": 89,
+      "question": "push_back and pop_back existed in C++98.",
+      "answer": true,
+      "explanation": "both existed in C++98."
+    },
+    {
+      "id": 90,
+      "question": "std::vector has capacity() in C++98.",
+      "answer": true,
+      "explanation": "capacity() existed in C++98."
+    },
+    {
+      "id": 91,
+      "question": "std::vector allocates memory through its allocator.",
+      "answer": true,
+      "explanation": "vector uses its allocator for allocation."
+    },
+    {
+      "id": 92,
+      "question": "get_allocator() returns the vector's allocator.",
+      "answer": true,
+      "explanation": "get_allocator() returns the allocator."
+    },
+    {
+      "id": 93,
+      "question": "std::allocator<T> is the default allocator for std::vector<T>.",
+      "answer": true,
+      "explanation": "std::allocator<T> is the default."
+    },
+    {
+      "id": 94,
+      "question": "sizeof(std::vector<int>) is guaranteed to be three pointers.",
+      "answer": false,
+      "explanation": "object layout is implementation-defined."
+    },
+    {
+      "id": 95,
+      "question": "std::vector<T> is guaranteed contiguous for every T other than bool.",
+      "answer": true,
+      "explanation": "non-bool vector storage is contiguous."
+    },
+    {
+      "id": 96,
+      "question": "Reallocation may use move_if_noexcept to choose copy versus move.",
+      "answer": true,
+      "explanation": "reallocation uses the move_if_noexcept policy."
+    },
+    {
+      "id": 97,
+      "question": "A copyable type with a throwing move constructor may be copied during reallocation.",
+      "answer": true,
+      "explanation": "a potentially throwing move may be replaced by a copy."
+    },
+    {
+      "id": 98,
+      "question": "push_back always provides the strong exception guarantee, even for move-only types with throwing moves.",
+      "answer": false,
+      "explanation": "a throwing move of a non-CopyInsertable type can weaken the guarantee."
+    },
+    {
+      "id": 99,
+      "question": "ASan/UBSan can detect some vector misuse, but they are not language guarantees.",
+      "answer": true,
+      "explanation": "sanitizers are tools, not language guarantees."
+    },
+    {
+      "id": 100,
+      "question": "You may safely memcpy a std::vector object to duplicate it.",
+      "answer": false,
+      "explanation": "never memcpy a vector; object representation and lifetime are not a byte-copy contract."
+    },
+    {
+      "id": 101,
+      "question": "std::vector<int>::value_type is int.",
+      "answer": true,
+      "explanation": "value_type is the element type, so for vector<int> it is int."
+    },
+    {
+      "id": 102,
+      "question": "std::vector<int>::size_type is an unsigned integer type.",
+      "answer": true,
+      "explanation": "size_type is unsigned; subtracting from zero can wrap."
+    },
+    {
+      "id": 103,
+      "question": "std::vector<int>::difference_type is a signed integer type.",
+      "answer": true,
+      "explanation": "difference_type is the signed type used for iterator distances."
+    },
+    {
+      "id": 104,
+      "question": "std::vector<int>::reference is int&.",
+      "answer": true,
+      "explanation": "reference is the element reference type for a non-const vector<int>."
+    },
+    {
+      "id": 105,
+      "question": "For a const std::vector<int>, operator[] returns const int&.",
+      "answer": true,
+      "explanation": "Const element access returns a reference to const."
+    },
+    {
+      "id": 106,
+      "question": "std::vector<int>::iterator is a random-access iterator.",
+      "answer": true,
+      "explanation": "vector iterators support random access and pointer arithmetic."
+    },
+    {
+      "id": 107,
+      "question": "crbegin() returns a const_reverse_iterator.",
+      "answer": true,
+      "explanation": "crbegin() is the const reverse iterator to the last element."
+    },
+    {
+      "id": 108,
+      "question": "std::vector has reverse_iterator and const_reverse_iterator nested types.",
+      "answer": true,
+      "explanation": "Both reverse iterator aliases are part of the vector interface."
+    },
+    {
+      "id": 109,
+      "question": "std::vector has an allocator_type nested type.",
+      "answer": true,
+      "explanation": "allocator_type is the allocator used by that vector instantiation."
+    },
+    {
+      "id": 110,
+      "question": "A std::vector iterator is guaranteed to be a raw pointer.",
+      "answer": false,
+      "explanation": "It behaves as a random-access iterator, but the type is implementation-defined."
+    },
+    {
+      "id": 111,
+      "question": "emplace(pos, args...) returns an iterator since C++17.",
+      "answer": true,
+      "explanation": "The return type changed to iterator in C++17."
+    },
+    {
+      "id": 112,
+      "question": "emplace_back(args...) returns a reference since C++17.",
+      "answer": true,
+      "explanation": "The return type changed to reference in C++17."
+    },
+    {
+      "id": 113,
+      "question": "insert returns an iterator since C++11.",
+      "answer": true,
+      "explanation": "Before C++11 insert returned void."
+    },
+    {
+      "id": 114,
+      "question": "erase returns an iterator since C++11.",
+      "answer": true,
+      "explanation": "Before C++11 erase returned void."
+    },
+    {
+      "id": 115,
+      "question": "operator=(std::initializer_list<T>) exists since C++11.",
+      "answer": true,
+      "explanation": "Initializer-list assignment was added with initializer lists in C++11."
+    },
+    {
+      "id": 116,
+      "question": "assign(std::initializer_list<T>) exists since C++11.",
+      "answer": true,
+      "explanation": "The initializer-list overload of assign was added in C++11."
+    },
+    {
+      "id": 117,
+      "question": "insert(pos, std::initializer_list<T>) exists since C++11.",
+      "answer": true,
+      "explanation": "The initializer-list insert overload was added in C++11."
+    },
+    {
+      "id": 118,
+      "question": "std::vector has a deduction guide in C++17.",
+      "answer": true,
+      "explanation": "Class template argument deduction supports vector's constructors in C++17."
+    },
+    {
+      "id": 119,
+      "question": "std::pmr::vector is a C++17 alias using a polymorphic allocator.",
+      "answer": true,
+      "explanation": "pmr::vector<T> is vector<T, std::pmr::polymorphic_allocator<T>>."
+    },
+    {
+      "id": 120,
+      "question": "std::vector member functions are constexpr in C++20.",
+      "answer": true,
+      "explanation": "The C++20 standard made the vector member functions constexpr."
+    },
+    {
+      "id": 121,
+      "question": "insert(pos, count, value) inserts count copies of value.",
+      "answer": true,
+      "explanation": "That overload inserts count copies before pos."
+    },
+    {
+      "id": 122,
+      "question": "insert(pos, first, last) inserts a range.",
+      "answer": true,
+      "explanation": "That overload inserts the half-open range [first, last)."
+    },
+    {
+      "id": 123,
+      "question": "insert(pos, ilist) inserts an initializer list.",
+      "answer": true,
+      "explanation": "That overload inserts every element of the initializer list."
+    },
+    {
+      "id": 124,
+      "question": "emplace(pos, args...) constructs in place before pos.",
+      "answer": true,
+      "explanation": "emplace constructs the new element directly at the insertion point."
+    },
+    {
+      "id": 125,
+      "question": "erase(first, last) invalidates iterators and references at or after the erased range.",
+      "answer": true,
+      "explanation": "Erasing shifts later elements and invalidates the affected range."
+    },
+    {
+      "id": 126,
+      "question": "resize(n, value) appends copies of value when growing.",
+      "answer": true,
+      "explanation": "The two-argument resize uses value for the new elements."
+    },
+    {
+      "id": 127,
+      "question": "resize(n) shrinking does not reduce capacity.",
+      "answer": true,
+      "explanation": "Shrinking destroys elements but does not reallocate the buffer."
+    },
+    {
+      "id": 128,
+      "question": "shrink_to_fit() may reduce capacity but is not guaranteed to do so.",
+      "answer": true,
+      "explanation": "It is a non-binding request."
+    },
+    {
+      "id": 129,
+      "question": "reserve(n) can throw std::length_error if n > max_size().",
+      "answer": true,
+      "explanation": "A request larger than max_size() throws length_error."
+    },
+    {
+      "id": 130,
+      "question": "max_size() is an implementation limit.",
+      "answer": true,
+      "explanation": "The value depends on the implementation and allocator."
+    },
+    {
+      "id": 131,
+      "question": "std::vector uses std::allocator<T> by default.",
+      "answer": true,
+      "explanation": "The default allocator template argument is std::allocator<T>."
+    },
+    {
+      "id": 132,
+      "question": "get_allocator() returns a copy of the allocator.",
+      "answer": true,
+      "explanation": "It returns the allocator object associated with the vector."
+    },
+    {
+      "id": 133,
+      "question": "Reallocation may copy instead of move when the move constructor is potentially throwing.",
+      "answer": true,
+      "explanation": "The vector uses move_if_noexcept to preserve the strong guarantee."
+    },
+    {
+      "id": 134,
+      "question": "move_if_noexcept prefers moving when the move is noexcept.",
+      "answer": true,
+      "explanation": "A noexcept move is safe to use during reallocation."
+    },
+    {
+      "id": 135,
+      "question": "A std::vector move constructor is usually O(1) because it transfers the buffer.",
+      "answer": true,
+      "explanation": "Move construction takes ownership of the existing allocation."
+    },
+    {
+      "id": 136,
+      "question": "Move assignment always steals the buffer, even with unequal stateful allocators.",
+      "answer": false,
+      "explanation": "With unequal stateful allocators, move assignment may move elements individually."
+    },
+    {
+      "id": 137,
+      "question": "sizeof(std::vector<int>) is guaranteed to be 24 bytes.",
+      "answer": false,
+      "explanation": "The size is implementation-defined."
+    },
+    {
+      "id": 138,
+      "question": "The object layout of std::vector is part of the standard ABI.",
+      "answer": false,
+      "explanation": "Layout and ABI are implementation details, not language guarantees."
+    },
+    {
+      "id": 139,
+      "question": "data() + size() is a valid range even when the vector is empty.",
+      "answer": true,
+      "explanation": "The half-open range may be empty, but it is still valid."
+    },
+    {
+      "id": 140,
+      "question": "std::vector provides the strong exception guarantee for every operation.",
+      "answer": false,
+      "explanation": "Some operations, especially with throwing moves, provide weaker guarantees."
+    },
+    {
+      "id": 141,
+      "question": "std::vector<bool> has a flip() member.",
+      "answer": true,
+      "explanation": "The vector<bool> specialization provides flip()."
+    },
+    {
+      "id": 142,
+      "question": "std::vector<bool> is not a contiguous array of bool objects.",
+      "answer": true,
+      "explanation": "It is a packed/proxy specialization rather than a normal bool array."
+    },
+    {
+      "id": 143,
+      "question": "std::vector<bool> iterators return proxy objects.",
+      "answer": true,
+      "explanation": "Dereferencing a vector<bool> iterator yields a proxy reference."
+    },
+    {
+      "id": 144,
+      "question": "std::vector supports element-wise operator== comparison.",
+      "answer": true,
+      "explanation": "Two vectors compare equal when their elements compare equal in order."
+    },
+    {
+      "id": 145,
+      "question": "std::vector comparison is lexicographical.",
+      "answer": true,
+      "explanation": "Relational comparison uses lexicographical element order."
+    },
+    {
+      "id": 146,
+      "question": "std::vector has a sort() member function.",
+      "answer": false,
+      "explanation": "Use std::sort from <algorithm>."
+    },
+    {
+      "id": 147,
+      "question": "std::vector has a find() member function.",
+      "answer": false,
+      "explanation": "Use std::find or ranges::find."
+    },
+    {
+      "id": 148,
+      "question": "std::vector has push_front().",
+      "answer": false,
+      "explanation": "Only push_back() and emplace_back() add at the end."
+    },
+    {
+      "id": 149,
+      "question": "std::vector can be viewed by std::span without copying.",
+      "answer": true,
+      "explanation": "std::span can view the vector's contiguous storage."
+    },
+    {
+      "id": 150,
+      "question": "std::swap for vectors is available in C++98.",
+      "answer": true,
+      "explanation": "The non-member swap overload existed with the original vector."
+    }
+  ]
+}

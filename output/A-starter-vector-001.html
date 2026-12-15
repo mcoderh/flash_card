@@ -718,7 +718,76 @@ bool value = bits[0];                   // real bool copy
 assert(bits[0] == false);
 assert(value == false);</code></pre>
 <p><strong>Why:</strong> <code>vector&lt;bool&gt;</code> packs bits; <code>operator[]</code> returns a proxy class, not <code>bool&amp;</code>. Use <code>bool</code> when you need a value, <code>std::vector&lt;char&gt;</code> for byte elements, or <code>std::bitset</code> for fixed-size bits.</p>
-<h2>5. Misc</h2>
+<h2>5. Terminologies</h2>
+<table>
+<thead><tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Sequence container</td>
+<td>An STL container whose elements are ordered and accessible by position (<code>vector</code>, <code>array</code>, <code>deque</code>, <code>list</code>).</td>
+</tr>
+<tr>
+<td>Contiguous storage</td>
+<td>Elements occupy adjacent memory, so <code>data() + i == &amp;v[i]</code> for valid <code>i</code>.</td>
+</tr>
+<tr>
+<td><code>size</code> vs <code>capacity</code></td>
+<td><code>size()</code> is the number of live elements; <code>capacity()</code> is how many elements the current allocation can hold.</td>
+</tr>
+<tr>
+<td>Value-initialized</td>
+<td>Initialized as if by <code>T{}</code>; for <code>int</code> this means <code>0</code>. <code>vector(n)</code> value-initializes its <code>n</code> elements for scalar types.</td>
+</tr>
+<tr>
+<td>Reallocation</td>
+<td>Allocating a larger buffer, moving/copying the elements, and freeing the old buffer.</td>
+</tr>
+<tr>
+<td>Amortized O(1)</td>
+<td>Constant average cost per <code>push_back</code> over a sequence of pushes, even though an occasional reallocation is O(n).</td>
+</tr>
+<tr>
+<td>Iterator</td>
+<td>A generalized pointer into a container; <code>begin()</code>/<code>end()</code> form a half-open range.</td>
+</tr>
+<tr>
+<td>Invalidation</td>
+<td>A reference, pointer, or iterator that no longer refers to a valid element after a mutation or reallocation.</td>
+</tr>
+<tr>
+<td><code>size_type</code></td>
+<td>The unsigned type returned by <code>size()</code>; subtracting from 0 can wrap.</td>
+</tr>
+<tr>
+<td>Proxy reference</td>
+<td>A class that behaves like a reference but is not one, such as <code>std::vector&lt;bool&gt;::reference</code>.</td>
+</tr>
+<tr>
+<td>Allocator</td>
+<td>The policy object used to allocate and deallocate storage; the default is <code>std::allocator&lt;T&gt;</code>.</td>
+</tr>
+<tr>
+<td>Strong exception guarantee</td>
+<td>If an operation throws, the container is left unchanged.</td>
+</tr>
+<tr>
+<td><code>move_if_noexcept</code></td>
+<td>Reallocation policy: move when the move constructor is <code>noexcept</code> or copying is unavailable; otherwise copy.</td>
+</tr>
+<tr>
+<td>ABI / object layout</td>
+<td>The binary layout and <code>sizeof</code> of a type; implementation-defined and not portable.</td>
+</tr>
+<tr>
+<td>Non-owning view</td>
+<td>A pointer-plus-length view such as <code>std::span</code>; it does not own or extend the storage.</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Misc</h2>
 <p>Container choice is a separate card: <code>C-intermediate-container-001.md</code>; implementation traps are in <code>B-advanced-vector-002.md</code>. The rules below are specific to using <code>vector</code> once you have chosen it.</p>
 <h3>Access and traverse</h3>
 <ul>

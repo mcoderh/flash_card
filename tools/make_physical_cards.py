@@ -2,7 +2,7 @@
 """Generate 90x54 mm physical-card drafts for the non-vector-starter cards.
 
 The HTML shell (fonts, print layout, footer positions, section-label styling)
-is taken from print/A-starter-vector-001.card.html so every physical card
+is taken from output/A-starter-vector-001.card.html so every physical card
 shares the same geometry.
 """
 
@@ -13,8 +13,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PRINT = ROOT / "print"
-TEMPLATE = PRINT / "A-starter-vector-001.card.html"
+OUTPUT = ROOT / "output"
+TEMPLATE = OUTPUT / "A-starter-vector-001.card.html"
 DATE = "2026-12-13"
 
 CARDS = [
@@ -197,6 +197,103 @@ CARDS = [
             ),
         ],
     },
+    {
+        "stem": "A-starter-allocator-002",
+        "axis": "A",
+        "color": "#1f6feb",
+        "title": "std::allocator",
+        "difficulty": "starter",
+        "id": "P-006",
+        "date": "2026-12-15",
+        "front": [
+            ("Define", "prompt", ["default? stateless? raw storage vs objects? traits?"]),
+            (
+                "Implement",
+                "prompt",
+                [
+                    "allocator<int> · traits::allocate/construct | string[2] | "
+                    "destroy/deallocate | vector default"
+                ],
+            ),
+            (
+                "Traps",
+                "api",
+                [
+                    "deallocate != destroy · C++20 removals",
+                    "allocate(0) · stateless · no pool state",
+                ],
+            ),
+        ],
+        "back": [
+            (
+                "Recite",
+                "api",
+                [
+                    "value_type · size_type · difference_type",
+                    "allocate(n) · allocate_at_least^23^ · deallocate(p, n)",
+                    "traits: allocate · construct · destroy · rebind",
+                    "removed^20^: pointer · rebind · construct · destroy · void · ==",
+                    "is_always_equal · propagate_move · EBO",
+                ],
+            ),
+            (
+                "Misc",
+                "api",
+                [
+                    "container default · pmr · custom",
+                    "align · n match · exception rollback",
+                ],
+            ),
+        ],
+    },
+    {
+        "stem": "B-intermediate-iterator-001",
+        "axis": "B",
+        "color": "#2da44e",
+        "title": "std::iterator",
+        "difficulty": "intermediate",
+        "id": "P-007",
+        "date": "2026-12-15",
+        "front": [
+            ("Define", "prompt", ["old base? five typedefs? deprecated since^17^?"]),
+            (
+                "Implement",
+                "prompt",
+                [
+                    "IntRange iterator | direct aliases · forward | "
+                    "traits checks | std::find · range-for"
+                ],
+            ),
+            (
+                "Traps",
+                "api",
+                [
+                    "deprecated warning^17^ · base != ops · bare iter traits",
+                    "iterator_category vs iterator_concept^20^",
+                ],
+            ),
+        ],
+        "back": [
+            (
+                "Recite",
+                "api",
+                [
+                    "iterator<Cat, T, Diff, Ptr, Ref>",
+                    "iterator_category · value_type · difference_type",
+                    "pointer · reference · iterator_concept^20^",
+                    "traits specialization · legacy tags · concepts",
+                ],
+            ),
+            (
+                "Misc",
+                "api",
+                [
+                    "direct aliases · default ctor · operations",
+                    "iterator_traits stays · -Wdeprecated-declarations",
+                ],
+            ),
+        ],
+    },
 ]
 
 
@@ -214,6 +311,7 @@ def render_sections(sections: list[tuple[str, str, list[str]]]) -> str:
 
 
 def render_card(spec: dict) -> str:
+    card_date = spec.get("date", DATE)
     front = f"""    <section class="item">
       <div class="label">Front</div>
       <article class="card">
@@ -222,7 +320,7 @@ def render_card(spec: dict) -> str:
 
 {render_sections(spec["front"])}
         <div class="file">{spec["id"]}</div>
-        <div class="date">{DATE}</div>
+        <div class="date">{card_date}</div>
       </article>
     </section>"""
     back = f"""    <section class="item">
@@ -231,7 +329,7 @@ def render_card(spec: dict) -> str:
         <div class="axis">{spec["axis"]}</div>
 {render_sections(spec["back"])}
         <div class="file">{spec["id"]}</div>
-        <div class="date">{DATE}</div>
+        <div class="date">{card_date}</div>
       </article>
     </section>"""
     return f"""<main class="sheet">
@@ -274,7 +372,7 @@ def make_markdown(spec: dict) -> str:
 - **Axis:** {spec["axis"]} — {'Build' if spec['axis'] == 'A' else 'Diagnose' if spec['axis'] == 'B' else 'Judge'} (colored corner)
 - **Difficulty:** {spec["difficulty"]}
 - **Physical index:** {spec["id"]}
-- **Last modified:** {DATE}
+- **Last modified:** {spec.get("date", DATE)}
 
 ## Front
 
@@ -302,12 +400,12 @@ def make_markdown(spec: dict) -> str:
 
 def main() -> None:
     for spec in CARDS:
-        html_path = PRINT / f'{spec["stem"]}.card.html'
-        md_path = PRINT / f'{spec["stem"]}.card.md'
+        html_path = OUTPUT / f'{spec["stem"]}.card.html'
+        md_path = OUTPUT / f'{spec["stem"]}.card.md'
         html_path.write_text(make_html(spec))
         md_path.write_text(make_markdown(spec))
-        print(f"wrote print/{html_path.name}")
-        print(f"wrote print/{md_path.name}")
+        print(f"wrote output/{html_path.name}")
+        print(f"wrote output/{md_path.name}")
 
 
 if __name__ == "__main__":

@@ -303,6 +303,45 @@ assert(n == std::numeric_limits<std::vector<int>::size_type>::max());
 - `push_back` and `reserve` provide the strong guarantee except when a non-CopyInsertable `T` has a throwing move constructor; `move_if_noexcept` is why marking moves `noexcept` matters.
 - `emplace_back` constructs in place and can avoid a temporary; `push_back` is clearer when you already have a `T`. Prefer `emplace_back` when constructing from arguments is the point.
 
+### libstdc++ layer map (implementation-specific)
+
+`std::vector` is split across three files:
+
+```text
+<vector>                         // public umbrella header
+  ├── bits/stl_vector.h          // class layout + inline members
+  ├── bits/vector.tcc            // out-of-line template algorithms
+  └── bits/stl_bvector.h         // vector<bool> specialization
+```
+
+The layering of `bits/stl_vector.h`:
+
+```text
+stl_vector.h
+├── preprocessor / ABI / feature plumbing
+├── _Vector_base                 // ownership + allocation lifecycle
+│   ├── _Vector_impl             // allocator + pointer trio
+│   │   ├── _Tp_alloc_type       // rebound allocator (base)
+│   │   └── _Vector_impl_data    // layout
+│   │       ├── _M_start
+│   │       ├── _M_finish
+│   │       └── _M_end_of_storage
+│   └── _M_allocate / _M_deallocate / _M_create_storage
+├── vector                       // public container semantics
+│   ├── typedefs and static_asserts
+│   ├── construct/copy/destroy/assign
+│   ├── iterators
+│   ├── capacity
+│   ├── element/data access
+│   ├── modifiers
+│   └── private growth/erase helpers
+├── deduction guides
+├── non-member comparison, swap, and variant helper
+└── namespace close
+```
+
+Reading order: `_Vector_impl_data` (three-pointer invariant) → `_Vector_impl` (allocator + pointers) → `_Vector_base` (allocation/lifetime) → `vector` typedefs and special members → capacity and access → modifiers and the growth path → `bits/vector.tcc` for out-of-line algorithms → API glue.
+
 ### When not to rely on internals
 
 - Portable code uses only the standard guarantees; implementation probes belong in tests, benchmarks, or diagnostics, not production logic.

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>libstdc++ — bits/c++allocator.h</title>
+<style>
+  @page {
+    size: A4;
+    margin: 13mm 12mm 15mm 12mm;
+    @top-right {
+      content: "libstdc++ — bits/c++allocator.h";
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 7pt;
+      color: #666;
+    }
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 7.5pt;
+      color: #555;
+    }
+  }
+
+  @page:first {
+    @top-right { content: none; }
+    @bottom-center { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10pt; }
+
+  body {
+    margin: 0;
+    color: #111;
+    background: #e9e9e9;
+    font-family: "DejaVu Sans", sans-serif;
+    line-height: 1.4;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    background: #222;
+    color: #fff;
+    font-size: 9pt;
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 5px 12px;
+    border: 1px solid #fff;
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 13mm 12mm;
+    background: #fff;
+  }
+
+  .cover {
+    min-height: 245mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .eyebrow {
+    margin: 0 0 6mm;
+    color: #666;
+    font-size: 8pt;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .cover h1 {
+    margin: 0 0 6mm;
+    font-size: 25pt;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3mm 8mm;
+    padding: 4mm 0;
+    border-top: 1.4pt solid #111;
+    border-bottom: .6pt solid #bbb;
+    font-size: 9pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: #666;
+    font-size: 7.5pt;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .url {
+    margin: 5mm 0 0;
+    font-size: 8.5pt;
+    color: #444;
+    overflow-wrap: anywhere;
+  }
+
+  .url a { color: #111; }
+
+  .note {
+    margin: 10mm 0 0;
+    max-width: 150mm;
+    color: #555;
+    font-size: 9pt;
+  }
+
+  .code-page {
+    break-before: page;
+    page-break-before: always;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .code-page.last {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+    align-items: start;
+  }
+
+  .code-column + .code-column {
+    padding-left: 4mm;
+    border-left: .3pt solid #ddd;
+  }
+
+  .code {
+    margin: 0;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 6.5pt;
+    line-height: 1.1;
+    
+  }
+
+  .code-grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .code-grid td {
+    width: 50%;
+    vertical-align: top;
+    padding: 0;
+  }
+
+  .code-grid td + td {
+    padding-left: 4mm;
+    border-left: .3pt solid #ddd;
+  }
+
+  .code-col {
+    margin: 0;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 6.5pt;
+    line-height: 1.1;
+    white-space: pre;
+  }
+
+  .line {
+    position: relative;
+    padding-left: 8mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ln {
+    position: absolute;
+    left: 0;
+    width: 8mm;
+    padding-right: 1.5mm;
+    color: #777;
+    text-align: right;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .line .code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .sheet {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .cover { min-height: 0; }
+    a { color: #000; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <span>libstdc++ — bits/c++allocator.h</span>
+    <button type="button" onclick="window.print()">Print</button>
+  </div>
+
+  <main class="sheet">
+    <section class="cover">
+      <p class="eyebrow">Source reading copy</p>
+      <h1>libstdc++ — bits/c++allocator.h</h1>
+      <div class="meta">
+        <span><b>File</b> c++allocator.h</span>
+        <span><b>Lines</b> 64</span>
+        <span><b>Longest line</b> 72 chars</span>
+        <span><b>Commit</b> 5115c7e447fc07457443df874bf57840e8316d5f</span>
+        <span><b>Retrieved</b> 2026-12-15</span>
+      </div>
+      <p class="url"><b>Source:</b> <a href="https://github.com/gcc-mirror/gcc/blob/releases/gcc-15.2.0/libstdc%2B%2B-v3/config/allocator/new_allocator_base.h">https://github.com/gcc-mirror/gcc/blob/releases/gcc-15.2.0/libstdc%2B%2B-v3/config/allocator/new_allocator_base.h</a></p>
+      <p class="note">
+        Margin numbers are source line numbers. Long lines are wrapped to fit the page.
+        This is an unmodified source snapshot for paper review; see the file header for
+        copyright and license terms.
+      </p>
+    </section>
+
+    <section class="code-page last">
+      <div class="code"><div class="line"><span class="ln">   1</span><span class="code">// Base to std::allocator -*- C++ -*-</span></div>
+<div class="line"><span class="ln">   2</span><span class="code"></span></div>
+<div class="line"><span class="ln">   3</span><span class="code">// Copyright (C) 2004-2025 Free Software Foundation, Inc.</span></div>
+<div class="line"><span class="ln">   4</span><span class="code">//</span></div>
+<div class="line"><span class="ln">   5</span><span class="code">// This file is part of the GNU ISO C++ Library.  This library is free</span></div>
+<div class="line"><span class="ln">   6</span><span class="code">// software; you can redistribute it and/or modify it under the</span></div>
+<div class="line"><span class="ln">   7</span><span class="code">// terms of the GNU General Public License as published by the</span></div>
+<div class="line"><span class="ln">   8</span><span class="code">// Free Software Foundation; either version 3, or (at your option)</span></div>
+<div class="line"><span class="ln">   9</span><span class="code">// any later version.</span></div>
+<div class="line"><span class="ln">  10</span><span class="code"></span></div>
+<div class="line"><span class="ln">  11</span><span class="code">// This library is distributed in the hope that it will be useful,</span></div>
+<div class="line"><span class="ln">  12</span><span class="code">// but WITHOUT ANY WARRANTY; without even the implied warranty of</span></div>
+<div class="line"><span class="ln">  13</span><span class="code">// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span></div>
+<div class="line"><span class="ln">  14</span><span class="code">// GNU General Public License for more details.</span></div>
+<div class="line"><span class="ln">  15</span><span class="code"></span></div>
+<div class="line"><span class="ln">  16</span><span class="code">// Under Section 7 of GPL version 3, you are granted additional</span></div>
+<div class="line"><span class="ln">  17</span><span class="code">// permissions described in the GCC Runtime Library Exception, version</span></div>
+<div class="line"><span class="ln">  18</span><span class="code">// 3.1, as published by the Free Software Foundation.</span></div>
+<div class="line"><span class="ln">  19</span><span class="code"></span></div>
+<div class="line"><span class="ln">  20</span><span class="code">// You should have received a copy of the GNU General Public License and</span></div>
+<div class="line"><span class="ln">  21</span><span class="code">// a copy of the GCC Runtime Library Exception along with this program;</span></div>
+<div class="line"><span class="ln">  22</span><span class="code">// see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see</span></div>
+<div class="line"><span class="ln">  23</span><span class="code">// &lt;http://www.gnu.org/licenses/&gt;.</span></div>
+<div class="line"><span class="ln">  24</span><span class="code"></span></div>
+<div class="line"><span class="ln">  25</span><span class="code">/** @file bits/c++allocator.h</span></div>
+<div class="line"><span class="ln">  26</span><span class="code"> *  This is an internal header file, included by other library headers.</span></div>
+<div class="line"><span class="ln">  27</span><span class="code"> *  Do not attempt to use it directly. @headername{memory}</span></div>
+<div class="line"><span class="ln">  28</span><span class="code"> */</span></div>
+<div class="line"><span class="ln">  29</span><span class="code"></span></div>
+<div class="line"><span class="ln">  30</span><span class="code">#ifndef _GLIBCXX_CXX_ALLOCATOR_H</span></div>
+<div class="line"><span class="ln">  31</span><span class="code">#define _GLIBCXX_CXX_ALLOCATOR_H 1</span></div>
+<div class="line"><span class="ln">  32</span><span class="code"></span></div>
+<div class="line"><span class="ln">  33</span><span class="code">#include &lt;bits/new_allocator.h&gt;</span></div>
+<div class="line"><span class="ln">  34</span><span class="code"></span></div>
+<div class="line"><span class="ln">  35</span><span class="code">#if __cplusplus &gt;= 201103L</span></div>
+<div class="line"><span class="ln">  36</span><span class="code">namespace std</span></div>
+<div class="line"><span class="ln">  37</span><span class="code">{</span></div>
+<div class="line"><span class="ln">  38</span><span class="code">  /**</span></div>
+<div class="line"><span class="ln">  39</span><span class="code">   *  @brief  An alias to the base class for std::allocator.</span></div>
+<div class="line"><span class="ln">  40</span><span class="code">   *</span></div>
+<div class="line"><span class="ln">  41</span><span class="code">   *  Used to set the std::allocator base class to std::__new_allocator.</span></div>
+<div class="line"><span class="ln">  42</span><span class="code">   *</span></div>
+<div class="line"><span class="ln">  43</span><span class="code">   *  @ingroup allocators</span></div>
+<div class="line"><span class="ln">  44</span><span class="code">   *  @tparam  _Tp  Type of allocated object.</span></div>
+<div class="line"><span class="ln">  45</span><span class="code">    */</span></div>
+<div class="line"><span class="ln">  46</span><span class="code">  template&lt;typename _Tp&gt;</span></div>
+<div class="line"><span class="ln">  47</span><span class="code">    using __allocator_base = __new_allocator&lt;_Tp&gt;;</span></div>
+<div class="line"><span class="ln">  48</span><span class="code">}</span></div>
+<div class="line"><span class="ln">  49</span><span class="code">#else</span></div>
+<div class="line"><span class="ln">  50</span><span class="code">// Define __new_allocator as the base class to std::allocator.</span></div>
+<div class="line"><span class="ln">  51</span><span class="code"># define __allocator_base  __new_allocator</span></div>
+<div class="line"><span class="ln">  52</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln">  53</span><span class="code"></span></div>
+<div class="line"><span class="ln">  54</span><span class="code">#ifndef _GLIBCXX_SANITIZE_STD_ALLOCATOR</span></div>
+<div class="line"><span class="ln">  55</span><span class="code"># if defined(__SANITIZE_ADDRESS__)</span></div>
+<div class="line"><span class="ln">  56</span><span class="code">#  define _GLIBCXX_SANITIZE_STD_ALLOCATOR 1</span></div>
+<div class="line"><span class="ln">  57</span><span class="code"># elif defined __has_feature</span></div>
+<div class="line"><span class="ln">  58</span><span class="code">#  if __has_feature(address_sanitizer)</span></div>
+<div class="line"><span class="ln">  59</span><span class="code">#   define _GLIBCXX_SANITIZE_STD_ALLOCATOR 1</span></div>
+<div class="line"><span class="ln">  60</span><span class="code">#  endif</span></div>
+<div class="line"><span class="ln">  61</span><span class="code"># endif</span></div>
+<div class="line"><span class="ln">  62</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln">  63</span><span class="code"></span></div>
+<div class="line"><span class="ln">  64</span><span class="code">#endif</span></div></div>
+    </section>
+  </main>
+</body>
+</html>

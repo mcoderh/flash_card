@@ -21,6 +21,24 @@ if [[ -f tools/md_to_print_html.py ]]; then
   fi
 fi
 
+if [[ -f tools/make_physical_cards.py ]]; then
+  if ! python3 tools/make_physical_cards.py; then
+    printf '\nwarning: could not regenerate the physical cards\n' >&2
+  fi
+fi
+
+if [[ -f exercises/vector/true_false.json ]]; then
+  if ! python3 tools/make_true_false_html.py; then
+    printf '\nwarning: could not regenerate the true/false quiz page\n' >&2
+  fi
+fi
+
+if [[ -f exercises/vector/multiple_choice.json ]]; then
+  if ! python3 tools/make_multiple_choice_html.py; then
+    printf '\nwarning: could not regenerate the multiple-choice quiz page\n' >&2
+  fi
+fi
+
 BASE_PORT="${1:-${PORT:-8000}}"
 
 PORT="$(
@@ -43,11 +61,22 @@ else:
 PY
 )"
 
-printf '\nServing printable cards from:\n  %s/print\n\n' "$ROOT"
+printf '\nServing printable cards from:\n  %s/output\n\n' "$ROOT"
 printf 'Open:\n  http://localhost:%s/\n\n' "$PORT"
+
+shopt -s nullglob
+pdfs=("$ROOT"/output/*.pdf)
+if ((${#pdfs[@]})); then
+  printf 'PDFs:\n'
+  for pdf in "${pdfs[@]}"; do
+    printf '  http://localhost:%s/%s\n' "$PORT" "$(basename "$pdf")"
+  done
+  printf '\n'
+fi
+
 printf 'VS Code Remote:\n'
 printf '  If the page does not open, go to the Ports panel and forward port %s.\n' "$PORT"
 printf '  Then open http://localhost:%s/ in your local browser.\n\n' "$PORT"
 printf 'Press Ctrl+C to stop.\n\n'
 
-exec python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$ROOT/print"
+exec python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$ROOT/output"

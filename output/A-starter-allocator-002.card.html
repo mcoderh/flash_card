@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · std::allocator — physical card draft</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #e9e9e9;
+    color: #111;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 12mm;
+    background: #fff;
+  }
+
+  .row {
+    display: flex;
+    gap: 6mm;
+    align-items: flex-start;
+  }
+
+  .item { width: 90mm; }
+
+  .label {
+    height: 5mm;
+    font-size: 6.5pt;
+    letter-spacing: .12em;
+    color: #666;
+    line-height: 5mm;
+  }
+
+  .card {
+    position: relative;
+    width: 90mm;
+    height: 54mm;
+    padding: 3mm 4mm 7mm 4mm;
+    background: #fff;
+    border: 0.25mm dashed #999;   /* cut line; draft only */
+    overflow: hidden;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .axis {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 8mm;
+    height: 8mm;
+    background: #1f6feb;
+    color: #fff;
+    font: 700 13pt/8mm "DejaVu Sans", sans-serif;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 1mm 0 1.5mm;
+    font-size: 11.5pt;
+    line-height: 1.1;
+  }
+
+  .section-label {
+    margin: 1.6mm 0 .3mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.2pt;
+    font-weight: 800;
+    letter-spacing: .04em;
+    color: #111;
+  }
+
+  .section-label:first-of-type { margin-top: 0; }
+
+  .prompt {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 6.8pt;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .prompt code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  .prompt p { margin: 0 0 1mm; }
+
+  ol {
+    margin: 1mm 0 1.5mm 4mm;
+    padding: 0;
+  }
+
+  li { margin: 0 0 .5mm; }
+
+  code, pre {
+    font-family: "DejaVu Sans Mono", monospace;
+  }
+
+  pre {
+    margin: 0 0 2mm;
+    padding: 1.5mm;
+    background: #f6f8fa;
+    border-radius: 1mm;
+    font-size: 7.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+  }
+
+  pre.code {
+    margin: 0 0 1.5mm;
+    padding: 1.2mm;
+    font-size: 6.8pt;
+    line-height: 1.3;
+  }
+
+  pre.api {
+    margin: 0 0 .8mm;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    font-size: 6.8pt;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .rule {
+    font-size: 6.5pt;
+    line-height: 1.3;
+  }
+
+  .rule b { font-weight: 700; }
+
+  sup {
+    font-size: .65em;
+    line-height: 0;
+    vertical-align: super;
+    letter-spacing: 0;
+  }
+
+  .file {
+    position: absolute;
+    left: 4mm;
+    bottom: 2mm;
+    font: 5.8pt "DejaVu Sans Mono", monospace;
+    color: #777;
+  }
+
+  .date {
+    position: absolute;
+    right: 4mm;
+    bottom: 2mm;
+    font: 5.8pt "DejaVu Sans Mono", monospace;
+    color: #777;
+  }
+
+  @media print {
+    html, body { background: #fff; }
+    .sheet {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .card { border-color: #bbb; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="row">
+
+    <section class="item">
+      <div class="label">Front</div>
+      <article class="card">
+        <div class="axis">A</div>
+        <h1>std::allocator</h1>
+
+        <div class="section-label">Define</div>
+        <div class="prompt">default? stateless? raw storage vs objects? traits?</div>
+        <div class="section-label">Implement</div>
+        <div class="prompt">allocator&lt;int&gt; · traits::allocate/construct | string[2] | destroy/deallocate | vector default</div>
+        <div class="section-label">Traps</div>
+        <pre class="api">deallocate != destroy · C++20 removals
+allocate(0) · stateless · no pool state</pre>
+        <div class="file">P-006</div>
+        <div class="date">2026-12-15</div>
+      </article>
+    </section>
+
+    <section class="item">
+      <div class="label">Back</div>
+      <article class="card">
+        <div class="axis">A</div>
+        <div class="section-label">Recite</div>
+        <pre class="api">value_type · size_type · difference_type
+allocate(n) · allocate_at_least<sup>23</sup> · deallocate(p, n)
+traits: allocate · construct · destroy · rebind
+removed<sup>20</sup>: pointer · rebind · construct · destroy · void · ==
+is_always_equal · propagate_move · EBO</pre>
+        <div class="section-label">Misc</div>
+        <pre class="api">container default · pmr · custom
+align · n match · exception rollback</pre>
+        <div class="file">P-006</div>
+        <div class="date">2026-12-15</div>
+      </article>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

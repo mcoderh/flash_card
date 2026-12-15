@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Named Requirements</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis C · Intermediate</div>
+  <h1>Named Requirements</h1>
+  <div class="meta"><span><b>Axis</b> C</span><span><b>Difficulty</b> Intermediate</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-14</span><span><b>Syntax</b> <code>Named Requirements / concepts</code></span></div>
+</header>
+<p><strong>Axis C — Judge.</strong> Prerequisite: templates, basic STL containers and iterators, and C++20 concepts. Scope: what C++ Named Requirements are, how they differ from traits and concepts, how to read a requirement table, and how to decide whether a type really satisfies a requirement. <strong>Out of scope:</strong> memorizing every named requirement in the standard, allocator implementation details, ranges customization points, and writing full iterator classes.</p>
+<h2>1. Define</h2>
+<p>C++ Named Requirements are the standard's named contracts for types used with library components — such as <code>MoveConstructible</code>, <code>Swappable</code>, <code>Predicate</code>, <code>Container</code>, <code>SequenceContainer</code>, and <code>LegacyRandomAccessIterator</code> — combining expression validity with semantic laws, complexity, invalidation, and exception guarantees; they are specification prose, not a language declaration, and traits or C++20 concepts check only part of the contract.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>defines <code>Token</code> with a default constructor, copy/move operations, equality, and a <code>noexcept</code> swap;</li>
+<li>uses <code>static_assert</code> to prove <code>Token</code> models <code>std::regular</code>, and is nothrow-move-constructible and nothrow-swappable;</li>
+<li>defines <code>MoveOnly</code> and asserts <code>std::movable&lt;MoveOnly&gt;</code> is true while <code>std::copyable&lt;MoveOnly&gt;</code> is false;</li>
+<li>defines <code>Liar</code>, whose <code>operator==</code> always returns <code>false</code>, and shows that <code>std::equality_comparable&lt;Liar&gt;</code> still passes because the compiler cannot check equality laws;</li>
+<li>checks that <code>std::vector&lt;int&gt;::iterator</code> has the <code>std::random_access_iterator_tag</code> as its legacy <code>iterator_category</code> and models the C++20 <code>std::random_access_iterator</code> concept;</li>
+<li>prints the observations, noting which ones are compiler-checked and which are runtime semantics.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    named_requirements.cpp -o named_requirements
+./named_requirements</code></pre>
+<pre data-lang="cpp"><code>// named_requirements.cpp
+#include &lt;cassert&gt;
+#include &lt;concepts&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+struct Token {
+    int value = 0;
+    Token() = default;
+    explicit Token(int v) : value(v) {}
+    Token(const Token&amp;) = default;
+    Token(Token&amp;&amp;) noexcept = default;
+    Token&amp; operator=(const Token&amp;) = default;
+    Token&amp; operator=(Token&amp;&amp;) noexcept = default;
+    ~Token() = default;
+    friend bool operator==(const Token&amp;, const Token&amp;) = default;
+    friend void swap(Token&amp; a, Token&amp; b) noexcept {
+        using std::swap;
+        swap(a.value, b.value);
+    }
+};
+
+struct MoveOnly {
+    MoveOnly() = default;
+    MoveOnly(const MoveOnly&amp;) = delete;
+    MoveOnly&amp; operator=(const MoveOnly&amp;) = delete;
+    MoveOnly(MoveOnly&amp;&amp;) = default;
+    MoveOnly&amp; operator=(MoveOnly&amp;&amp;) = default;
+};
+
+struct Liar {
+    int value = 0;
+    friend bool operator==(const Liar&amp;, const Liar&amp;) { return false; }
+};
+
+template &lt;std::regular T&gt;
+T pick(const T&amp; a, const T&amp; b) {
+    return a == b ? a : b;
+}
+
+int main() {
+    static_assert(std::regular&lt;Token&gt;);
+    static_assert(std::is_nothrow_move_constructible_v&lt;Token&gt;);
+    static_assert(std::is_nothrow_swappable_v&lt;Token&gt;);
+    static_assert(std::movable&lt;MoveOnly&gt;);
+    static_assert(!std::copyable&lt;MoveOnly&gt;);
+    static_assert(std::equality_comparable&lt;Liar&gt;);  // syntax only!
+
+    Token a{1};
+    Token b{2};
+    assert(pick(a, a).value == 1);
+    assert(pick(a, b).value == 2);
+
+    Liar x;
+    const bool liar_self_equal = (x == x);
+
+    using It = std::vector&lt;int&gt;::iterator;
+    using Cat = typename std::iterator_traits&lt;It&gt;::iterator_category;
+    static_assert(std::is_base_of_v&lt;std::random_access_iterator_tag, Cat&gt;);
+    static_assert(std::random_access_iterator&lt;It&gt;);
+
+    std::cout &lt;&lt; "regular&lt;Token&gt;=yes\n";
+    std::cout &lt;&lt; "copyable&lt;MoveOnly&gt;=no\n";
+    std::cout &lt;&lt; "equality_comparable&lt;Liar&gt;=yes\n";
+    std::cout &lt;&lt; "liar_self_equal=" &lt;&lt; (liar_self_equal ? "yes" : "no") &lt;&lt; '\n';
+    std::cout &lt;&lt; "vector_iterator_legacy_category=random_access\n";
+    std::cout &lt;&lt; "vector_iterator_random_access_concept=yes\n";
+}</code></pre>
+<p>Expected output (GCC 15.2, libstdc++):</p>
+<pre data-lang="text"><code>regular&lt;Token&gt;=yes
+copyable&lt;MoveOnly&gt;=no
+equality_comparable&lt;Liar&gt;=yes
+liar_self_equal=no
+vector_iterator_legacy_category=random_access
+vector_iterator_random_access_concept=yes</code></pre>
+<p>The last observation is the point: <code>std::equality_comparable&lt;Liar&gt;</code> passed at compile time, yet <code>x == x</code> is <code>false</code>. A concept proved the expression is well-formed; it did not and could not prove the <code>EqualityComparable</code> semantic requirement that equality is reflexive.</p>
+<h2>3. Recite</h2>
+<h3>Three layers of checking</h3>
+<table class="keep">
+<thead><tr>
+<th>Layer</th>
+<th>Examples</th>
+<th>What the compiler checks</th>
+<th>What it cannot check</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Named Requirement</td>
+<td><code>MoveConstructible</code>, <code>Swappable</code>, <code>Predicate</code>, <code>Container</code>, <code>LegacyRandomAccessIterator</code></td>
+<td>Nothing directly; it is a named standard contract</td>
+<td>Laws, complexity, invalidation, exception guarantees</td>
+</tr>
+<tr>
+<td>Type trait</td>
+<td><code>std::is_move_constructible_v</code>, <code>std::is_nothrow_swappable_v</code>, <code>std::is_trivially_copyable_v</code></td>
+<td>A type property or whether an expression is well-formed</td>
+<td>Whether the operation behaves as named or has the promised cost</td>
+</tr>
+<tr>
+<td>C++20 concept</td>
+<td><code>std::regular</code>, <code>std::equality_comparable</code>, <code>std::random_access_iterator</code>, <code>std::strict_weak_order</code></td>
+<td>Constraints in a <code>requires</code>-expression for overload resolution and diagnostics</td>
+<td>General semantic laws such as transitivity or strict weak ordering</td>
+</tr>
+</tbody>
+</table>
+<p>A concept is a compiler-checked constraint; a Named Requirement is the underlying contract. Satisfying the concept is necessary, not sufficient.</p>
+<h3>Common Named Requirements and their modern checks</h3>
+<table>
+<thead><tr>
+<th>Named Requirement</th>
+<th>Contract in one line</th>
+<th>Modern check or note</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Destructible</code></td>
+<td><code>u.~T()</code> is valid and does not throw</td>
+<td><code>std::destructible</code></td>
+</tr>
+<tr>
+<td><code>DefaultConstructible</code></td>
+<td>Default initialization and value initialization are valid</td>
+<td><code>std::default_initializable</code></td>
+</tr>
+<tr>
+<td><code>MoveConstructible</code></td>
+<td><code>T u = rv;</code> and <code>T(rv)</code> are valid; <code>rv</code> remains valid</td>
+<td><code>std::move_constructible</code>; <code>std::movable</code> adds assignability</td>
+</tr>
+<tr>
+<td><code>CopyConstructible</code></td>
+<td><code>T u = a;</code> and <code>T(a)</code> are valid</td>
+<td><code>std::copy_constructible</code>; <code>std::copyable</code> adds assignment</td>
+</tr>
+<tr>
+<td><code>MoveAssignable</code> / <code>CopyAssignable</code></td>
+<td><code>u = rv;</code> / <code>u = a;</code> are valid</td>
+<td><code>std::assignable_from&lt;T&amp;, T&gt;</code> / <code>std::copyable</code></td>
+</tr>
+<tr>
+<td><code>Swappable</code></td>
+<td><code>swap(a, b)</code> is valid and exchanges the values</td>
+<td><code>std::swappable</code> (well-formedness only)</td>
+</tr>
+<tr>
+<td><code>EqualityComparable</code></td>
+<td><code>==</code> and <code>!=</code> yield bool-testable results and obey equivalence laws</td>
+<td><code>std::equality_comparable</code> (expression check only)</td>
+</tr>
+<tr>
+<td><code>LessThanComparable</code></td>
+<td><code>&lt;</code> yields a bool-testable result and is a strict weak ordering</td>
+<td><code>std::totally_ordered</code> for full ordering; <code>std::strict_weak_order</code> for comparators</td>
+</tr>
+<tr>
+<td><code>Predicate</code></td>
+<td>Callable with the argument(s), result convertible to bool</td>
+<td><code>std::predicate</code> (not truth semantics)</td>
+</tr>
+<tr>
+<td><code>Compare</code></td>
+<td>Callable comparator that establishes a strict weak ordering</td>
+<td><code>std::strict_weak_order</code> (does not verify the ordering)</td>
+</tr>
+<tr>
+<td><code>Hash</code></td>
+<td><code>std::hash&lt;T&gt;</code> is callable; equal keys produce equal hashes</td>
+<td><code>std::hash</code> specialization; no general concept</td>
+</tr>
+<tr>
+<td><code>Allocator</code></td>
+<td>Allocates, deallocates, and satisfies <code>allocator_traits</code> requirements</td>
+<td><code>Allocator</code> requirement plus <code>std::allocator_traits</code></td>
+</tr>
+<tr>
+<td><code>Container</code> / <code>SequenceContainer</code></td>
+<td>Required typedefs, member functions, complexity, and exception rules for a sequence of elements</td>
+<td>No single standard concept; <code>std::ranges::range</code> covers only <code>begin</code>/<code>end</code></td>
+</tr>
+<tr>
+<td><code>LegacyIterator</code></td>
+<td>Basic single-pass iterator operations and traits</td>
+<td><code>std::input_or_output_iterator</code> is only a modern baseline</td>
+</tr>
+<tr>
+<td><code>LegacyForwardIterator</code></td>
+<td>Multi-pass forward traversal and default construction</td>
+<td><code>std::forward_iterator</code></td>
+</tr>
+<tr>
+<td><code>LegacyBidirectionalIterator</code></td>
+<td>Forward traversal plus decrement</td>
+<td><code>std::bidirectional_iterator</code></td>
+</tr>
+<tr>
+<td><code>LegacyRandomAccessIterator</code></td>
+<td>Bidirectional traversal plus <code>+</code>, <code>-</code>, <code>[]</code>, <code>&lt;</code>, and constant-time jumps</td>
+<td><code>std::random_access_iterator</code></td>
+</tr>
+<tr>
+<td><code>LegacyContiguousIterator</code></td>
+<td>Random access with contiguous element storage</td>
+<td><code>std::contiguous_iterator</code></td>
+</tr>
+<tr>
+<td><code>TriviallyCopyable</code></td>
+<td>Object representation can be copied as bytes with <code>memcpy</code>/<code>memmove</code></td>
+<td><code>std::is_trivially_copyable</code></td>
+</tr>
+<tr>
+<td><code>StandardLayoutType</code></td>
+<td>Layout is predictable for interoperating with other languages or low-level code</td>
+<td><code>std::is_standard_layout</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>Legacy</code> prefix was added in C++20 to distinguish the old iterator requirement tables from the new <code>std::</code> concepts; both coexist in the standard. An API documented as requiring <code>LegacyRandomAccessIterator</code> may still inspect <code>iterator_traits&lt;I&gt;::iterator_category</code>, so the modern concept alone is not always a substitute.</p>
+<h3>Reading any Named Requirement</h3>
+<ol>
+<li><strong>Name the requirement</strong> in the standard or on cppreference; do not guess from a similar concept name.</li>
+<li><strong>List the expressions</strong> it requires (constructible, assignable, callable, iterable, indexable) and test them with traits/concepts/<code>static_assert</code>.</li>
+<li><strong>List the semantic laws</strong> (equality/ordering, moved-from validity, stability, proxy behavior) and test them at runtime under sanitizers.</li>
+<li><strong>List the library-level guarantees</strong> (amortized complexity, invalidation, exception safety) and check them against the specific operation.</li>
+<li><strong>State the boundary:</strong> what the compiler proves, what your tests prove, and what remains a precondition on the caller.</li>
+</ol>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses (<code>&lt;concepts&gt;</code>, <code>&lt;cstddef&gt;</code>, <code>&lt;iterator&gt;</code>, <code>&lt;type_traits&gt;</code>, <code>&lt;utility&gt;</code>, etc.). Do not just read these; compile them and observe.</p>
+<h3>Trap 1 — a concept does not prove equality semantics</h3>
+<pre data-lang="cpp"><code>struct Liar {
+    int value = 0;
+    friend bool operator==(const Liar&amp;, const Liar&amp;) { return false; }
+};
+
+static_assert(std::equality_comparable&lt;Liar&gt;);   // passes
+Liar x;
+assert(x == x);                                   // fails at runtime</code></pre>
+<p><strong>Why:</strong> <code>std::equality_comparable</code> checks that <code>==</code> and <code>!=</code> are usable and bool-testable; the <code>EqualityComparable</code> Named Requirement also requires reflexivity, symmetry, transitivity, and consistency with <code>!=</code>, which no compiler can generally decide. Broken equality makes ordered containers, <code>find</code>, and deduplication misbehave.</p>
+<h3>Trap 2 — <code>is_move_constructible</code> does not mean a noexcept move constructor exists</h3>
+<pre data-lang="cpp"><code>struct CopyOnly {
+    CopyOnly() = default;
+    CopyOnly(const CopyOnly&amp;) {}
+};
+
+static_assert(std::is_move_constructible_v&lt;CopyOnly&gt;);          // true
+static_assert(!std::is_nothrow_move_constructible_v&lt;CopyOnly&gt;); // true</code></pre>
+<p><strong>Why:</strong> <code>std::is_move_constructible_v&lt;T&gt;</code> tests whether <code>T</code> can be constructed from an rvalue; a <code>const T&amp;</code> copy constructor can bind that rvalue, so the trait is true even though there is no move constructor and the copy may throw. Use <code>std::is_nothrow_move_constructible_v&lt;T&gt;</code> (and define a real <code>noexcept</code> move) when vector reallocation and exception guarantees depend on it.</p>
+<h3>Trap 3 — <code>strict_weak_order</code> accepts a comparator that is not a strict weak ordering</h3>
+<pre data-lang="cpp"><code>auto le = [](int a, int b) { return a &lt;= b; };
+static_assert(std::strict_weak_order&lt;decltype(le), int, int&gt;);  // passes
+
+std::vector&lt;int&gt; v{2, 1, 2, 1};
+std::sort(v.begin(), v.end(), le);   // violates Compare: UB</code></pre>
+<p><strong>Why:</strong> the <code>Compare</code> Named Requirement demands a strict weak ordering: irreflexive (<code>comp(x, x)</code> is false), asymmetric, transitive, and transitive on incomparability. <code>std::strict_weak_order</code> only checks that the callable is usable as a boolean predicate; <code>&lt;=</code> fails irreflexivity for equal values, so <code>std::sort</code> runs with a violated precondition and its behavior is undefined. Use <code>&lt;</code> (or <code>std::less&lt;&gt;</code>).</p>
+<h3>Trap 4 — an iterator category tag is not a <code>LegacyRandomAccessIterator</code></h3>
+<pre data-lang="cpp"><code>struct FakeIter {
+    using iterator_category = std::random_access_iterator_tag;
+    using value_type = int;
+    using difference_type = std::ptrdiff_t;
+    using pointer = int*;
+    using reference = int&amp;;
+    int* p = nullptr;
+    int&amp; operator*() const { return *p; }
+    FakeIter&amp; operator++() { ++p; return *this; }
+    bool operator==(const FakeIter&amp;) const = default;
+    // missing --, +, -, [], &lt;, post-increment, etc.
+};
+
+static_assert(std::is_same_v&lt;std::iterator_traits&lt;FakeIter&gt;::iterator_category,
+                             std::random_access_iterator_tag&gt;);
+static_assert(!std::random_access_iterator&lt;FakeIter&gt;);</code></pre>
+<p><strong>Why:</strong> <code>iterator_category</code> declares the intended traversal category; the <code>LegacyRandomAccessIterator</code> Named Requirement also requires the full operation set, multi-pass behavior, and valid reference/pointer semantics. A tag alone lets <code>iterator_traits</code> report "random access" while algorithms that actually use <code>it + n</code> or <code>it[n]</code> fail to compile or, worse, rely on missing semantics. Check operations with a C++20 concept or compile the algorithm you intend to call.</p>
+<h3>Trap 5 — <code>is_swappable</code> only checks that <code>swap</code> is well-formed</h3>
+<pre data-lang="cpp"><code>struct BadSwap { int v = 0; };
+void swap(BadSwap&amp;, BadSwap&amp;) noexcept {}   // does nothing
+
+static_assert(std::is_swappable_v&lt;BadSwap&gt;);           // passes
+static_assert(std::is_nothrow_swappable_v&lt;BadSwap&gt;);   // passes
+
+BadSwap x{1}, y{2};
+swap(x, y);
+assert(x.v == 2);   // fails: x.v is still 1</code></pre>
+<p><strong>Why:</strong> the <code>Swappable</code> Named Requirement says <code>swap(a, b)</code> must exchange the values; the trait only checks that the expression is valid and, in the <code>nothrow</code> variant, that it is declared not to throw. The same gap applies to complexity, iterator invalidation, and exception-safety clauses in <code>Container</code> and the other library requirements: they are semantic obligations, not trait-checkable syntax.</p>
+<h2>5. Misc</h2>
+<h3>Named Requirements vs concepts in practice</h3>
+<ul>
+<li>Use C++20 concepts in your own template parameters (<code>template &lt;std::regular T&gt;</code>, <code>template &lt;std::random_access_iterator It&gt;</code>) when you want compiler diagnostics and overload resolution.</li>
+<li>Use traits (<code>std::is_nothrow_move_constructible_v</code>, <code>std::is_trivially_copyable_v</code>) when the question is a concrete type property or an exception-specification check.</li>
+<li>Use Named Requirements when reading the standard, designing a library interface, or documenting the contract your own template expects beyond the syntactic constraint.</li>
+<li>Do not assume a type satisfies a Named Requirement just because a similarly named concept or trait passes; check the requirement table's semantic rows and complexity/exception clauses.</li>
+<li>Do not assume C++20 concepts replace <code>Legacy*</code> requirements: legacy algorithms, container APIs, and <code>iterator_traits</code> still speak the old named requirements, and some require <code>iterator_category</code> or legacy operations that a modern concept does not test.</li>
+</ul>
+<h3>Containers and iterators</h3>
+<ul>
+<li><code>std::ranges::range</code> only requires <code>begin</code>/<code>end</code>; it is not <code>Container</code> or <code>SequenceContainer</code>. A range can be a view, read-only, or have no <code>size()</code>, <code>insert()</code>, or <code>erase()</code>.</li>
+<li><code>std::vector&lt;T&gt;</code>'s iterator models <code>LegacyRandomAccessIterator</code>; <code>std::list&lt;T&gt;</code>'s iterator models <code>LegacyBidirectionalIterator</code>. Bidirectional iterators do not support <code>it + n</code> or <code>it[n]</code>.</li>
+<li><code>std::istream_iterator</code> is a single-pass legacy input iterator; do not use it with algorithms that require a forward or random-access iterator (such as <code>std::sort</code> or multi-pass scans).</li>
+<li><code>std::forward_list&lt;T&gt;</code>'s iterator models <code>LegacyForwardIterator</code>, not a bidirectional iterator; it has no <code>--it</code> or <code>operator[]</code>.</li>
+<li>A custom container that exposes <code>begin()</code>/<code>end()</code> and <code>push_back()</code> still needs the <code>Container</code>/<code>SequenceContainer</code> typedefs, complexity, invalidation, and exception guarantees to be used as one. Test it against the exact algorithms and operations you call.</li>
+</ul>
+<h3>Designing with named requirements</h3>
+<ul>
+<li>Document the named requirement your template expects and constrain the syntactic part with a concept when one exists; leave the semantic part in tests and documentation.</li>
+<li>When a type must be used with a standard component, start from that component's requirement table and implement the smallest complete type that satisfies it; then test the semantic rows explicitly.</li>
+<li>Prefer standard types that already satisfy the requirement (<code>std::vector</code>, <code>std::string</code>, <code>std::array</code>) over writing a near-miss custom type unless the custom type has a measured reason to exist.</li>
+<li>For ordering comparators, always use a strict weak ordering (<code>&lt;</code>, <code>std::less&lt;&gt;</code>) and never <code>&lt;=</code>; for hash types, ensure equal values produce equal hashes and equal hash values are consistent with <code>operator==</code>.</li>
+<li>A moved-from object must remain valid (destructible/assignable, and usable according to the type's documented guarantee); satisfying <code>MoveConstructible</code> does not specify its exact contents.</li>
+<li>The <code>Allocator</code> Named Requirement has a dedicated build card (<code>A-advanced-allocator-001.md</code>); the default <code>std::allocator</code> class itself is covered in <code>A-starter-allocator-002.md</code>.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror</code>; output matches the six lines in section 2.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain the difference between a Named Requirement, a type trait, and a C++20 concept in one sentence each, using <code>EqualityComparable</code>, <code>std::is_nothrow_move_constructible_v</code>, and <code>std::regular</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Given five types or scenarios, name the relevant Named Requirement and the concept/trait that checks the syntax; state which part still needs a runtime or semantic test.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 1 and show that <code>std::equality_comparable&lt;Liar&gt;</code> passes while <code>x == x</code> is false; explain why this breaks <code>std::find</code> or <code>std::unordered_set</code> expectations.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2 and explain the difference between <code>is_move_constructible_v</code> and <code>is_nothrow_move_constructible_v</code>; add a real <code>noexcept</code> move and show the trait changes.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3 with <code>&lt;=</code>; explain the strict weak ordering laws it violates and why <code>std::sort</code> has undefined behavior.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 4; list the operations a <code>LegacyRandomAccessIterator</code> needs beyond <code>iterator_category</code>; show the concept rejects <code>FakeIter</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 5; explain why <code>is_swappable_v</code> passes for a no-op <code>swap</code>; state one semantic requirement of <code>Container</code> or <code>SequenceContainer</code> that a trait cannot check.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Read the standard's requirements for <code>LegacyForwardIterator</code> or <code>SequenceContainer</code> and write a one-page checklist splitting syntax from semantics.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">15-minute closed-book: write a <code>Point</code> type with default/copy/move, equality, and <code>noexcept</code> swap; assert <code>std::regular&lt;Point&gt;</code> and <code>std::is_nothrow_swappable_v&lt;Point&gt;</code>; then write a concept-constrained function that accepts it.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: C-intermediate-requirements-001.md</span>
+  <span>Axis C · Intermediate · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

@@ -4,7 +4,7 @@
 Requires PyYAML. Run from the repository root:
     python3 tools/md_to_print_html.py
 
-Output: print/<card-stem>.html plus print/index.html
+Output: output/<card-stem>.html plus output/index.html
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX_FILE = ROOT / "index.yaml"
-OUT_DIR = ROOT / "print"
+OUT_DIR = ROOT / "output"
 
 
 # ---------------------------------------------------------------------------
@@ -662,6 +662,25 @@ def render_index(entries: list[dict[str, Any]]) -> str:
             "</tr>"
         )
 
+    quiz_links = []
+    if (OUT_DIR / "vector-true-false.html").exists():
+        quiz_links.append('<a href="vector-true-false.html">True/false quiz</a>')
+    if (OUT_DIR / "vector-multiple-choice.html").exists():
+        quiz_links.append('<a href="vector-multiple-choice.html">Multiple-choice quiz</a>')
+    quiz_link = (
+        '<p class="no-print">Quizzes: ' + ' · '.join(quiz_links) + '</p>'
+        if quiz_links
+        else ''
+    )
+    pdf_files = sorted(OUT_DIR.glob("*.pdf"))
+    pdf_link = (
+        '<p class="no-print">PDFs: '
+        + ' · '.join(f'<a href="{html.escape(pdf.name)}">{html.escape(pdf.name)}</a>' for pdf in pdf_files)
+        + '</p>'
+        if pdf_files
+        else ''
+    )
+
     body = f"""
 <header class="card-header">
   <div class="eyebrow">C++ Flash Cards</div>
@@ -680,6 +699,8 @@ def render_index(entries: list[dict[str, Any]]) -> str:
   </tbody>
 </table>
 <p class="no-print">Print individual cards from their HTML pages. The card pages hide this toolbar when printed.</p>
+{quiz_link}
+{pdf_link}
 """
     return page("C++ Flash Cards — Print", body, toolbar=False)
 
@@ -717,10 +738,10 @@ def main() -> None:
                 "physical_date": str(physical.get("last_modified", "")),
             }
         )
-        print(f"wrote print/{stem}.html")
+        print(f"wrote output/{stem}.html")
 
     (OUT_DIR / "index.html").write_text(render_index(entries))
-    print("wrote print/index.html")
+    print("wrote output/index.html")
 
 
 if __name__ == "__main__":

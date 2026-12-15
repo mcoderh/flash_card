@@ -193,7 +193,27 @@ assert(value == false);
 
 **Why:** `vector<bool>` packs bits; `operator[]` returns a proxy class, not `bool&`. Use `bool` when you need a value, `std::vector<char>` for byte elements, or `std::bitset` for fixed-size bits.
 
-## 5. Misc
+## 5. Terminologies
+
+| Term | Meaning |
+|---|---|
+| Sequence container | An STL container whose elements are ordered and accessible by position (`vector`, `array`, `deque`, `list`). |
+| Contiguous storage | Elements occupy adjacent memory, so `data() + i == &v[i]` for valid `i`. |
+| `size` vs `capacity` | `size()` is the number of live elements; `capacity()` is how many elements the current allocation can hold. |
+| Value-initialized | Initialized as if by `T{}`; for `int` this means `0`. `vector(n)` value-initializes its `n` elements for scalar types. |
+| Reallocation | Allocating a larger buffer, moving/copying the elements, and freeing the old buffer. |
+| Amortized O(1) | Constant average cost per `push_back` over a sequence of pushes, even though an occasional reallocation is O(n). |
+| Iterator | A generalized pointer into a container; `begin()`/`end()` form a half-open range. |
+| Invalidation | A reference, pointer, or iterator that no longer refers to a valid element after a mutation or reallocation. |
+| `size_type` | The unsigned type returned by `size()`; subtracting from 0 can wrap. |
+| Proxy reference | A class that behaves like a reference but is not one, such as `std::vector<bool>::reference`. |
+| Allocator | The policy object used to allocate and deallocate storage; the default is `std::allocator<T>`. |
+| Strong exception guarantee | If an operation throws, the container is left unchanged. |
+| `move_if_noexcept` | Reallocation policy: move when the move constructor is `noexcept` or copying is unavailable; otherwise copy. |
+| ABI / object layout | The binary layout and `sizeof` of a type; implementation-defined and not portable. |
+| Non-owning view | A pointer-plus-length view such as `std::span`; it does not own or extend the storage. |
+
+## 6. Misc
 
 Container choice is a separate card: `C-intermediate-container-001.md`; implementation traps are in `B-advanced-vector-002.md`. The rules below are specific to using `vector` once you have chosen it.
 

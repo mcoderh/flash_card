@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::allocator — default allocator</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis A · Starter</div>
+  <h1>std::allocator — default allocator</h1>
+  <div class="meta"><span><b>Axis</b> A</span><span><b>Difficulty</b> Starter</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-14</span><span><b>Syntax</b> <code>std::allocator / std::allocator_traits</code></span></div>
+</header>
+<p><strong>Axis A — Build.</strong> Prerequisite: <code>A-starter-vector-001.md</code> and basic templates. Scope: <code>std::allocator&lt;T&gt;</code> as the default stateless Allocator, raw storage vs object lifetime, <code>allocate</code>/<code>deallocate</code>, the <code>std::allocator_traits</code> bridge, rebinding, C++20 removals, and use by standard containers. <strong>Out of scope:</strong> writing a custom allocator (see <code>A-advanced-allocator-001.md</code>), the full <code>Allocator</code> Named Requirement contract, <code>std::pmr::memory_resource</code> internals, fancy pointers, and allocator-aware container implementation.</p>
+<h2>1. Define</h2>
+<p><code>std::allocator&lt;T&gt;</code> is the stateless default Allocator template used by standard containers when no allocator is supplied: it allocates and deallocates raw, suitably aligned storage for <code>T[n]</code> backed by the global allocation functions, does not construct or destroy elements itself in C++20, and exposes its complete interface through <code>std::allocator_traits</code>.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>checks the <code>std::allocator&lt;int&gt;</code> associated types (<code>value_type</code>, <code>size_type</code>, <code>difference_type</code>) and the traits properties (<code>rebind_alloc&lt;long&gt;</code>, <code>is_always_equal</code>, <code>propagate_on_container_move_assignment</code>);</li>
+<li>allocates raw storage for one <code>int</code> through <code>std::allocator_traits</code>, constructs <code>7</code> in it, reads it, destroys it, and deallocates it;</li>
+<li>allocates raw storage for two <code>std::string</code> objects, constructs <code>"foo"</code> and <code>"bar"</code>, prints them, destroys both objects in reverse order, and deallocates the block;</li>
+<li>verifies that <code>std::vector&lt;int&gt;</code> uses <code>std::allocator&lt;int&gt;</code> as its default allocator;</li>
+<li>prints the observations.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined std_allocator_probe.cpp -o std_allocator_probe
+./std_allocator_probe</code></pre>
+<pre data-lang="cpp"><code>// std_allocator_probe.cpp
+#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+int main() {
+    using IntAlloc = std::allocator&lt;int&gt;;
+    using IntTraits = std::allocator_traits&lt;IntAlloc&gt;;
+
+    static_assert(std::is_same_v&lt;IntAlloc::value_type, int&gt;);
+    static_assert(std::is_same_v&lt;IntAlloc::size_type, std::size_t&gt;);
+    static_assert(std::is_same_v&lt;IntAlloc::difference_type, std::ptrdiff_t&gt;);
+    static_assert(std::is_same_v&lt;IntTraits::rebind_alloc&lt;long&gt;, std::allocator&lt;long&gt;&gt;);
+    static_assert(IntTraits::is_always_equal::value);
+    static_assert(IntTraits::propagate_on_container_move_assignment::value);
+
+    IntAlloc ints;
+    int* ip = IntTraits::allocate(ints, 1);
+    IntTraits::construct(ints, ip, 7);
+    assert(*ip == 7);
+    std::cout &lt;&lt; "constructed=" &lt;&lt; *ip &lt;&lt; '\n';
+    IntTraits::destroy(ints, ip);
+    IntTraits::deallocate(ints, ip, 1);
+
+    using StringAlloc = std::allocator&lt;std::string&gt;;
+    using StringTraits = std::allocator_traits&lt;StringAlloc&gt;;
+    StringAlloc sa;
+    std::string* sp = StringTraits::allocate(sa, 2);
+    StringTraits::construct(sa, sp, "foo");
+    StringTraits::construct(sa, sp + 1, "bar");
+    assert(sp[0] == "foo" &amp;&amp; sp[1] == "bar");
+    std::cout &lt;&lt; "strings=" &lt;&lt; sp[0] &lt;&lt; ' ' &lt;&lt; sp[1] &lt;&lt; '\n';
+    StringTraits::destroy(sa, sp + 1);
+    StringTraits::destroy(sa, sp);
+    StringTraits::deallocate(sa, sp, 2);
+
+    std::vector&lt;int&gt; v{1, 2, 3};
+    static_assert(std::is_same_v&lt;decltype(v.get_allocator()), std::allocator&lt;int&gt;&gt;);
+    std::cout &lt;&lt; "rebound=allocator&lt;long&gt;\n";
+    std::cout &lt;&lt; "always_equal=yes\n";
+    std::cout &lt;&lt; "default_vector_allocator=yes\n";
+}</code></pre>
+<p>Expected output (GCC 15.2, libstdc++):</p>
+<pre data-lang="text"><code>constructed=7
+strings=foo bar
+rebound=allocator&lt;long&gt;
+always_equal=yes
+default_vector_allocator=yes</code></pre>
+<p>The important split is:</p>
+<pre data-lang="text"><code>allocate           -&gt; raw storage for T[n], no T objects exist
+allocator_traits::construct -&gt; create a T object inside that storage
+use *p and p[i]    -&gt; only while the object is alive
+allocator_traits::destroy   -&gt; run ~T()
+deallocate         -&gt; release raw storage only</code></pre>
+<p><code>std::allocator::allocate</code> does not call constructors; <code>std::allocator::deallocate</code> does not call destructors. The two <code>std::string</code> objects must be destroyed before <code>deallocate</code> frees their storage block, otherwise their heap buffers leak.</p>
+<h2>3. Recite</h2>
+<h3><code>std::allocator&lt;T&gt;</code> interface in C++20 and later</h3>
+<table>
+<thead><tr>
+<th>Member or trait</th>
+<th>Status</th>
+<th>Meaning or replacement</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>value_type</code></td>
+<td>Current</td>
+<td><code>T</code></td>
+</tr>
+<tr>
+<td><code>size_type</code></td>
+<td>Current</td>
+<td><code>std::size_t</code></td>
+</tr>
+<tr>
+<td><code>difference_type</code></td>
+<td>Current</td>
+<td><code>std::ptrdiff_t</code></td>
+</tr>
+<tr>
+<td><code>allocate(n)</code></td>
+<td>Current</td>
+<td>Returns raw storage for <code>T[n]</code>; no elements are constructed; throws on failure; <code>n == 0</code> return value is unspecified</td>
+</tr>
+<tr>
+<td><code>allocate_at_least(n)</code></td>
+<td>Current since C++23</td>
+<td>Returns <code>std::allocation_result&lt;T*&gt;</code> with pointer and count at least <code>n</code>; still no elements are constructed</td>
+</tr>
+<tr>
+<td><code>deallocate(p, n)</code></td>
+<td>Current</td>
+<td>Releases storage from <code>allocate</code>; <code>p</code> must be valid and <code>n</code> must match; does not throw</td>
+</tr>
+<tr>
+<td><code>pointer</code>, <code>const_pointer</code>, <code>reference</code>, <code>const_reference</code></td>
+<td>Deprecated C++17, removed C++20</td>
+<td>Use <code>std::allocator_traits&lt;A&gt;::pointer</code> and friends, which default to <code>T*</code>, <code>const T*</code>, <code>T&amp;</code>, <code>const T&amp;</code></td>
+</tr>
+<tr>
+<td><code>rebind&lt;U&gt;::other</code></td>
+<td>Deprecated C++17, removed C++20</td>
+<td>Use <code>std::allocator_traits&lt;A&gt;::rebind_alloc&lt;U&gt;</code>; for <code>std::allocator&lt;T&gt;</code> this is <code>std::allocator&lt;U&gt;</code></td>
+</tr>
+<tr>
+<td><code>construct</code>, <code>destroy</code></td>
+<td>Removed C++20</td>
+<td>Use <code>std::allocator_traits&lt;A&gt;::construct</code> / <code>destroy</code> or C++20 <code>std::construct_at</code> / <code>std::destroy_at</code></td>
+</tr>
+<tr>
+<td><code>address</code>, <code>max_size</code></td>
+<td>Removed C++20</td>
+<td>Use <code>std::to_address</code> (C++20) and <code>std::allocator_traits&lt;A&gt;::max_size</code></td>
+</tr>
+<tr>
+<td><code>allocator&lt;void&gt;</code> specialization</td>
+<td>Deprecated C++17, removed C++20</td>
+<td>Do not use; keep the element type or use <code>std::allocator&lt;std::byte&gt;</code> for raw bytes</td>
+</tr>
+<tr>
+<td><code>propagate_on_container_move_assignment</code></td>
+<td>Current</td>
+<td><code>std::true_type</code> for <code>std::allocator</code>; moving a container can transfer the allocator and steal its buffer</td>
+</tr>
+<tr>
+<td><code>is_always_equal</code> member of <code>std::allocator</code></td>
+<td>Deprecated C++23, removed C++26</td>
+<td>Use <code>std::allocator_traits&lt;A&gt;::is_always_equal</code>, whose value is <code>true</code> for <code>std::allocator</code></td>
+</tr>
+<tr>
+<td>Non-member <code>operator==</code> and <code>operator!=</code></td>
+<td>Removed C++20</td>
+<td>Do not rely on direct comparison in portable C++20; use <code>allocator_traits&lt;A&gt;::is_always_equal</code></td>
+</tr>
+</tbody>
+</table>
+<h3><code>std::allocator_traits</code> bridge</h3>
+<table>
+<thead><tr>
+<th>Task</th>
+<th>Use</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Allocate raw storage</td>
+<td><code>Traits::allocate(a, n)</code></td>
+</tr>
+<tr>
+<td>Construct an element</td>
+<td><code>Traits::construct(a, p, args...)</code> or <code>std::construct_at(p, args...)</code></td>
+</tr>
+<tr>
+<td>Destroy an element</td>
+<td><code>Traits::destroy(a, p)</code> or <code>std::destroy_at(p)</code></td>
+</tr>
+<tr>
+<td>Deallocate raw storage</td>
+<td><code>Traits::deallocate(a, p, n)</code></td>
+</tr>
+<tr>
+<td>Rebind to another element type</td>
+<td><code>typename Traits::rebind_alloc&lt;U&gt;</code></td>
+</tr>
+<tr>
+<td>Get pointer and size aliases</td>
+<td><code>typename Traits::pointer</code>, <code>const_pointer</code>, <code>size_type</code>, <code>difference_type</code></td>
+</tr>
+<tr>
+<td>Get maximum size</td>
+<td><code>Traits::max_size(a)</code></td>
+</tr>
+<tr>
+<td>Check allocator properties</td>
+<td><code>Traits::is_always_equal::value</code>, <code>Traits::propagate_on_container_copy_assignment::value</code>, <code>Traits::propagate_on_container_move_assignment::value</code>, <code>Traits::propagate_on_container_swap::value</code></td>
+</tr>
+<tr>
+<td>Choose allocator for a copy</td>
+<td><code>Traits::select_on_container_copy_construction(a)</code></td>
+</tr>
+</tbody>
+</table>
+<p>For <code>A = std::allocator&lt;T&gt;</code>, <code>Traits::pointer</code> is <code>T*</code>, <code>Traits::is_always_equal::value</code> is <code>true</code>, and <code>Traits::propagate_on_container_move_assignment::value</code> is <code>true</code>.</p>
+<h3>Stateless default allocator</h3>
+<ul>
+<li>All <code>std::allocator&lt;T&gt;</code> instances compare equal and can deallocate storage allocated by any other instance of the same type.</li>
+<li><code>std::allocator</code> has no per-instance state: two <code>std::allocator&lt;int&gt;</code> objects cannot represent two different memory pools.</li>
+<li>Containers store the allocator as a base or member; with an empty stateless allocator, the empty-base optimization avoids adding storage, which is why <code>sizeof(std::vector&lt;int&gt;)</code> is typically 24 bytes on 64-bit libstdc++ (three pointers, no allocator payload).</li>
+<li>Standard containers use <code>std::allocator&lt;T&gt;</code> by default: <code>std::vector&lt;int&gt;</code> means <code>std::vector&lt;int, std::allocator&lt;int&gt;&gt;</code>.</li>
+<li>For stateful allocation, use <code>std::pmr::polymorphic_allocator&lt;T&gt;</code> over a <code>std::pmr::memory_resource</code>, or write a custom allocator that satisfies the <code>Allocator</code> Named Requirement (<code>A-advanced-allocator-001.md</code>).</li>
+</ul>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses. Do not just read these; compile them and observe.</p>
+<h3>Trap 1 — <code>deallocate</code> does not destroy objects</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;memory&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::allocator&lt;std::string&gt; a;
+    std::string* p = a.allocate(1);
+    std::allocator_traits&lt;std::allocator&lt;std::string&gt;&gt;::construct(
+        a, p, "a long string that escapes small-string optimization 1234567890");
+    a.deallocate(p, 1);   // forgot destroy: the string's heap buffer leaks
+}</code></pre>
+<pre data-lang="bash"><code>g++ -std=c++20 -g -fsanitize=address -fno-omit-frame-pointer \
+    leak_allocator.cpp -o leak_allocator
+./leak_allocator</code></pre>
+<p>ASan reports:</p>
+<pre data-lang="text"><code>SUMMARY: AddressSanitizer: 64 byte(s) leaked in 1 allocation(s).</code></pre>
+<p><strong>Why:</strong> <code>deallocate</code> only releases the raw storage block; it never runs destructors. The <code>std::string</code> object in that block owns a separate heap buffer, so skipping <code>destroy</code> leaks it. Fix by calling <code>std::allocator_traits&lt;...&gt;::destroy(a, p)</code> (or <code>std::destroy_at(p)</code>) before <code>deallocate</code>. For short strings, small-string optimization may hide the leak.</p>
+<h3>Trap 2 — C++20 removed the old <code>std::allocator</code> convenience members</h3>
+<pre data-lang="cpp"><code>#include &lt;memory&gt;
+
+int main() {
+    std::allocator&lt;int&gt; a;
+    int* p = a.allocate(1);
+    a.construct(p, 7);          // error in C++20: no member construct
+    a.destroy(p);               // error in C++20: no member destroy
+    using Ptr = std::allocator&lt;int&gt;::pointer;  // error in C++20
+    using Rebound = std::allocator&lt;int&gt;::rebind&lt;long&gt;::other; // error in C++20
+    std::allocator&lt;void&gt; v;     // error in C++20: void specialization removed
+}</code></pre>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror old_std.cpp -o old_std</code></pre>
+<p>The compiler reports errors such as <code>class std::allocator&lt;int&gt; has no member named construct</code> and <code>has no member named destroy</code>.</p>
+<p><strong>Why:</strong> C++20 removed <code>construct</code>, <code>destroy</code>, <code>address</code>, <code>max_size</code>, the old <code>pointer</code>/<code>reference</code> typedefs, <code>rebind</code>, the <code>void</code> specialization, and the comparison operators from <code>std::allocator</code>. Use the <code>std::allocator_traits</code> interface or <code>std::construct_at</code> / <code>std::destroy_at</code> / <code>std::to_address</code>; use <code>std::allocator_traits&lt;A&gt;::rebind_alloc&lt;U&gt;</code> and <code>allocator_traits&lt;...&gt;::is_always_equal</code>.</p>
+<h3>Trap 3 — <code>allocate(0)</code> does not promise a null pointer</h3>
+<pre data-lang="cpp"><code>std::allocator&lt;int&gt; a;
+int* p = a.allocate(0);
+std::cout &lt;&lt; "nonzero=" &lt;&lt; (p != nullptr ? "yes" : "no") &lt;&lt; '\n';
+a.deallocate(p, 0);   // must match the allocate call</code></pre>
+<p>On libstdc++ this prints:</p>
+<pre data-lang="text"><code>nonzero=yes</code></pre>
+<p><strong>Why:</strong> the value returned by <code>allocate(0)</code> is unspecified; it may be null or a non-null pointer, and there are still zero elements in the returned storage. Do not use <code>p != nullptr</code> as an emptiness test and do not dereference it. Keep the nullability-neutral rule: allocate zero, do not construct, deallocate with the same <code>p</code> and <code>n == 0</code>.</p>
+<h3>Trap 4 — expecting <code>std::allocator</code> to carry state</h3>
+<pre data-lang="cpp"><code>std::allocator&lt;int&gt; a;
+std::allocator&lt;int&gt; b;
+static_assert(std::allocator_traits&lt;std::allocator&lt;int&gt;&gt;::is_always_equal::value);
+static_assert(std::allocator_traits&lt;std::allocator&lt;int&gt;&gt;::propagate_on_container_move_assignment::value);
+
+std::allocator&lt;int&gt; pool_a = a;
+std::allocator&lt;int&gt; pool_b = b;
+// There is no way to make pool_a and pool_b refer to different resources:
+// both are std::allocator&lt;int&gt; and always compare equal.</code></pre>
+<p><strong>Why:</strong> <code>std::allocator</code> is stateless by design; all instances are interchangeable and cannot enforce a per-container limit, pool, arena, or tracking policy. If two allocator instances must carry different resources or counters, use a stateful allocator (<code>A-advanced-allocator-001.md</code>) or <code>std::pmr::polymorphic_allocator</code> with a distinct <code>memory_resource</code>.</p>
+<h2>5. Misc</h2>
+<h3>Use <code>std::allocator</code> through containers, not raw calls</h3>
+<ul>
+<li>Ordinary code should not call <code>allocate</code>/<code>deallocate</code> directly; <code>std::vector</code>, <code>std::string</code>, and other allocator-aware containers already handle construction, destruction, reallocation, and exception rollback.</li>
+<li>Pass a custom allocator to a container only when you need a custom policy: <code>std::vector&lt;T, MyAlloc&lt;T&gt;&gt;</code> or <code>std::pmr::vector&lt;T&gt;</code> with a memory resource.</li>
+<li>When implementing low-level storage code, wrap raw allocations in an RAII guard with a custom deleter or build on <code>std::vector</code>/<code>std::unique_ptr</code>, so exceptions cannot leak storage.</li>
+</ul>
+<h3>Lifecycle and alignment rules</h3>
+<ul>
+<li><code>allocate(n)</code> returns storage for an array of <code>n</code> <code>T</code> objects but starts no <code>T</code> lifetimes; construct elements before reading or writing their values as objects.</li>
+<li>Destroy all constructed elements with <code>allocator_traits::destroy</code> before <code>deallocate</code>; destroy in reverse order of construction when objects depend on one another.</li>
+<li><code>n == 0</code> is allowed; the returned pointer is unspecified and must not be dereferenced. Pass the same <code>n</code> to <code>deallocate</code>.</li>
+<li><code>std::allocator&lt;T&gt;::allocate</code> returns storage aligned for <code>T</code>, including over-aligned types; a hand-written <code>::operator new(n * sizeof(T))</code> may return only default alignment.</li>
+<li>Deallocation must not throw; <code>std::allocator&lt;T&gt;::deallocate</code> is <code>noexcept</code>.</li>
+<li>The <code>std::allocator</code> type is stateless and complete even when <code>T</code> is incomplete (allocator completeness requirements since C++17).</li>
+</ul>
+<h3>Relationship to the Allocator Named Requirement</h3>
+<ul>
+<li><code>std::allocator&lt;T&gt;</code> is a model implementation of the <code>Allocator</code> Named Requirement, but the two are not synonyms: the Named Requirement is the contract, while <code>std::allocator</code> is the default concrete policy type.</li>
+<li>Write generic code against <code>std::allocator_traits&lt;A&gt;</code> and the <code>Allocator</code> requirements, not specifically against <code>std::allocator</code>.</li>
+<li><code>std::allocator</code> is required to be <code>is_always_equal</code>; custom allocators may be stateful and unequal. See <code>A-advanced-allocator-001.md</code> for the full custom-allocator workflow and traps.</li>
+<li><code>std::pmr::polymorphic_allocator&lt;T&gt;</code> is another model of the requirement; use it when the resource must be selected at runtime or shared between containers.</li>
+<li>C++23 adds <code>allocate_at_least(n)</code> for containers that can benefit from spare capacity; it still returns raw storage and does not construct elements.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; output matches the five lines.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">List the current members of <code>std::allocator&lt;T&gt;</code> and the members removed in C++20, with the <code>std::allocator_traits</code> replacement for each removed member.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain the difference between <code>allocate</code>, <code>allocator_traits::construct</code>, <code>allocator_traits::destroy</code>, and <code>deallocate</code>; reproduce Trap 1 under ASan and fix the leak with <code>destroy_at</code> or <code>allocator_traits::destroy</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2 with <code>-std=c++20 -Werror</code>; rewrite the code using <code>allocator_traits</code>, <code>std::construct_at</code>, <code>std::destroy_at</code>, and <code>std::to_address</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; explain why <code>allocate(0)</code> cannot be used as an emptiness test and why <code>deallocate(p, 0)</code> still matters.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain why <code>std::allocator&lt;int&gt;</code> has no per-instance state, what <code>is_always_equal</code> and <code>propagate_on_container_move_assignment</code> are for it, and how empty-base optimization affects <code>std::vector&lt;int&gt;</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Compare <code>std::allocator&lt;T&gt;</code>, <code>std::pmr::polymorphic_allocator&lt;T&gt;</code>, and a custom stateful allocator for three scenarios: default containers, runtime-selected memory resource, and per-pool tracking.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Write a raw-storage helper that allocates <code>n</code> strings with <code>std::allocator_traits</code>, constructs them, handles a constructor exception by destroying the already-constructed elements and deallocating, and then destroys and deallocates normally.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain why generic library code should be written against <code>std::allocator_traits&lt;A&gt;</code> rather than calling <code>A::construct</code> or <code>A::pointer</code> directly.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">10-minute closed-book: allocate raw storage for two <code>int</code>s with <code>std::allocator&lt;int&gt;</code>, construct them with <code>std::allocator_traits</code>, print them, destroy them, and deallocate the block.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: A-starter-allocator-002.md</span>
+  <span>Axis A · Starter · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

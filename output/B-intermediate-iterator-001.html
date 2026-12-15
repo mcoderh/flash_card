@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::iterator — deprecated iterator base</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis B · Intermediate</div>
+  <h1>std::iterator — deprecated iterator base</h1>
+  <div class="meta"><span><b>Axis</b> B</span><span><b>Difficulty</b> Intermediate</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-14</span><span><b>Syntax</b> <code>std::iterator</code></span></div>
+</header>
+<p><strong>Axis B — Diagnose.</strong> Prerequisite: basic iterators, <code>std::iterator_traits</code>, templates, and the C++20 iterator concepts. Scope: what <code>std::iterator</code> was for, its five member typedefs, why it is deprecated since C++17, how to replace it with direct typedefs or an <code>iterator_traits</code> specialization, and how legacy tags interact with C++20 <code>iterator_concept</code>. <strong>Out of scope:</strong> implementing full containers, writing iterator adaptors, ranges views, and the complete iterator concept hierarchy.</p>
+<h2>1. Define</h2>
+<p><code>std::iterator&lt;Category, T, Distance = std::ptrdiff_t, Pointer = T*, Reference = T&amp;&gt;</code> is a convenience base class that injects the five legacy iterator member types — <code>iterator_category</code>, <code>value_type</code>, <code>difference_type</code>, <code>pointer</code>, and <code>reference</code> — into a custom iterator; it is deprecated since C++17, provides no iterator operations of its own, and should be replaced by declaring those five aliases directly on the iterator type (or specializing <code>std::iterator_traits</code> when the aliases cannot be added).</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>defines a small <code>IntRange</code> type whose nested <code>Iterator</code> is a forward iterator over <code>const int*</code>;</li>
+<li>declares the five legacy iterator typedefs directly on <code>Iterator</code> — without inheriting from <code>std::iterator</code>;</li>
+<li>verifies through <code>std::iterator_traits</code> that all five aliases are visible;</li>
+<li>verifies with <code>std::forward_iterator</code> that the C++20 concept accepts the iterator;</li>
+<li>uses <code>std::find</code> through the iterator pair and a range-based for loop over the range;</li>
+<li>prints the found value, the sum, and the concept observation.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined iterator_minimal.cpp -o iterator_minimal
+./iterator_minimal</code></pre>
+<pre data-lang="cpp"><code>// iterator_minimal.cpp
+#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;concepts&gt;
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;type_traits&gt;
+
+struct IntRange {
+    struct Iterator {
+        using iterator_category = std::forward_iterator_tag;
+        using value_type = int;
+        using difference_type = std::ptrdiff_t;
+        using pointer = const int*;
+        using reference = const int&amp;;
+
+        const int* p = nullptr;
+
+        Iterator() = default;
+        explicit Iterator(const int* ptr) : p(ptr) {}
+
+        reference operator*() const { return *p; }
+        Iterator&amp; operator++() { ++p; return *this; }
+        Iterator operator++(int) { auto old = *this; ++p; return old; }
+        friend bool operator==(Iterator, Iterator) = default;
+    };
+
+    const int* first;
+    const int* last;
+
+    Iterator begin() const { return Iterator{first}; }
+    Iterator end() const { return Iterator{last}; }
+};
+
+int main() {
+    const int data[] = {3, 1, 4, 1, 5};
+    IntRange r{std::begin(data), std::end(data)};
+    using It = IntRange::Iterator;
+    using Traits = std::iterator_traits&lt;It&gt;;
+
+    static_assert(std::is_same_v&lt;Traits::iterator_category, std::forward_iterator_tag&gt;);
+    static_assert(std::is_same_v&lt;Traits::value_type, int&gt;);
+    static_assert(std::is_same_v&lt;Traits::difference_type, std::ptrdiff_t&gt;);
+    static_assert(std::is_same_v&lt;Traits::pointer, const int*&gt;);
+    static_assert(std::is_same_v&lt;Traits::reference, const int&amp;&gt;);
+    static_assert(std::forward_iterator&lt;It&gt;);
+
+    auto it = std::find(r.begin(), r.end(), 4);
+    assert(it != r.end() &amp;&amp; *it == 4);
+
+    int sum = 0;
+    for (int x : r) sum += x;
+
+    std::cout &lt;&lt; "found=" &lt;&lt; *it &lt;&lt; '\n';
+    std::cout &lt;&lt; "sum=" &lt;&lt; sum &lt;&lt; '\n';
+    std::cout &lt;&lt; "forward_iterator=yes\n";
+}</code></pre>
+<p>Expected output (GCC 15.2, libstdc++):</p>
+<pre data-lang="text"><code>found=4
+sum=14
+forward_iterator=yes</code></pre>
+<p>The key point is that the five typedefs are all the old base class did; once the iterator declares them itself, <code>std::iterator_traits&lt;It&gt;</code> works and C++20 concepts can inspect the associated types and operations.</p>
+<h2>3. Recite</h2>
+<h3>What <code>std::iterator</code> injected</h3>
+<pre data-lang="cpp"><code>template&lt;class Category,
+         class T,
+         class Distance = std::ptrdiff_t,
+         class Pointer = T*,
+         class Reference = T&amp;&gt;
+struct iterator {
+    using iterator_category = Category;
+    using value_type = T;
+    using difference_type = Distance;
+    using pointer = Pointer;
+    using reference = Reference;
+};</code></pre>
+<table class="keep">
+<thead><tr>
+<th>Member type</th>
+<th>Value from <code>std::iterator</code></th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>iterator_category</code></td>
+<td><code>Category</code></td>
+<td>Legacy traversal tag used by tag-dispatched algorithms and <code>std::iterator_traits</code></td>
+</tr>
+<tr>
+<td><code>value_type</code></td>
+<td><code>T</code></td>
+<td>Type obtained by dereferencing the iterator (use <code>void</code> for output iterators)</td>
+</tr>
+<tr>
+<td><code>difference_type</code></td>
+<td><code>Distance</code></td>
+<td>Signed type for iterator distances</td>
+</tr>
+<tr>
+<td><code>pointer</code></td>
+<td><code>Pointer</code></td>
+<td>Pointer type for the iterated element</td>
+</tr>
+<tr>
+<td><code>reference</code></td>
+<td><code>Reference</code></td>
+<td>Reference type returned by <code>operator*</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>std::iterator</code> had no constructors, data members, or operators; it was a typedef bundle you inherited from.</p>
+<h3>Why it is deprecated</h3>
+<ul>
+<li>It only saves five alias declarations; writing them directly is clearer and gives the iterator control over <code>iterator_concept</code> (C++20).</li>
+<li>It was deprecated in C++17; libstdc++ still provides it with a <code>-Wdeprecated-declarations</code> warning, but portable new code should not depend on it.</li>
+<li>It cannot express C++20 concepts: concepts inspect expressions and associated types, not base classes.</li>
+<li>It cannot add <code>iterator_concept</code>, so C++20-only iterators or iterators whose modern concept differs from the legacy tag need their own alias.</li>
+</ul>
+<h3>Replacement map</h3>
+<table class="keep">
+<thead><tr>
+<th>Old pattern</th>
+<th>Modern replacement</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>struct It : std::iterator&lt;Cat, T, Diff, Ptr, Ref&gt; {}</code></td>
+<td>Declare <code>iterator_category</code>, <code>value_type</code>, <code>difference_type</code>, <code>pointer</code>, <code>reference</code> directly in <code>It</code></td>
+</tr>
+<tr>
+<td>Override traversal for ranges concepts</td>
+<td>Add <code>using iterator_concept = ...;</code> in <code>It</code> (C++20)</td>
+</tr>
+<tr>
+<td>Need traits for a type you cannot modify</td>
+<td>Specialize <code>std::iterator_traits&lt;MyIter&gt;</code> for your user-defined iterator type</td>
+</tr>
+<tr>
+<td>Legacy algorithms use category tags</td>
+<td>Keep <code>iterator_category</code> accurate for the operation set the iterator implements</td>
+</tr>
+<tr>
+<td>C++20 ranges concepts</td>
+<td>Implement the operations each concept requires; keep <code>iterator_concept</code> and <code>iterator_category</code> consistent</td>
+</tr>
+</tbody>
+</table>
+<p><code>std::iterator_traits&lt;I&gt;</code> is the interface algorithms use; <code>std::iterator</code> was only an optional helper for supplying its inputs. The trait itself is not deprecated.</p>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses. Do not just read these; compile them and observe.</p>
+<h3>Trap 1 — <code>std::iterator</code> triggers deprecation warnings in C++17 and later</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iterator&gt;
+
+struct LegacyForward : std::iterator&lt;std::forward_iterator_tag, int&gt; {};
+
+int main() {}</code></pre>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    legacy_iterator.cpp -o legacy_iterator</code></pre>
+<p>libstdc++ reports:</p>
+<pre data-lang="text"><code>warning: template&lt;class Category, class T, ...&gt; struct std::iterator is deprecated [-Werror=deprecated-declarations]</code></pre>
+<p><strong>Why:</strong> the base class was deprecated in C++17. Replace the inheritance with direct <code>using</code> declarations inside the iterator; that removes the warning and does not change <code>std::iterator_traits</code> behavior.</p>
+<h3>Trap 2 — inheriting from <code>std::iterator</code> does not make an iterator</h3>
+<pre data-lang="cpp"><code>#include &lt;concepts&gt;
+#include &lt;iterator&gt;
+
+struct Bad : std::iterator&lt;std::forward_iterator_tag, int&gt; {};
+
+static_assert(!std::forward_iterator&lt;Bad&gt;);</code></pre>
+<p><strong>Why:</strong> the base supplies typedefs only; <code>Bad</code> still has no <code>operator*</code>, <code>operator++</code>, post-increment, or equality comparison. <code>std::forward_iterator</code> checks the operations and semantics, not whether the type inherits from a helper class. The deprecation warning from Trap 1 also applies to this snippet.</p>
+<h3>Trap 3 — an iterator with operations but no typedefs breaks traits and concepts</h3>
+<pre data-lang="cpp"><code>#include &lt;concepts&gt;
+#include &lt;iterator&gt;
+
+struct BareIter {
+    const int* p = nullptr;
+    const int&amp; operator*() const { return *p; }
+    BareIter&amp; operator++() { ++p; return *this; }
+    bool operator==(const BareIter&amp;) const = default;
+};
+
+static_assert(!std::input_iterator&lt;BareIter&gt;);
+// std::iterator_traits&lt;BareIter&gt;::value_type  // ill-formed: no value_type</code></pre>
+<p><strong>Why:</strong> <code>std::iterator_traits</code> and the C++20 <code>indirectly_readable</code> machinery need associated types such as <code>value_type</code> and <code>difference_type</code>. A raw pointer gets these from the pointer partial specialization; a custom class iterator must supply them (or specialize <code>std::iterator_traits</code>). Missing <code>value_type</code> also breaks algorithms that derive a temporary value type from the iterator.</p>
+<h3>Trap 4 — <code>iterator_category</code> and <code>iterator_concept</code> can disagree</h3>
+<pre data-lang="cpp"><code>struct Mismatched {
+    using iterator_category = std::forward_iterator_tag;
+    using iterator_concept = std::input_iterator_tag;
+    using value_type = int;
+    using difference_type = std::ptrdiff_t;
+    using pointer = const int*;
+    using reference = const int&amp;;
+    const int* p = nullptr;
+
+    const int&amp; operator*() const { return *p; }
+    Mismatched&amp; operator++() { ++p; return *this; }
+    Mismatched operator++(int) { auto old = *this; ++p; return old; }
+    friend bool operator==(Mismatched, Mismatched) = default;
+};
+
+static_assert(std::is_same_v&lt;std::iterator_traits&lt;Mismatched&gt;::iterator_category,
+                             std::forward_iterator_tag&gt;);
+static_assert(!std::forward_iterator&lt;Mismatched&gt;);  // uses iterator_concept
+static_assert(std::input_iterator&lt;Mismatched&gt;);</code></pre>
+<p><strong>Why:</strong> C++20 concepts choose <code>iterator_concept</code> when it exists and fall back to <code>iterator_category</code> otherwise, while legacy algorithms and <code>std::iterator_traits::iterator_category</code> still use the legacy tag. If the two aliases disagree, ranges code and legacy code see different categories. Declare <code>iterator_category</code> for the legacy tag and <code>iterator_concept</code> only when it adds accurate information; keep them derived from the same actual operation set.</p>
+<h2>5. Misc</h2>
+<h3>Writing a custom iterator</h3>
+<ul>
+<li>Declare the five legacy aliases (<code>iterator_category</code>, <code>value_type</code>, <code>difference_type</code>, <code>pointer</code>, <code>reference</code>) directly; do not inherit from <code>std::iterator</code>.</li>
+<li>Provide <code>iterator_concept</code> (C++20) when you want ranges algorithms to see a category that differs from <code>iterator_category</code> or when you only target C++20 concepts; for most simple iterators the legacy tag is enough for fallback.</li>
+<li>Implement the operations required by the category you claim: at minimum <code>operator*</code>, pre-increment, and equality for forward iteration; add post-increment, decrement, arithmetic, indexing, or comparison only as the category requires.</li>
+<li><code>value_type</code> should be the element type, <code>reference</code> what <code>operator*</code> returns, <code>difference_type</code> a signed integer type, and <code>pointer</code> an appropriate pointer or pointer-like type.</li>
+<li>Default-constructible iterators are needed for <code>std::forward_iterator</code> and for forward-or-stronger legacy iterator requirements.</li>
+<li>If you cannot add nested aliases to a third-party type, specialize <code>std::iterator_traits&lt;MyType&gt;</code> in namespace <code>std</code> for that user-defined type; do not specialize for fundamental types or pointers.</li>
+</ul>
+<h3>Legacy traits vs C++20 concepts</h3>
+<ul>
+<li><code>std::iterator_traits</code> remains the compatibility layer used by legacy algorithms and by C++20 concept machinery to obtain categories and associated types.</li>
+<li>C++20 concepts such as <code>std::input_iterator</code>, <code>std::forward_iterator</code>, <code>std::random_access_iterator</code>, and <code>std::contiguous_iterator</code> check operations and associated types, and they also enforce semantic expectations through their names.</li>
+<li>A legacy iterator tag is a claim, not a proof: declaring <code>std::random_access_iterator_tag</code> does not provide <code>+</code>, <code>-</code>, <code>[]</code>, or <code>&lt;</code>, and those operations are what algorithms and concepts actually use.</li>
+<li><code>std::contiguous_iterator_tag</code> (C++20) represents contiguous storage; declare it only when elements are truly contiguous and the pointer-like operations support it.</li>
+<li>Prefer <code>std::iterator_traits&lt;It&gt;</code> to direct use of nested aliases in generic code, so pointer specializations and custom traits work uniformly.</li>
+</ul>
+<h3>Deprecation lifecycle</h3>
+<ul>
+<li><code>std::iterator</code> was deprecated in C++17; libstdc++ keeps it as a deprecated declaration, while some standard library implementations may omit deprecated facilities depending on configuration.</li>
+<li><code>std::iterator_traits</code>, iterator tags, and the iterator concepts are the current supported interfaces.</li>
+<li>When updating old code, remove the <code>std::iterator</code> base, move its five typedefs into the iterator class body, then compile with <code>-Wdeprecated-declarations -Werror</code> to catch any remaining legacy uses.</li>
+<li>Check <code>iterator_category</code> and <code>iterator_concept</code> together when a type is used by both legacy algorithms and C++20 ranges algorithms.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror</code>; output matches <code>found=4</code>, <code>sum=14</code>, <code>forward_iterator=yes</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain what <code>std::iterator</code> is and list the five member typedefs it injected, with their template parameters.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 1 with <code>-Werror</code>; replace the base class with direct typedefs and show the warning disappears.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2; explain why inheritance from <code>std::iterator</code> does not satisfy <code>std::forward_iterator</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; add the missing typedefs and show <code>std::input_iterator</code> and <code>std::iterator_traits</code> work.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 4; explain how <code>iterator_category</code>, <code>iterator_concept</code>, legacy tag dispatch, and C++20 concepts interact.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">State the difference between <code>std::iterator</code> and <code>std::iterator_traits</code>; say which one is deprecated and which one is the stable query interface.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Given a custom iterator that claims <code>std::random_access_iterator_tag</code>, list the missing operations that would prevent <code>std::random_access_iterator</code> from accepting it.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Rewrite a legacy <code>struct It : std::iterator&lt;...&gt;</code> from memory using direct aliases and verify both a legacy algorithm (<code>std::find</code>) and a C++20 concept.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">10-minute closed-book: implement a minimal forward iterator with direct typedefs, check all five <code>std::iterator_traits</code> types with <code>static_assert</code>, and explain the C++20 concept result.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: B-intermediate-iterator-001.md</span>
+  <span>Axis B · Intermediate · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

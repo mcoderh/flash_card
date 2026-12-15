@@ -1,0 +1,1088 @@
+{
+  "topic": "std::vector",
+  "version": 2,
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is the complexity of swap()?",
+      "options": [
+        "O(n)",
+        "O(log n)",
+        "It clears both vectors",
+        "Constant-time buffer exchange"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Member swap exchanges the internal buffers in constant time."
+    },
+    {
+      "id": 2,
+      "question": "If push_back does not reallocate, what happens to references to existing elements?",
+      "options": [
+        "They remain valid",
+        "They are invalidated",
+        "They become const",
+        "They dangle"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "Without reallocation, references to existing elements stay valid."
+    },
+    {
+      "id": 3,
+      "question": "What does std::erase(v, x) do?",
+      "options": [
+        "Removes the first x",
+        "Removes all elements equal to x",
+        "Clears the vector",
+        "Sorts the vector"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "std::erase removes every matching element in C++20."
+    },
+    {
+      "id": 4,
+      "question": "When was operator<=> for vector introduced?",
+      "options": [
+        "C++20",
+        "C++11",
+        "C++17",
+        "C++23"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "Three-way comparison is C++20."
+    },
+    {
+      "id": 5,
+      "question": "When did vector get initializer-list construction?",
+      "options": [
+        "C++17",
+        "C++11",
+        "C++20",
+        "C++98"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Initializer lists were added in C++11."
+    },
+    {
+      "id": 6,
+      "question": "Where does insert(pos, value) place the new element?",
+      "options": [
+        "After pos",
+        "It replaces *pos",
+        "Always at the end",
+        "Before pos"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "insert inserts before the given position."
+    },
+    {
+      "id": 7,
+      "question": "What type does auto bit = bits[0] deduce for std::vector<bool>?",
+      "options": [
+        "An iterator",
+        "bool",
+        "bool*",
+        "std::vector<bool>::reference"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "The proxy type is preserved by auto."
+    },
+    {
+      "id": 8,
+      "question": "Where does end() point?",
+      "options": [
+        "To the first element",
+        "To nullptr",
+        "One past the last element",
+        "To the last element"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "end() is the past-the-end iterator."
+    },
+    {
+      "id": 9,
+      "question": "Which statements about std::vector<bool> are true?",
+      "options": [
+        "There is no bool* data view.",
+        "bool& can bind to an element.",
+        "It is a specialization.",
+        "operator[] returns a proxy reference."
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "vector<bool> uses proxies and has no real bool&/bool* element view."
+    },
+    {
+      "id": 10,
+      "question": "What does assign(3, 5) do?",
+      "options": [
+        "Replaces with five 3s",
+        "Clears only",
+        "Replaces the contents with three 5s",
+        "Appends three 5s"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "assign(count, value) replaces the contents with count copies."
+    },
+    {
+      "id": 11,
+      "question": "What happens if you keep an iterator across push_back()?",
+      "options": [
+        "It copies the element",
+        "It may be invalidated",
+        "It is always valid but points to end",
+        "It is always safe"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "A reallocation can invalidate the iterator."
+    },
+    {
+      "id": 12,
+      "question": "Which access function checks bounds?",
+      "options": [
+        "operator[]",
+        "at()",
+        "front()",
+        "data()"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "at() checks and throws std::out_of_range."
+    },
+    {
+      "id": 13,
+      "question": "Since which standard does emplace_back return a reference?",
+      "options": [
+        "C++20",
+        "C++14",
+        "C++17",
+        "C++11"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "The return type changed to reference in C++17."
+    },
+    {
+      "id": 14,
+      "question": "What does vector copy assignment do?",
+      "options": [
+        "Leaves the target unchanged",
+        "Copies all elements into independent storage",
+        "Moves the source buffer",
+        "Shares the source buffer"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Vector has value semantics; copy assignment copies the elements."
+    },
+    {
+      "id": 15,
+      "question": "Which operation may invalidate iterators?",
+      "options": [
+        "empty()",
+        "push_back()",
+        "capacity()",
+        "size()"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "push_back may reallocate, invalidating iterators and references."
+    },
+    {
+      "id": 16,
+      "question": "When were std::erase and std::erase_if for vector introduced?",
+      "options": [
+        "C++23",
+        "C++11",
+        "C++20",
+        "C++17"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "The consistent container-erasure helpers are C++20."
+    },
+    {
+      "id": 17,
+      "question": "Which features are C++20 additions or changes?",
+      "options": [
+        "cbegin",
+        "std::erase",
+        "operator<=>",
+        "std::erase_if"
+      ],
+      "answers": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "The erase helpers and three-way comparison are C++20; cbegin is C++11."
+    },
+    {
+      "id": 18,
+      "question": "What does for (auto x : v) do?",
+      "options": [
+        "Modifies each element",
+        "Copies each element",
+        "Binds a reference to each element",
+        "Moves each element"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "auto deduces a value; the loop variable is a copy."
+    },
+    {
+      "id": 19,
+      "question": "Which are valid insert() forms?",
+      "options": [
+        "insert(pos, step, value)",
+        "insert(pos, count, value)",
+        "insert(pos, first, last)",
+        "insert(pos, value)"
+      ],
+      "answers": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "There is no insert overload taking a step."
+    },
+    {
+      "id": 20,
+      "question": "Which statements about at() and operator[] are true?",
+      "options": [
+        "operator[] is unchecked.",
+        "at() checks bounds.",
+        "at() throws std::out_of_range.",
+        "operator[] throws std::out_of_range."
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "at() checks and throws; operator[] is unchecked."
+    },
+    {
+      "id": 21,
+      "question": "What is the difference between size() and capacity()?",
+      "options": [
+        "They are always equal",
+        "size() is allocated slots; capacity() is live elements",
+        "size() is live elements; capacity() is allocated slots",
+        "size() is bytes; capacity() is elements"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "size() counts live elements; capacity() counts how many fit before reallocation."
+    },
+    {
+      "id": 22,
+      "question": "Where does rbegin() start?",
+      "options": [
+        "At the last element",
+        "One past the last element",
+        "At the first element",
+        "At a reverse beginning pointing to the last element"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "rbegin() is the reverse iterator to the last element."
+    },
+    {
+      "id": 23,
+      "question": "When were emplace and emplace_back introduced?",
+      "options": [
+        "C++11",
+        "C++98",
+        "C++20",
+        "C++17"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "Both were introduced in C++11."
+    },
+    {
+      "id": 24,
+      "question": "What is the complexity of the vector move constructor?",
+      "options": [
+        "O(log n)",
+        "It always throws",
+        "Constant-time buffer transfer",
+        "O(n)"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Move construction transfers the buffer."
+    },
+    {
+      "id": 25,
+      "question": "What happens to a reference to an element after clear()?",
+      "options": [
+        "It remains valid",
+        "It becomes zero",
+        "It becomes const",
+        "It is dangling"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "clear() destroys the elements, so references are invalid."
+    },
+    {
+      "id": 26,
+      "question": "What does max_size() return?",
+      "options": [
+        "The current capacity",
+        "The largest int value",
+        "The current size",
+        "The implementation/allocator maximum size"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "max_size is an implementation and allocator limit."
+    },
+    {
+      "id": 27,
+      "question": "What does erase(pos) return since C++11?",
+      "options": [
+        "The new size",
+        "A reference",
+        "An iterator to the element after the erased one",
+        "void"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "The iterator return type was introduced in C++11."
+    },
+    {
+      "id": 28,
+      "question": "What does shrink_to_fit() do?",
+      "options": [
+        "Clears the vector",
+        "Reserves exactly size()",
+        "Requests a capacity reduction; it is non-binding",
+        "Guarantees capacity() == size()"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "shrink_to_fit is a request; implementations may ignore it."
+    },
+    {
+      "id": 29,
+      "question": "Which operations can invalidate iterators or references?",
+      "options": [
+        "push_back() that reallocates",
+        "reserve() that reallocates",
+        "size()",
+        "insert() that reallocates"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Reallocation invalidates iterators/references; size() does not mutate."
+    },
+    {
+      "id": 30,
+      "question": "What does std::erase_if(v, pred) do?",
+      "options": [
+        "Removes elements satisfying pred",
+        "Removes elements by index",
+        "Does nothing",
+        "Throws out_of_range"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "The predicate decides which elements are removed."
+    },
+    {
+      "id": 31,
+      "question": "What is the main advantage of emplace_back over push_back?",
+      "options": [
+        "It clears the vector",
+        "It copies faster",
+        "It sorts elements",
+        "It constructs the element in place"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "emplace_back forwards constructor arguments and constructs in place."
+    },
+    {
+      "id": 32,
+      "question": "What does std::vector<int> v(4); create?",
+      "options": [
+        "Four zero-initialized ints",
+        "Four copies of 1",
+        "Four uninitialized ints",
+        "An empty vector"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "The count constructor value-inserts elements; for int they are zero."
+    },
+    {
+      "id": 33,
+      "question": "Which container is best for real byte elements?",
+      "options": [
+        "std::vector<bool>",
+        "std::bitset",
+        "std::string",
+        "std::vector<char>"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "vector<char> provides real byte elements."
+    },
+    {
+      "id": 34,
+      "question": "When was shrink_to_fit introduced?",
+      "options": [
+        "C++11",
+        "C++20",
+        "C++98",
+        "C++17"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "shrink_to_fit is C++11."
+    },
+    {
+      "id": 35,
+      "question": "What does std::vector<bool>::data() return?",
+      "options": [
+        "char*",
+        "int*",
+        "No bool* view",
+        "bool*"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "There is no bool* data view for vector<bool>."
+    },
+    {
+      "id": 36,
+      "question": "What happens if front() is called on an empty vector?",
+      "options": [
+        "It throws",
+        "It is undefined behavior",
+        "It returns end()",
+        "It returns 0"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "front() requires a non-empty vector."
+    },
+    {
+      "id": 37,
+      "question": "Which statements about data() are true?",
+      "options": [
+        "The range [data(), data()+size()) is valid.",
+        "It returns a pointer to contiguous storage.",
+        "It transfers ownership.",
+        "For an empty vector it may be null or non-null."
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "data() is non-owning and the empty-vector pointer value is not fixed."
+    },
+    {
+      "id": 38,
+      "question": "What does sizeof(std::vector<int>) return?",
+      "options": [
+        "8 bytes",
+        "Three pointers guaranteed",
+        "An implementation-defined value",
+        "24 bytes guaranteed"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "sizeof and object layout are implementation-defined."
+    },
+    {
+      "id": 39,
+      "question": "Which statements about reserve(n) are true?",
+      "options": [
+        "It guarantees capacity() >= n.",
+        "It clears the vector.",
+        "It leaves size() unchanged.",
+        "It does not construct elements."
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "reserve only changes capacity; it neither creates elements nor changes size."
+    },
+    {
+      "id": 40,
+      "question": "Starting with size 3, what does resize(5) do?",
+      "options": [
+        "Keeps size 3",
+        "Makes size 5 and value-initializes the new elements",
+        "Clears the vector",
+        "Changes only capacity to 5"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "resize grows the vector and value-initializes new elements."
+    },
+    {
+      "id": 41,
+      "question": "What is the complexity of push_back()?",
+      "options": [
+        "O(n) always",
+        "Amortized O(1)",
+        "O(log n)",
+        "O(1) always"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "push_back is amortized constant; reallocation is occasionally linear."
+    },
+    {
+      "id": 42,
+      "question": "Since which standard does emplace return an iterator?",
+      "options": [
+        "C++17",
+        "C++11",
+        "C++20",
+        "C++14"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "The return type changed to iterator in C++17."
+    },
+    {
+      "id": 43,
+      "question": "Which are valid std::vector construction forms?",
+      "options": [
+        "std::vector<int> v(first, last);",
+        "std::vector<int> v(3, 7);",
+        "std::vector<int> v{1, 2, 3};",
+        "std::vector<int> v(first, last, step);"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "There is no vector constructor with a step parameter."
+    },
+    {
+      "id": 44,
+      "question": "What happens with std::vector<int> v; v.reserve(10); v[0] = 1;?",
+      "options": [
+        "It is undefined behavior",
+        "It makes size 1",
+        "It creates the element",
+        "It throws"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "reserve does not create elements; size remains 0."
+    },
+    {
+      "id": 45,
+      "question": "What is v.size() - 1 for an empty vector?",
+      "options": [
+        "It throws",
+        "-1",
+        "A large unsigned value",
+        "0"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "size_type is unsigned, so subtracting from zero wraps."
+    },
+    {
+      "id": 46,
+      "question": "Which operations may reallocate the vector?",
+      "options": [
+        "reserve()",
+        "push_back()",
+        "size()",
+        "insert()"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "push_back, reserve, and insert can all allocate a new buffer; size is read-only."
+    },
+    {
+      "id": 47,
+      "question": "What does clear() do?",
+      "options": [
+        "Sets size and capacity to 0",
+        "Frees the buffer immediately",
+        "Invalidates nothing",
+        "Sets size to 0 and keeps capacity"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "clear destroys all elements but does not reallocate the buffer."
+    },
+    {
+      "id": 48,
+      "question": "Which is NOT a std::vector constructor?",
+      "options": [
+        "Range constructor (first, last, step)",
+        "Count constructor (n)",
+        "Count/value constructor (n, value)",
+        "Range constructor (first, last)"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "There is no constructor with a step parameter."
+    },
+    {
+      "id": 49,
+      "question": "Is std::vector<bool> a specialization?",
+      "options": [
+        "It is an alias for vector<char>",
+        "Yes",
+        "It is deprecated",
+        "No"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "std::vector<bool> is a class template specialization."
+    },
+    {
+      "id": 50,
+      "question": "When were cbegin and cend introduced?",
+      "options": [
+        "C++11",
+        "C++98",
+        "C++20",
+        "C++17"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "The const iterator helpers are C++11."
+    },
+    {
+      "id": 51,
+      "question": "What does cbegin() return?",
+      "options": [
+        "const_iterator",
+        "pointer",
+        "reverse_iterator",
+        "iterator"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "cbegin() returns a const_iterator."
+    },
+    {
+      "id": 52,
+      "question": "Which are valid assign() forms?",
+      "options": [
+        "assign(first, last)",
+        "assign(step, value)",
+        "assign(count, value)",
+        "assign(initializer_list)"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "There is no assign overload taking a step."
+    },
+    {
+      "id": 53,
+      "question": "How are two vectors compared?",
+      "options": [
+        "By pointer address",
+        "Lexicographically",
+        "By size only",
+        "By hash"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Relational and equality comparison are element-wise/lexicographical."
+    },
+    {
+      "id": 54,
+      "question": "What happens if pop_back() is called on an empty vector?",
+      "options": [
+        "Throws",
+        "Undefined behavior",
+        "No-op",
+        "Returns 0"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "pop_back requires a non-empty vector."
+    },
+    {
+      "id": 55,
+      "question": "What does data() return?",
+      "options": [
+        "An iterator to the end",
+        "The capacity",
+        "A pointer to contiguous storage",
+        "The size"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "data() returns a pointer to the underlying contiguous storage."
+    },
+    {
+      "id": 56,
+      "question": "Can you safely memcpy a std::vector to duplicate it?",
+      "options": [
+        "Yes, after clear()",
+        "No; it is not a byte-copy contract",
+        "Yes, if capacity equals size",
+        "Yes, for trivially copyable elements"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Never memcpy a vector; lifetime and representation are not byte-copy contracts."
+    },
+    {
+      "id": 57,
+      "question": "Which statements about a moved-from vector are true?",
+      "options": [
+        "It is guaranteed to be destroyed.",
+        "Calling size() on it is valid.",
+        "It may be empty.",
+        "It is valid but unspecified."
+      ],
+      "answers": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "The object remains valid; its exact contents are unspecified."
+    },
+    {
+      "id": 58,
+      "question": "What happens with move assignment when stateful allocators are unequal?",
+      "options": [
+        "It may move elements individually",
+        "It is undefined behavior",
+        "It clears the target",
+        "It always steals the buffer"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "Unequal allocators can prevent a constant-time buffer steal."
+    },
+    {
+      "id": 59,
+      "question": "What does reserve(10) guarantee?",
+      "options": [
+        "The vector is cleared",
+        "size() == 10",
+        "capacity() == 10",
+        "capacity() >= 10 and size() unchanged"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "reserve changes capacity only; it does not create elements or promise exact capacity."
+    },
+    {
+      "id": 60,
+      "question": "Since which standard do insert and erase return iterators?",
+      "options": [
+        "C++17",
+        "C++98",
+        "C++20",
+        "C++11"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "They returned void before C++11."
+    },
+    {
+      "id": 61,
+      "question": "Which statements about clear() are true?",
+      "options": [
+        "It keeps capacity unchanged.",
+        "It frees the buffer.",
+        "It sets size() to 0.",
+        "It invalidates element references."
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "clear destroys elements, keeps capacity, and invalidates references/iterators."
+    },
+    {
+      "id": 62,
+      "question": "Which creates an empty std::vector<int>?",
+      "options": [
+        "std::vector<int> v{};",
+        "std::vector<int> v(0);",
+        "All of the above.",
+        "std::vector<int> v;"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "All three create a vector with size() == 0."
+    },
+    {
+      "id": 63,
+      "question": "Which constructor form accepts {1, 2, 3}?",
+      "options": [
+        "Allocator-only constructor",
+        "Initializer-list constructor",
+        "Copy constructor",
+        "Move constructor"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Braced initialization selects the initializer-list constructor."
+    },
+    {
+      "id": 64,
+      "question": "For a valid index i, what is &v[i] equal to?",
+      "options": [
+        "v.data() + v.size()",
+        "v.end() - i",
+        "v.data() + i",
+        "v.capacity() + i"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Elements are contiguous, so &v[i] == data() + i."
+    },
+    {
+      "id": 65,
+      "question": "What happens with bool& r = bits[0] for std::vector<bool>?",
+      "options": [
+        "It compiles",
+        "It is undefined behavior",
+        "It is a runtime error",
+        "It is a compile error"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "operator[] returns a proxy, not a real bool&."
+    },
+    {
+      "id": 66,
+      "question": "Starting with size 4, what does resize(2, 7) do?",
+      "options": [
+        "Shrinks to size 2 and destroys two elements",
+        "Clears the vector",
+        "Does nothing",
+        "Appends two 7s"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "The second argument is only used when growing."
+    },
+    {
+      "id": 67,
+      "question": "What is the default allocator for std::vector<T>?",
+      "options": [
+        "std::allocator<T>",
+        "malloc",
+        "std::pmr::polymorphic_allocator<T>",
+        "new"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "The default allocator template argument is std::allocator<T>."
+    },
+    {
+      "id": 68,
+      "question": "What does std::vector<int> v(3, 9); create?",
+      "options": [
+        "Nine copies of 3",
+        "Three copies of 9",
+        "An empty vector",
+        "A compile error"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "The (count, value) constructor creates count copies of value."
+    },
+    {
+      "id": 69,
+      "question": "What does v.at(v.size()) do?",
+      "options": [
+        "Returns the last element",
+        "Undefined behavior",
+        "Returns 0",
+        "Throws std::out_of_range"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "at() checks the index and throws when it is out of range."
+    },
+    {
+      "id": 70,
+      "question": "When was std::pmr::vector introduced?",
+      "options": [
+        "C++20",
+        "C++17",
+        "C++14",
+        "C++11"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "The pmr alias uses a polymorphic allocator in C++17."
+    },
+    {
+      "id": 71,
+      "question": "Which statements about size() are true?",
+      "options": [
+        "It is the same as capacity().",
+        "It returns size_type.",
+        "It counts live elements.",
+        "It is O(1)."
+      ],
+      "answers": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "size() is the O(1) live-element count and returns an unsigned size_type."
+    },
+    {
+      "id": 72,
+      "question": "Which features were added to std::vector in C++11?",
+      "options": [
+        "emplace",
+        "emplace_back",
+        "shrink_to_fit",
+        "Initializer-list construction"
+      ],
+      "answers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "All four were added in C++11."
+    },
+    {
+      "id": 73,
+      "question": "If the vector is non-empty, which expressions access the first element?",
+      "options": [
+        "v.data()[0]",
+        "*v.begin()",
+        "v.front()",
+        "v[0]"
+      ],
+      "answers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "All four access the first element when size() > 0."
+    },
+    {
+      "id": 74,
+      "question": "What does get_allocator() return?",
+      "options": [
+        "A copy of the vector's allocator",
+        "The size",
+        "The capacity",
+        "A pointer to the allocator"
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "get_allocator returns the allocator object."
+    },
+    {
+      "id": 75,
+      "question": "What is the state of a moved-from vector?",
+      "options": [
+        "Guaranteed empty",
+        "Destroyed",
+        "Valid but unspecified",
+        "Undefined behavior to destroy"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "The standard guarantees only a valid but unspecified state."
+    }
+  ]
+}

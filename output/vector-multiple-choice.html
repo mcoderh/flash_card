@@ -1,0 +1,2710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::vector — Multiple Choice</title>
+<style>
+  :root {
+    --ink: #171717;
+    --muted: #5c6370;
+    --line: #d7dbe0;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --accent: #1f6feb;
+    --good: #1a7f37;
+    --bad: #cf222e;
+    --good-bg: #e8f5ec;
+    --bad-bg: #fdecee;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    width: min(980px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 28px 0 64px;
+  }
+
+  .hero { margin-bottom: 20px; }
+
+  .eyebrow {
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 5vw, 42px);
+    line-height: 1.1;
+  }
+
+  .intro {
+    margin: 0;
+    color: var(--muted);
+    max-width: 72ch;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+    padding: 12px 14px;
+    background: rgba(255,255,255,.94);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    backdrop-filter: blur(6px);
+  }
+
+  .score { font-weight: 700; }
+
+  .progress {
+    flex: 1 1 180px;
+    height: 8px;
+    background: #e6e8eb;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--accent);
+    transition: width .2s ease;
+  }
+
+  button { font: inherit; cursor: pointer; }
+
+  .reset {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .questions { display: grid; gap: 14px; }
+
+  .question {
+    padding: 16px 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .question.correct {
+    border-color: #8fd19e;
+    background: var(--good-bg);
+  }
+
+  .question.wrong {
+    border-color: #f1aeb5;
+    background: var(--bad-bg);
+  }
+
+  .question-head {
+    display: grid;
+    grid-template-columns: 2.6rem 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+
+  .qid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: #eef1f5;
+    color: var(--muted);
+    font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .statement {
+    margin: 3px 0 0;
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  .options {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0 0 3.6rem;
+  }
+
+  .option {
+    display: grid;
+    grid-template-columns: 1.7rem 1fr;
+    align-items: start;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    text-align: left;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .option:disabled { cursor: default; opacity: .75; }
+
+  .letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    border-radius: 50%;
+    background: #eef1f5;
+    color: var(--muted);
+    font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .option.correct {
+    border-color: var(--good);
+    background: #dafbe1;
+    opacity: 1;
+  }
+
+  .option.correct .letter {
+    background: var(--good);
+    color: #fff;
+  }
+
+  .option.wrong {
+    border-color: var(--bad);
+    background: #ffebe9;
+    opacity: 1;
+  }
+
+  .option.wrong .letter {
+    background: var(--bad);
+    color: #fff;
+  }
+
+  .option.selected {
+    border-color: var(--accent);
+    background: #eef4ff;
+  }
+
+  .option.missed {
+    border-style: dashed;
+    border-color: var(--good);
+    background: #f2fbf5;
+    opacity: 1;
+  }
+
+  .option.missed .letter {
+    background: var(--good);
+    color: #fff;
+  }
+
+  .actions {
+    margin: 12px 0 0 3.6rem;
+  }
+
+  .submit {
+    padding: 8px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .submit:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .feedback {
+    margin: 14px 0 0 3.6rem;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .verdict {
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+
+  .correct .verdict { color: var(--good); }
+  .wrong .verdict { color: var(--bad); }
+
+  .explanation {
+    margin: 0;
+    color: #333;
+  }
+
+  .footer {
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 620px) {
+    .options, .feedback { margin-left: 0; }
+    .question-head { grid-template-columns: 2.2rem 1fr; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .wrap { width: auto; max-width: none; padding: 0; }
+    .toolbar { display: none; }
+    .question { break-inside: avoid; page-break-inside: avoid; }
+    .options, .actions { display: none; }
+    .feedback[hidden] { display: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <p class="eyebrow">C++ Flash Card · Multiple Choice</p>
+      <h1>std::vector</h1>
+      <p class="intro">Select one or more options, then choose “Check answer”. The explanation appears after you submit.</p>
+    </header>
+
+    <div class="toolbar no-print" aria-label="Quiz status">
+      <span class="score"><span id="score">0</span> / 75 correct</span>
+      <span class="progress" aria-hidden="true"><span id="progress"></span></span>
+      <span><span id="answered">0</span> / 75 answered</span>
+      <button type="button" class="reset" id="reset">Reset</button>
+    </div>
+
+    <section class="questions" id="questions">
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">1</span>
+          <p class="statement">What is the complexity of swap()?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 1">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">O(n)</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">O(log n)</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It clears both vectors</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Constant-time buffer exchange</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Member swap exchanges the internal buffers in constant time.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">2</span>
+          <p class="statement">If push_back does not reallocate, what happens to references to existing elements?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 2">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">They remain valid</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">They are invalidated</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">They become const</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">They dangle</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Without reallocation, references to existing elements stay valid.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">3</span>
+          <p class="statement">What does std::erase(v, x) do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 3">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Removes the first x</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Removes all elements equal to x</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Clears the vector</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Sorts the vector</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">std::erase removes every matching element in C++20.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">4</span>
+          <p class="statement">When was operator&lt;=&gt; for vector introduced?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 4">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++11</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++17</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++23</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Three-way comparison is C++20.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">5</span>
+          <p class="statement">When did vector get initializer-list construction?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 5">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++17</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++11</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++98</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Initializer lists were added in C++11.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">6</span>
+          <p class="statement">Where does insert(pos, value) place the new element?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 6">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">After pos</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It replaces *pos</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Always at the end</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Before pos</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">insert inserts before the given position.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">7</span>
+          <p class="statement">What type does auto bit = bits[0] deduce for std::vector&lt;bool&gt;?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 7">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">An iterator</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">bool</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">bool*</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">std::vector&lt;bool&gt;::reference</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The proxy type is preserved by auto.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">8</span>
+          <p class="statement">Where does end() point?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 8">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">To the first element</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">To nullptr</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">One past the last element</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">To the last element</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">end() is the past-the-end iterator.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,2,3">
+        <div class="question-head">
+          <span class="qid">9</span>
+          <p class="statement">Which statements about std::vector&lt;bool&gt; are true?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 9">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">There is no bool* data view.</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">bool&amp; can bind to an element.</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It is a specialization.</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">operator[] returns a proxy reference.</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">vector&lt;bool&gt; uses proxies and has no real bool&amp;/bool* element view.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">10</span>
+          <p class="statement">What does assign(3, 5) do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 10">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Replaces with five 3s</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Clears only</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Replaces the contents with three 5s</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Appends three 5s</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">assign(count, value) replaces the contents with count copies.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">11</span>
+          <p class="statement">What happens if you keep an iterator across push_back()?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 11">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It copies the element</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It may be invalidated</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It is always valid but points to end</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It is always safe</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">A reallocation can invalidate the iterator.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">12</span>
+          <p class="statement">Which access function checks bounds?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 12">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">operator[]</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">at()</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">front()</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">data()</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">at() checks and throws std::out_of_range.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">13</span>
+          <p class="statement">Since which standard does emplace_back return a reference?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 13">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++14</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++17</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++11</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The return type changed to reference in C++17.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">14</span>
+          <p class="statement">What does vector copy assignment do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 14">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Leaves the target unchanged</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Copies all elements into independent storage</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Moves the source buffer</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Shares the source buffer</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Vector has value semantics; copy assignment copies the elements.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">15</span>
+          <p class="statement">Which operation may invalidate iterators?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 15">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">empty()</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">push_back()</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">capacity()</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">size()</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">push_back may reallocate, invalidating iterators and references.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">16</span>
+          <p class="statement">When were std::erase and std::erase_if for vector introduced?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 16">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++23</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++11</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++17</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The consistent container-erasure helpers are C++20.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1,2,3">
+        <div class="question-head">
+          <span class="qid">17</span>
+          <p class="statement">Which features are C++20 additions or changes?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 17">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">cbegin</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">std::erase</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">operator&lt;=&gt;</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">std::erase_if</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The erase helpers and three-way comparison are C++20; cbegin is C++11.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">18</span>
+          <p class="statement">What does for (auto x : v) do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 18">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Modifies each element</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Copies each element</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Binds a reference to each element</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Moves each element</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">auto deduces a value; the loop variable is a copy.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1,2,3">
+        <div class="question-head">
+          <span class="qid">19</span>
+          <p class="statement">Which are valid insert() forms?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 19">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">insert(pos, step, value)</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">insert(pos, count, value)</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">insert(pos, first, last)</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">insert(pos, value)</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">There is no insert overload taking a step.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,1,2">
+        <div class="question-head">
+          <span class="qid">20</span>
+          <p class="statement">Which statements about at() and operator[] are true?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 20">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">operator[] is unchecked.</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">at() checks bounds.</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">at() throws std::out_of_range.</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">operator[] throws std::out_of_range.</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">at() checks and throws; operator[] is unchecked.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">21</span>
+          <p class="statement">What is the difference between size() and capacity()?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 21">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">They are always equal</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">size() is allocated slots; capacity() is live elements</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">size() is live elements; capacity() is allocated slots</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">size() is bytes; capacity() is elements</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">size() counts live elements; capacity() counts how many fit before reallocation.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">22</span>
+          <p class="statement">Where does rbegin() start?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 22">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">At the last element</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">One past the last element</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">At the first element</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">At a reverse beginning pointing to the last element</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">rbegin() is the reverse iterator to the last element.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">23</span>
+          <p class="statement">When were emplace and emplace_back introduced?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 23">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++11</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++98</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++17</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Both were introduced in C++11.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">24</span>
+          <p class="statement">What is the complexity of the vector move constructor?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 24">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">O(log n)</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It always throws</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Constant-time buffer transfer</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">O(n)</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Move construction transfers the buffer.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">25</span>
+          <p class="statement">What happens to a reference to an element after clear()?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 25">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It remains valid</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It becomes zero</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It becomes const</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It is dangling</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">clear() destroys the elements, so references are invalid.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">26</span>
+          <p class="statement">What does max_size() return?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 26">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">The current capacity</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">The largest int value</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">The current size</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">The implementation/allocator maximum size</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">max_size is an implementation and allocator limit.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">27</span>
+          <p class="statement">What does erase(pos) return since C++11?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 27">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">The new size</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">A reference</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">An iterator to the element after the erased one</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">void</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The iterator return type was introduced in C++11.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">28</span>
+          <p class="statement">What does shrink_to_fit() do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 28">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Clears the vector</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Reserves exactly size()</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Requests a capacity reduction; it is non-binding</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Guarantees capacity() == size()</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">shrink_to_fit is a request; implementations may ignore it.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,1,3">
+        <div class="question-head">
+          <span class="qid">29</span>
+          <p class="statement">Which operations can invalidate iterators or references?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 29">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">push_back() that reallocates</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">reserve() that reallocates</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">size()</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">insert() that reallocates</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Reallocation invalidates iterators/references; size() does not mutate.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">30</span>
+          <p class="statement">What does std::erase_if(v, pred) do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 30">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Removes elements satisfying pred</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Removes elements by index</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Does nothing</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Throws out_of_range</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The predicate decides which elements are removed.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">31</span>
+          <p class="statement">What is the main advantage of emplace_back over push_back?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 31">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It clears the vector</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It copies faster</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It sorts elements</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It constructs the element in place</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">emplace_back forwards constructor arguments and constructs in place.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">32</span>
+          <p class="statement">What does std::vector&lt;int&gt; v(4); create?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 32">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Four zero-initialized ints</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Four copies of 1</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Four uninitialized ints</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">An empty vector</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The count constructor value-inserts elements; for int they are zero.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">33</span>
+          <p class="statement">Which container is best for real byte elements?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 33">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">std::vector&lt;bool&gt;</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">std::bitset</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">std::string</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">std::vector&lt;char&gt;</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">vector&lt;char&gt; provides real byte elements.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">34</span>
+          <p class="statement">When was shrink_to_fit introduced?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 34">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++11</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++98</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++17</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">shrink_to_fit is C++11.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">35</span>
+          <p class="statement">What does std::vector&lt;bool&gt;::data() return?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 35">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">char*</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">int*</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">No bool* view</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">bool*</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">There is no bool* data view for vector&lt;bool&gt;.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">36</span>
+          <p class="statement">What happens if front() is called on an empty vector?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 36">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It throws</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It is undefined behavior</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It returns end()</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It returns 0</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">front() requires a non-empty vector.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,1,3">
+        <div class="question-head">
+          <span class="qid">37</span>
+          <p class="statement">Which statements about data() are true?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 37">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">The range [data(), data()+size()) is valid.</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It returns a pointer to contiguous storage.</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It transfers ownership.</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">For an empty vector it may be null or non-null.</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">data() is non-owning and the empty-vector pointer value is not fixed.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">38</span>
+          <p class="statement">What does sizeof(std::vector&lt;int&gt;) return?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 38">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">8 bytes</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Three pointers guaranteed</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">An implementation-defined value</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">24 bytes guaranteed</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">sizeof and object layout are implementation-defined.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,2,3">
+        <div class="question-head">
+          <span class="qid">39</span>
+          <p class="statement">Which statements about reserve(n) are true?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 39">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It guarantees capacity() &gt;= n.</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It clears the vector.</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It leaves size() unchanged.</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It does not construct elements.</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">reserve only changes capacity; it neither creates elements nor changes size.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">40</span>
+          <p class="statement">Starting with size 3, what does resize(5) do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 40">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Keeps size 3</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Makes size 5 and value-initializes the new elements</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Clears the vector</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Changes only capacity to 5</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">resize grows the vector and value-initializes new elements.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">41</span>
+          <p class="statement">What is the complexity of push_back()?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 41">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">O(n) always</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Amortized O(1)</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">O(log n)</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">O(1) always</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">push_back is amortized constant; reallocation is occasionally linear.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">42</span>
+          <p class="statement">Since which standard does emplace return an iterator?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 42">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++17</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++11</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++14</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The return type changed to iterator in C++17.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,1,2">
+        <div class="question-head">
+          <span class="qid">43</span>
+          <p class="statement">Which are valid std::vector construction forms?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 43">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">std::vector&lt;int&gt; v(first, last);</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">std::vector&lt;int&gt; v(3, 7);</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">std::vector&lt;int&gt; v{1, 2, 3};</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">std::vector&lt;int&gt; v(first, last, step);</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">There is no vector constructor with a step parameter.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">44</span>
+          <p class="statement">What happens with std::vector&lt;int&gt; v; v.reserve(10); v[0] = 1;?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 44">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It is undefined behavior</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It makes size 1</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It creates the element</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It throws</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">reserve does not create elements; size remains 0.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">45</span>
+          <p class="statement">What is v.size() - 1 for an empty vector?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 45">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It throws</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">-1</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">A large unsigned value</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">0</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">size_type is unsigned, so subtracting from zero wraps.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,1,3">
+        <div class="question-head">
+          <span class="qid">46</span>
+          <p class="statement">Which operations may reallocate the vector?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 46">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">reserve()</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">push_back()</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">size()</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">insert()</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">push_back, reserve, and insert can all allocate a new buffer; size is read-only.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">47</span>
+          <p class="statement">What does clear() do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 47">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Sets size and capacity to 0</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Frees the buffer immediately</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Invalidates nothing</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Sets size to 0 and keeps capacity</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">clear destroys all elements but does not reallocate the buffer.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">48</span>
+          <p class="statement">Which is NOT a std::vector constructor?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 48">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Range constructor (first, last, step)</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Count constructor (n)</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Count/value constructor (n, value)</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Range constructor (first, last)</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">There is no constructor with a step parameter.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">49</span>
+          <p class="statement">Is std::vector&lt;bool&gt; a specialization?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 49">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It is an alias for vector&lt;char&gt;</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Yes</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It is deprecated</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">No</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">std::vector&lt;bool&gt; is a class template specialization.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">50</span>
+          <p class="statement">When were cbegin and cend introduced?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 50">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++11</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++98</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++17</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The const iterator helpers are C++11.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">51</span>
+          <p class="statement">What does cbegin() return?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 51">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">const_iterator</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">pointer</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">reverse_iterator</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">iterator</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">cbegin() returns a const_iterator.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,2,3">
+        <div class="question-head">
+          <span class="qid">52</span>
+          <p class="statement">Which are valid assign() forms?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 52">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">assign(first, last)</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">assign(step, value)</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">assign(count, value)</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">assign(initializer_list)</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">There is no assign overload taking a step.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">53</span>
+          <p class="statement">How are two vectors compared?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 53">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">By pointer address</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Lexicographically</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">By size only</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">By hash</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Relational and equality comparison are element-wise/lexicographical.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">54</span>
+          <p class="statement">What happens if pop_back() is called on an empty vector?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 54">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Throws</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Undefined behavior</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">No-op</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Returns 0</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">pop_back requires a non-empty vector.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">55</span>
+          <p class="statement">What does data() return?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 55">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">An iterator to the end</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">The capacity</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">A pointer to contiguous storage</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">The size</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">data() returns a pointer to the underlying contiguous storage.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">56</span>
+          <p class="statement">Can you safely memcpy a std::vector to duplicate it?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 56">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Yes, after clear()</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">No; it is not a byte-copy contract</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Yes, if capacity equals size</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Yes, for trivially copyable elements</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Never memcpy a vector; lifetime and representation are not byte-copy contracts.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1,2,3">
+        <div class="question-head">
+          <span class="qid">57</span>
+          <p class="statement">Which statements about a moved-from vector are true?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 57">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It is guaranteed to be destroyed.</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Calling size() on it is valid.</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It may be empty.</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It is valid but unspecified.</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The object remains valid; its exact contents are unspecified.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">58</span>
+          <p class="statement">What happens with move assignment when stateful allocators are unequal?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 58">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It may move elements individually</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It is undefined behavior</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It clears the target</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It always steals the buffer</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Unequal allocators can prevent a constant-time buffer steal.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">59</span>
+          <p class="statement">What does reserve(10) guarantee?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 59">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">The vector is cleared</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">size() == 10</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">capacity() == 10</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">capacity() &gt;= 10 and size() unchanged</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">reserve changes capacity only; it does not create elements or promise exact capacity.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">60</span>
+          <p class="statement">Since which standard do insert and erase return iterators?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 60">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++17</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++98</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++11</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">They returned void before C++11.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,2,3">
+        <div class="question-head">
+          <span class="qid">61</span>
+          <p class="statement">Which statements about clear() are true?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 61">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It keeps capacity unchanged.</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It frees the buffer.</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It sets size() to 0.</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It invalidates element references.</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">clear destroys elements, keeps capacity, and invalidates references/iterators.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">62</span>
+          <p class="statement">Which creates an empty std::vector&lt;int&gt;?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 62">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">std::vector&lt;int&gt; v{};</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">std::vector&lt;int&gt; v(0);</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">All of the above.</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">std::vector&lt;int&gt; v;</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">All three create a vector with size() == 0.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">63</span>
+          <p class="statement">Which constructor form accepts {1, 2, 3}?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 63">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Allocator-only constructor</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Initializer-list constructor</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Copy constructor</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Move constructor</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Braced initialization selects the initializer-list constructor.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">64</span>
+          <p class="statement">For a valid index i, what is &amp;v[i] equal to?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 64">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">v.data() + v.size()</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">v.end() - i</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">v.data() + i</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">v.capacity() + i</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">Elements are contiguous, so &amp;v[i] == data() + i.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">65</span>
+          <p class="statement">What happens with bool&amp; r = bits[0] for std::vector&lt;bool&gt;?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 65">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It compiles</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It is undefined behavior</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It is a runtime error</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It is a compile error</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">operator[] returns a proxy, not a real bool&amp;.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">66</span>
+          <p class="statement">Starting with size 4, what does resize(2, 7) do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 66">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Shrinks to size 2 and destroys two elements</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Clears the vector</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Does nothing</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Appends two 7s</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The second argument is only used when growing.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">67</span>
+          <p class="statement">What is the default allocator for std::vector&lt;T&gt;?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 67">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">std::allocator&lt;T&gt;</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">malloc</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">std::pmr::polymorphic_allocator&lt;T&gt;</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">new</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The default allocator template argument is std::allocator&lt;T&gt;.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">68</span>
+          <p class="statement">What does std::vector&lt;int&gt; v(3, 9); create?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 68">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Nine copies of 3</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Three copies of 9</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">An empty vector</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">A compile error</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The (count, value) constructor creates count copies of value.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="3">
+        <div class="question-head">
+          <span class="qid">69</span>
+          <p class="statement">What does v.at(v.size()) do?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 69">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Returns the last element</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Undefined behavior</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Returns 0</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Throws std::out_of_range</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">at() checks the index and throws when it is out of range.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1">
+        <div class="question-head">
+          <span class="qid">70</span>
+          <p class="statement">When was std::pmr::vector introduced?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 70">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">C++20</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">C++17</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">C++14</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">C++11</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The pmr alias uses a polymorphic allocator in C++17.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="1,2,3">
+        <div class="question-head">
+          <span class="qid">71</span>
+          <p class="statement">Which statements about size() are true?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 71">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">It is the same as capacity().</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">It returns size_type.</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">It counts live elements.</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">It is O(1).</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">size() is the O(1) live-element count and returns an unsigned size_type.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,1,2,3">
+        <div class="question-head">
+          <span class="qid">72</span>
+          <p class="statement">Which features were added to std::vector in C++11?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 72">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">emplace</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">emplace_back</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">shrink_to_fit</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Initializer-list construction</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">All four were added in C++11.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0,1,2,3">
+        <div class="question-head">
+          <span class="qid">73</span>
+          <p class="statement">If the vector is non-empty, which expressions access the first element?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 73">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">v.data()[0]</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">*v.begin()</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">v.front()</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">v[0]</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">All four access the first element when size() &gt; 0.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="0">
+        <div class="question-head">
+          <span class="qid">74</span>
+          <p class="statement">What does get_allocator() return?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 74">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">A copy of the vector&#x27;s allocator</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">The size</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">The capacity</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">A pointer to the allocator</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">get_allocator returns the allocator object.</p>
+        </div>
+      </article>
+      <article class="question" data-answers="2">
+        <div class="question-head">
+          <span class="qid">75</span>
+          <p class="statement">What is the state of a moved-from vector?</p>
+        </div>
+        <div class="options" role="group" aria-label="Question 75">
+          <button type="button" class="option" data-index="0">
+            <span class="letter">A</span>
+            <span class="option-text">Guaranteed empty</span>
+          </button>
+          <button type="button" class="option" data-index="1">
+            <span class="letter">B</span>
+            <span class="option-text">Destroyed</span>
+          </button>
+          <button type="button" class="option" data-index="2">
+            <span class="letter">C</span>
+            <span class="option-text">Valid but unspecified</span>
+          </button>
+          <button type="button" class="option" data-index="3">
+            <span class="letter">D</span>
+            <span class="option-text">Undefined behavior to destroy</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" class="submit" disabled>Check answer</button>
+        </div>
+        <div class="feedback" hidden aria-live="polite">
+          <p class="verdict"></p>
+          <p class="explanation">The standard guarantees only a valid but unspecified state.</p>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer">Source: exercises/vector/multiple_choice.json · 75 questions</p>
+  </main>
+
+<script>
+(() => {
+  const total = 75;
+  let answered = 0;
+  let correct = 0;
+
+  const score = document.getElementById('score');
+  const answeredEl = document.getElementById('answered');
+  const progress = document.getElementById('progress');
+  const reset = document.getElementById('reset');
+
+  document.querySelectorAll('.question').forEach((question) => {
+    const expected = new Set(question.dataset.answers.split(',').map(Number));
+    const options = question.querySelectorAll('.option');
+    const feedback = question.querySelector('.feedback');
+    const verdict = question.querySelector('.verdict');
+    const submit = question.querySelector('.submit');
+    const selected = new Set();
+
+    options.forEach((button) => {
+      button.addEventListener('click', () => {
+        if (question.dataset.answered === 'yes') return;
+
+        const index = Number(button.dataset.index);
+        if (selected.has(index)) {
+          selected.delete(index);
+          button.classList.remove('selected');
+          button.setAttribute('aria-pressed', 'false');
+        } else {
+          selected.add(index);
+          button.classList.add('selected');
+          button.setAttribute('aria-pressed', 'true');
+        }
+        submit.disabled = selected.size === 0;
+      });
+    });
+
+    submit.addEventListener('click', () => {
+      if (question.dataset.answered === 'yes' || selected.size === 0) return;
+      question.dataset.answered = 'yes';
+
+      const isCorrect = selected.size === expected.size
+        && [...selected].every((index) => expected.has(index));
+      question.classList.add(isCorrect ? 'correct' : 'wrong');
+
+      options.forEach((option) => {
+        const index = Number(option.dataset.index);
+        option.disabled = true;
+        option.classList.remove('selected');
+        if (selected.has(index)) {
+          option.classList.add(expected.has(index) ? 'correct' : 'wrong');
+        } else if (expected.has(index)) {
+          option.classList.add('missed');
+        }
+      });
+      submit.disabled = true;
+
+      const letters = [...expected]
+        .sort((a, b) => a - b)
+        .map((index) => String.fromCharCode(65 + index))
+        .join(', ');
+      verdict.textContent = isCorrect
+        ? 'Correct.'
+        : 'Incorrect. Correct answer(s): ' + letters + '.';
+      feedback.hidden = false;
+
+      answered += 1;
+      if (isCorrect) correct += 1;
+      answeredEl.textContent = String(answered);
+      score.textContent = String(correct);
+      progress.style.width = (answered / total * 100) + '%';
+
+      if (answered === total) {
+        verdict.textContent += ' Quiz complete: ' + correct + '/' + total + '.';
+      }
+    });
+  });
+
+  reset.addEventListener('click', () => location.reload());
+})();
+</script>
+</body>
+</html>

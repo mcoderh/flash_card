@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>libstdc++ — bits/stl_iterator_base_types.h</title>
+<style>
+  @page {
+    size: A4;
+    margin: 13mm 12mm 15mm 12mm;
+    @top-right {
+      content: "libstdc++ — bits/stl_iterator_base_types.h";
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 7pt;
+      color: #666;
+    }
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 7.5pt;
+      color: #555;
+    }
+  }
+
+  @page:first {
+    @top-right { content: none; }
+    @bottom-center { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10pt; }
+
+  body {
+    margin: 0;
+    color: #111;
+    background: #e9e9e9;
+    font-family: "DejaVu Sans", sans-serif;
+    line-height: 1.4;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    background: #222;
+    color: #fff;
+    font-size: 9pt;
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 5px 12px;
+    border: 1px solid #fff;
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 13mm 12mm;
+    background: #fff;
+  }
+
+  .cover {
+    min-height: 245mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .eyebrow {
+    margin: 0 0 6mm;
+    color: #666;
+    font-size: 8pt;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .cover h1 {
+    margin: 0 0 6mm;
+    font-size: 25pt;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3mm 8mm;
+    padding: 4mm 0;
+    border-top: 1.4pt solid #111;
+    border-bottom: .6pt solid #bbb;
+    font-size: 9pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: #666;
+    font-size: 7.5pt;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .url {
+    margin: 5mm 0 0;
+    font-size: 8.5pt;
+    color: #444;
+    overflow-wrap: anywhere;
+  }
+
+  .url a { color: #111; }
+
+  .note {
+    margin: 10mm 0 0;
+    max-width: 150mm;
+    color: #555;
+    font-size: 9pt;
+  }
+
+  .code-page {
+    break-before: page;
+    page-break-before: always;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .code-page.last {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+    align-items: start;
+  }
+
+  .code-column + .code-column {
+    padding-left: 4mm;
+    border-left: .3pt solid #ddd;
+  }
+
+  .code {
+    margin: 0;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 6.5pt;
+    line-height: 1.1;
+    
+  }
+
+  .code-grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .code-grid td {
+    width: 50%;
+    vertical-align: top;
+    padding: 0;
+  }
+
+  .code-grid td + td {
+    padding-left: 4mm;
+    border-left: .3pt solid #ddd;
+  }
+
+  .code-col {
+    margin: 0;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 6.5pt;
+    line-height: 1.1;
+    white-space: pre;
+  }
+
+  .line {
+    position: relative;
+    padding-left: 8mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ln {
+    position: absolute;
+    left: 0;
+    width: 8mm;
+    padding-right: 1.5mm;
+    color: #777;
+    text-align: right;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .line .code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .sheet {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .cover { min-height: 0; }
+    a { color: #000; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <span>libstdc++ — bits/stl_iterator_base_types.h</span>
+    <button type="button" onclick="window.print()">Print</button>
+  </div>
+
+  <main class="sheet">
+    <section class="cover">
+      <p class="eyebrow">Source reading copy</p>
+      <h1>libstdc++ — bits/stl_iterator_base_types.h</h1>
+      <div class="meta">
+        <span><b>File</b> stl_iterator_base_types.h</span>
+        <span><b>Lines</b> 289</span>
+        <span><b>Longest line</b> 106 chars</span>
+        <span><b>Commit</b> 5115c7e447fc07457443df874bf57840e8316d5f</span>
+        <span><b>Retrieved</b> 2026-12-15</span>
+      </div>
+      <p class="url"><b>Source:</b> <a href="https://github.com/gcc-mirror/gcc/blob/releases/gcc-15.2.0/libstdc%2B%2B-v3/include/bits/stl_iterator_base_types.h">https://github.com/gcc-mirror/gcc/blob/releases/gcc-15.2.0/libstdc%2B%2B-v3/include/bits/stl_iterator_base_types.h</a></p>
+      <p class="note">
+        Margin numbers are source line numbers. Long lines are wrapped to fit the page.
+        This is an unmodified source snapshot for paper review; see the file header for
+        copyright and license terms.
+      </p>
+    </section>
+
+    <section class="code-page last">
+      <div class="code"><div class="line"><span class="ln">   1</span><span class="code">// Types used in iterator implementation -*- C++ -*-</span></div>
+<div class="line"><span class="ln">   2</span><span class="code"></span></div>
+<div class="line"><span class="ln">   3</span><span class="code">// Copyright (C) 2001-2025 Free Software Foundation, Inc.</span></div>
+<div class="line"><span class="ln">   4</span><span class="code">//</span></div>
+<div class="line"><span class="ln">   5</span><span class="code">// This file is part of the GNU ISO C++ Library.  This library is free</span></div>
+<div class="line"><span class="ln">   6</span><span class="code">// software; you can redistribute it and/or modify it under the</span></div>
+<div class="line"><span class="ln">   7</span><span class="code">// terms of the GNU General Public License as published by the</span></div>
+<div class="line"><span class="ln">   8</span><span class="code">// Free Software Foundation; either version 3, or (at your option)</span></div>
+<div class="line"><span class="ln">   9</span><span class="code">// any later version.</span></div>
+<div class="line"><span class="ln">  10</span><span class="code"></span></div>
+<div class="line"><span class="ln">  11</span><span class="code">// This library is distributed in the hope that it will be useful,</span></div>
+<div class="line"><span class="ln">  12</span><span class="code">// but WITHOUT ANY WARRANTY; without even the implied warranty of</span></div>
+<div class="line"><span class="ln">  13</span><span class="code">// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span></div>
+<div class="line"><span class="ln">  14</span><span class="code">// GNU General Public License for more details.</span></div>
+<div class="line"><span class="ln">  15</span><span class="code"></span></div>
+<div class="line"><span class="ln">  16</span><span class="code">// Under Section 7 of GPL version 3, you are granted additional</span></div>
+<div class="line"><span class="ln">  17</span><span class="code">// permissions described in the GCC Runtime Library Exception, version</span></div>
+<div class="line"><span class="ln">  18</span><span class="code">// 3.1, as published by the Free Software Foundation.</span></div>
+<div class="line"><span class="ln">  19</span><span class="code"></span></div>
+<div class="line"><span class="ln">  20</span><span class="code">// You should have received a copy of the GNU General Public License and</span></div>
+<div class="line"><span class="ln">  21</span><span class="code">// a copy of the GCC Runtime Library Exception along with this program;</span></div>
+<div class="line"><span class="ln">  22</span><span class="code">// see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see</span></div>
+<div class="line"><span class="ln">  23</span><span class="code">// &lt;http://www.gnu.org/licenses/&gt;.</span></div>
+<div class="line"><span class="ln">  24</span><span class="code"></span></div>
+<div class="line"><span class="ln">  25</span><span class="code">/*</span></div>
+<div class="line"><span class="ln">  26</span><span class="code"> *</span></div>
+<div class="line"><span class="ln">  27</span><span class="code"> * Copyright (c) 1994</span></div>
+<div class="line"><span class="ln">  28</span><span class="code"> * Hewlett-Packard Company</span></div>
+<div class="line"><span class="ln">  29</span><span class="code"> *</span></div>
+<div class="line"><span class="ln">  30</span><span class="code"> * Permission to use, copy, modify, distribute and sell this software</span></div>
+<div class="line"><span class="ln">  31</span><span class="code"> * and its documentation for any purpose is hereby granted without fee,</span></div>
+<div class="line"><span class="ln">  32</span><span class="code"> * provided that the above copyright notice appear in all copies and</span></div>
+<div class="line"><span class="ln">  33</span><span class="code"> * that both that copyright notice and this permission notice appear</span></div>
+<div class="line"><span class="ln">  34</span><span class="code"> * in supporting documentation.  Hewlett-Packard Company makes no</span></div>
+<div class="line"><span class="ln">  35</span><span class="code"> * representations about the suitability of this software for any</span></div>
+<div class="line"><span class="ln">  36</span><span class="code"> * purpose.  It is provided &quot;as is&quot; without express or implied warranty.</span></div>
+<div class="line"><span class="ln">  37</span><span class="code"> *</span></div>
+<div class="line"><span class="ln">  38</span><span class="code"> *</span></div>
+<div class="line"><span class="ln">  39</span><span class="code"> * Copyright (c) 1996-1998</span></div>
+<div class="line"><span class="ln">  40</span><span class="code"> * Silicon Graphics Computer Systems, Inc.</span></div>
+<div class="line"><span class="ln">  41</span><span class="code"> *</span></div>
+<div class="line"><span class="ln">  42</span><span class="code"> * Permission to use, copy, modify, distribute and sell this software</span></div>
+<div class="line"><span class="ln">  43</span><span class="code"> * and its documentation for any purpose is hereby granted without fee,</span></div>
+<div class="line"><span class="ln">  44</span><span class="code"> * provided that the above copyright notice appear in all copies and</span></div>
+<div class="line"><span class="ln">  45</span><span class="code"> * that both that copyright notice and this permission notice appear</span></div>
+<div class="line"><span class="ln">  46</span><span class="code"> * in supporting documentation.  Silicon Graphics makes no</span></div>
+<div class="line"><span class="ln">  47</span><span class="code"> * representations about the suitability of this software for any</span></div>
+<div class="line"><span class="ln">  48</span><span class="code"> * purpose.  It is provided &quot;as is&quot; without express or implied warranty.</span></div>
+<div class="line"><span class="ln">  49</span><span class="code"> */</span></div>
+<div class="line"><span class="ln">  50</span><span class="code"></span></div>
+<div class="line"><span class="ln">  51</span><span class="code">/** @file bits/stl_iterator_base_types.h</span></div>
+<div class="line"><span class="ln">  52</span><span class="code"> *  This is an internal header file, included by other library headers.</span></div>
+<div class="line"><span class="ln">  53</span><span class="code"> *  Do not attempt to use it directly. @headername{iterator}</span></div>
+<div class="line"><span class="ln">  54</span><span class="code"> *</span></div>
+<div class="line"><span class="ln">  55</span><span class="code"> *  This file contains all of the general iterator-related utility types,</span></div>
+<div class="line"><span class="ln">  56</span><span class="code"> *  such as iterator_traits and struct iterator.</span></div>
+<div class="line"><span class="ln">  57</span><span class="code"> */</span></div>
+<div class="line"><span class="ln">  58</span><span class="code"></span></div>
+<div class="line"><span class="ln">  59</span><span class="code">#ifndef _STL_ITERATOR_BASE_TYPES_H</span></div>
+<div class="line"><span class="ln">  60</span><span class="code">#define _STL_ITERATOR_BASE_TYPES_H 1</span></div>
+<div class="line"><span class="ln">  61</span><span class="code"></span></div>
+<div class="line"><span class="ln">  62</span><span class="code">#ifdef _GLIBCXX_SYSHDR</span></div>
+<div class="line"><span class="ln">  63</span><span class="code">#pragma GCC system_header</span></div>
+<div class="line"><span class="ln">  64</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln">  65</span><span class="code"></span></div>
+<div class="line"><span class="ln">  66</span><span class="code">#include &lt;bits/c++config.h&gt;</span></div>
+<div class="line"><span class="ln">  67</span><span class="code"></span></div>
+<div class="line"><span class="ln">  68</span><span class="code">#if __cplusplus &gt;= 201103L</span></div>
+<div class="line"><span class="ln">  69</span><span class="code"># include &lt;type_traits&gt;  // For __void_t, is_convertible</span></div>
+<div class="line"><span class="ln">  70</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln">  71</span><span class="code"></span></div>
+<div class="line"><span class="ln">  72</span><span class="code">#if __cplusplus &gt; 201703L &amp;&amp; __cpp_concepts &gt;= 201907L</span></div>
+<div class="line"><span class="ln">  73</span><span class="code"># include &lt;bits/iterator_concepts.h&gt;</span></div>
+<div class="line"><span class="ln">  74</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln">  75</span><span class="code"></span></div>
+<div class="line"><span class="ln">  76</span><span class="code">namespace std _GLIBCXX_VISIBILITY(default)</span></div>
+<div class="line"><span class="ln">  77</span><span class="code">{</span></div>
+<div class="line"><span class="ln">  78</span><span class="code">_GLIBCXX_BEGIN_NAMESPACE_VERSION</span></div>
+<div class="line"><span class="ln">  79</span><span class="code"></span></div>
+<div class="line"><span class="ln">  80</span><span class="code">  /**</span></div>
+<div class="line"><span class="ln">  81</span><span class="code">   *  @defgroup iterators Iterators</span></div>
+<div class="line"><span class="ln">  82</span><span class="code">   *  Abstractions for uniform iterating through various underlying types.</span></div>
+<div class="line"><span class="ln">  83</span><span class="code">  */</span></div>
+<div class="line"><span class="ln">  84</span><span class="code">  ///@{</span></div>
+<div class="line"><span class="ln">  85</span><span class="code"></span></div>
+<div class="line"><span class="ln">  86</span><span class="code">  /**</span></div>
+<div class="line"><span class="ln">  87</span><span class="code">   *  @defgroup iterator_tags Iterator Tags</span></div>
+<div class="line"><span class="ln">  88</span><span class="code">   *  These are empty types, used to distinguish different iterators.  The</span></div>
+<div class="line"><span class="ln">  89</span><span class="code">   *  distinction is not made by what they contain, but simply by what they</span></div>
+<div class="line"><span class="ln">  90</span><span class="code">   *  are.  Different underlying algorithms can then be used based on the</span></div>
+<div class="line"><span class="ln">  91</span><span class="code">   *  different operations supported by different iterator types.</span></div>
+<div class="line"><span class="ln">  92</span><span class="code">  */</span></div>
+<div class="line"><span class="ln">  93</span><span class="code">  ///@{</span></div>
+<div class="line"><span class="ln">  94</span><span class="code">  ///  Marking input iterators.</span></div>
+<div class="line"><span class="ln">  95</span><span class="code">  struct input_iterator_tag { }; // input_iterator_tag</span></div>
+<div class="line"><span class="ln">  96</span><span class="code"></span></div>
+<div class="line"><span class="ln">  97</span><span class="code">  ///  Marking output iterators.</span></div>
+<div class="line"><span class="ln">  98</span><span class="code">  struct output_iterator_tag { }; // output_iterator_tag</span></div>
+<div class="line"><span class="ln">  99</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 100</span><span class="code">  /// Forward iterators support a superset of input iterator operations.</span></div>
+<div class="line"><span class="ln"> 101</span><span class="code">  struct forward_iterator_tag : public input_iterator_tag { }; // forward_iterator_tag</span></div>
+<div class="line"><span class="ln"> 102</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 103</span><span class="code">  /// Bidirectional iterators support a superset of forward iterator</span></div>
+<div class="line"><span class="ln"> 104</span><span class="code">  /// operations.</span></div>
+<div class="line"><span class="ln"> 105</span><span class="code">  struct bidirectional_iterator_tag : public forward_iterator_tag { }; // bidirectional_iterator_tag</span></div>
+<div class="line"><span class="ln"> 106</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 107</span><span class="code">  /// Random-access iterators support a superset of bidirectional</span></div>
+<div class="line"><span class="ln"> 108</span><span class="code">  /// iterator operations.</span></div>
+<div class="line"><span class="ln"> 109</span><span class="code">  struct random_access_iterator_tag : public bidirectional_iterator_tag { }; // random_access_iterator_tag</span></div>
+<div class="line"><span class="ln"> 110</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 111</span><span class="code">#if __cplusplus &gt; 201703L</span></div>
+<div class="line"><span class="ln"> 112</span><span class="code">  /// Contiguous iterators point to objects stored contiguously in memory.</span></div>
+<div class="line"><span class="ln"> 113</span><span class="code">  struct contiguous_iterator_tag : public random_access_iterator_tag { }; // contiguous_iterator_tag</span></div>
+<div class="line"><span class="ln"> 114</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 115</span><span class="code">  ///@}</span></div>
+<div class="line"><span class="ln"> 116</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 117</span><span class="code">  /**</span></div>
+<div class="line"><span class="ln"> 118</span><span class="code">   *  @brief  Common %iterator class.</span></div>
+<div class="line"><span class="ln"> 119</span><span class="code">   *</span></div>
+<div class="line"><span class="ln"> 120</span><span class="code">   *  This class does nothing but define nested typedefs.  %Iterator classes</span></div>
+<div class="line"><span class="ln"> 121</span><span class="code">   *  can inherit from this class to save some work.  The typedefs are then</span></div>
+<div class="line"><span class="ln"> 122</span><span class="code">   *  used in specializations and overloading.</span></div>
+<div class="line"><span class="ln"> 123</span><span class="code">   *</span></div>
+<div class="line"><span class="ln"> 124</span><span class="code">   *  In particular, there are no default implementations of requirements</span></div>
+<div class="line"><span class="ln"> 125</span><span class="code">   *  such as @c operator++ and the like.  (How could there be?)</span></div>
+<div class="line"><span class="ln"> 126</span><span class="code">  */</span></div>
+<div class="line"><span class="ln"> 127</span><span class="code">  template&lt;typename _Category, typename _Tp, typename _Distance = ptrdiff_t,</span></div>
+<div class="line"><span class="ln"> 128</span><span class="code">           typename _Pointer = _Tp*, typename _Reference = _Tp&amp;&gt;</span></div>
+<div class="line"><span class="ln"> 129</span><span class="code">    struct _GLIBCXX17_DEPRECATED iterator</span></div>
+<div class="line"><span class="ln"> 130</span><span class="code">    {</span></div>
+<div class="line"><span class="ln"> 131</span><span class="code">      /// One of the @link iterator_tags tag types@endlink.</span></div>
+<div class="line"><span class="ln"> 132</span><span class="code">      typedef _Category  iterator_category;</span></div>
+<div class="line"><span class="ln"> 133</span><span class="code">      /// The type &quot;pointed to&quot; by the iterator.</span></div>
+<div class="line"><span class="ln"> 134</span><span class="code">      typedef _Tp        value_type;</span></div>
+<div class="line"><span class="ln"> 135</span><span class="code">      /// Distance between iterators is represented as this type.</span></div>
+<div class="line"><span class="ln"> 136</span><span class="code">      typedef _Distance  difference_type;</span></div>
+<div class="line"><span class="ln"> 137</span><span class="code">      /// This type represents a pointer-to-value_type.</span></div>
+<div class="line"><span class="ln"> 138</span><span class="code">      typedef _Pointer   pointer;</span></div>
+<div class="line"><span class="ln"> 139</span><span class="code">      /// This type represents a reference-to-value_type.</span></div>
+<div class="line"><span class="ln"> 140</span><span class="code">      typedef _Reference reference;</span></div>
+<div class="line"><span class="ln"> 141</span><span class="code">    }; // iterator</span></div>
+<div class="line"><span class="ln"> 142</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 143</span><span class="code">  /**</span></div>
+<div class="line"><span class="ln"> 144</span><span class="code">   *  @brief  Traits class for iterators.</span></div>
+<div class="line"><span class="ln"> 145</span><span class="code">   *</span></div>
+<div class="line"><span class="ln"> 146</span><span class="code">   *  This class does nothing but define nested typedefs.  The general</span></div>
+<div class="line"><span class="ln"> 147</span><span class="code">   *  version simply @a forwards the nested typedefs from the Iterator</span></div>
+<div class="line"><span class="ln"> 148</span><span class="code">   *  argument.  Specialized versions for pointers and pointers-to-const</span></div>
+<div class="line"><span class="ln"> 149</span><span class="code">   *  provide tighter, more correct semantics.</span></div>
+<div class="line"><span class="ln"> 150</span><span class="code">  */</span></div>
+<div class="line"><span class="ln"> 151</span><span class="code">  template&lt;typename _Iterator&gt;</span></div>
+<div class="line"><span class="ln"> 152</span><span class="code">    struct iterator_traits;</span></div>
+<div class="line"><span class="ln"> 153</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 154</span><span class="code">#if __cplusplus &gt;= 201103L</span></div>
+<div class="line"><span class="ln"> 155</span><span class="code">  // _GLIBCXX_RESOLVE_LIB_DEFECTS</span></div>
+<div class="line"><span class="ln"> 156</span><span class="code">  // 2408. SFINAE-friendly common_type/iterator_traits is missing in C++14</span></div>
+<div class="line"><span class="ln"> 157</span><span class="code">  template&lt;typename _Iterator, typename = __void_t&lt;&gt;&gt;</span></div>
+<div class="line"><span class="ln"> 158</span><span class="code">    struct __iterator_traits { }; // __iterator_traits</span></div>
+<div class="line"><span class="ln"> 159</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 160</span><span class="code">#if ! __cpp_lib_concepts</span></div>
+<div class="line"><span class="ln"> 161</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 162</span><span class="code">  template&lt;typename _Iterator&gt;</span></div>
+<div class="line"><span class="ln"> 163</span><span class="code">    struct __iterator_traits&lt;_Iterator,</span></div>
+<div class="line"><span class="ln"> 164</span><span class="code">			     __void_t&lt;typename _Iterator::iterator_category,</span></div>
+<div class="line"><span class="ln"> 165</span><span class="code">				      typename _Iterator::value_type,</span></div>
+<div class="line"><span class="ln"> 166</span><span class="code">				      typename _Iterator::difference_type,</span></div>
+<div class="line"><span class="ln"> 167</span><span class="code">				      typename _Iterator::pointer,</span></div>
+<div class="line"><span class="ln"> 168</span><span class="code">				      typename _Iterator::reference&gt;&gt;</span></div>
+<div class="line"><span class="ln"> 169</span><span class="code">    {</span></div>
+<div class="line"><span class="ln"> 170</span><span class="code">      typedef typename _Iterator::iterator_category iterator_category;</span></div>
+<div class="line"><span class="ln"> 171</span><span class="code">      typedef typename _Iterator::value_type        value_type;</span></div>
+<div class="line"><span class="ln"> 172</span><span class="code">      typedef typename _Iterator::difference_type   difference_type;</span></div>
+<div class="line"><span class="ln"> 173</span><span class="code">      typedef typename _Iterator::pointer           pointer;</span></div>
+<div class="line"><span class="ln"> 174</span><span class="code">      typedef typename _Iterator::reference         reference;</span></div>
+<div class="line"><span class="ln"> 175</span><span class="code">    }; // __iterator_traits</span></div>
+<div class="line"><span class="ln"> 176</span><span class="code">#endif // ! concepts</span></div>
+<div class="line"><span class="ln"> 177</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 178</span><span class="code">  template&lt;typename _Iterator&gt;</span></div>
+<div class="line"><span class="ln"> 179</span><span class="code">    struct iterator_traits</span></div>
+<div class="line"><span class="ln"> 180</span><span class="code">    : public __iterator_traits&lt;_Iterator&gt; { }; // iterator_traits</span></div>
+<div class="line"><span class="ln"> 181</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 182</span><span class="code">#else // ! C++11</span></div>
+<div class="line"><span class="ln"> 183</span><span class="code">  template&lt;typename _Iterator&gt;</span></div>
+<div class="line"><span class="ln"> 184</span><span class="code">    struct iterator_traits</span></div>
+<div class="line"><span class="ln"> 185</span><span class="code">    {</span></div>
+<div class="line"><span class="ln"> 186</span><span class="code">      typedef typename _Iterator::iterator_category iterator_category;</span></div>
+<div class="line"><span class="ln"> 187</span><span class="code">      typedef typename _Iterator::value_type        value_type;</span></div>
+<div class="line"><span class="ln"> 188</span><span class="code">      typedef typename _Iterator::difference_type   difference_type;</span></div>
+<div class="line"><span class="ln"> 189</span><span class="code">      typedef typename _Iterator::pointer           pointer;</span></div>
+<div class="line"><span class="ln"> 190</span><span class="code">      typedef typename _Iterator::reference         reference;</span></div>
+<div class="line"><span class="ln"> 191</span><span class="code">    }; // iterator_traits</span></div>
+<div class="line"><span class="ln"> 192</span><span class="code">#endif // C++11</span></div>
+<div class="line"><span class="ln"> 193</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 194</span><span class="code">#if __cplusplus &gt; 201703L</span></div>
+<div class="line"><span class="ln"> 195</span><span class="code">  /// Partial specialization for object pointer types.</span></div>
+<div class="line"><span class="ln"> 196</span><span class="code">  template&lt;typename _Tp&gt;</span></div>
+<div class="line"><span class="ln"> 197</span><span class="code">#if __cpp_concepts &gt;= 201907L</span></div>
+<div class="line"><span class="ln"> 198</span><span class="code">    requires is_object_v&lt;_Tp&gt;</span></div>
+<div class="line"><span class="ln"> 199</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 200</span><span class="code">    struct iterator_traits&lt;_Tp*&gt;</span></div>
+<div class="line"><span class="ln"> 201</span><span class="code">    {</span></div>
+<div class="line"><span class="ln"> 202</span><span class="code">      using iterator_concept  = contiguous_iterator_tag;</span></div>
+<div class="line"><span class="ln"> 203</span><span class="code">      using iterator_category = random_access_iterator_tag;</span></div>
+<div class="line"><span class="ln"> 204</span><span class="code">      using value_type	      = remove_cv_t&lt;_Tp&gt;;</span></div>
+<div class="line"><span class="ln"> 205</span><span class="code">      using difference_type   = ptrdiff_t;</span></div>
+<div class="line"><span class="ln"> 206</span><span class="code">      using pointer	      = _Tp*;</span></div>
+<div class="line"><span class="ln"> 207</span><span class="code">      using reference	      = _Tp&amp;;</span></div>
+<div class="line"><span class="ln"> 208</span><span class="code">    }; // iterator_traits</span></div>
+<div class="line"><span class="ln"> 209</span><span class="code">#else</span></div>
+<div class="line"><span class="ln"> 210</span><span class="code">  /// Partial specialization for pointer types.</span></div>
+<div class="line"><span class="ln"> 211</span><span class="code">  template&lt;typename _Tp&gt;</span></div>
+<div class="line"><span class="ln"> 212</span><span class="code">    struct iterator_traits&lt;_Tp*&gt;</span></div>
+<div class="line"><span class="ln"> 213</span><span class="code">    {</span></div>
+<div class="line"><span class="ln"> 214</span><span class="code">      typedef random_access_iterator_tag iterator_category;</span></div>
+<div class="line"><span class="ln"> 215</span><span class="code">      typedef _Tp                         value_type;</span></div>
+<div class="line"><span class="ln"> 216</span><span class="code">      typedef ptrdiff_t                   difference_type;</span></div>
+<div class="line"><span class="ln"> 217</span><span class="code">      typedef _Tp*                        pointer;</span></div>
+<div class="line"><span class="ln"> 218</span><span class="code">      typedef _Tp&amp;                        reference;</span></div>
+<div class="line"><span class="ln"> 219</span><span class="code">    }; // iterator_traits</span></div>
+<div class="line"><span class="ln"> 220</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 221</span><span class="code">  /// Partial specialization for const pointer types.</span></div>
+<div class="line"><span class="ln"> 222</span><span class="code">  template&lt;typename _Tp&gt;</span></div>
+<div class="line"><span class="ln"> 223</span><span class="code">    struct iterator_traits&lt;const _Tp*&gt;</span></div>
+<div class="line"><span class="ln"> 224</span><span class="code">    {</span></div>
+<div class="line"><span class="ln"> 225</span><span class="code">      typedef random_access_iterator_tag iterator_category;</span></div>
+<div class="line"><span class="ln"> 226</span><span class="code">      typedef _Tp                         value_type;</span></div>
+<div class="line"><span class="ln"> 227</span><span class="code">      typedef ptrdiff_t                   difference_type;</span></div>
+<div class="line"><span class="ln"> 228</span><span class="code">      typedef const _Tp*                  pointer;</span></div>
+<div class="line"><span class="ln"> 229</span><span class="code">      typedef const _Tp&amp;                  reference;</span></div>
+<div class="line"><span class="ln"> 230</span><span class="code">    }; // iterator_traits</span></div>
+<div class="line"><span class="ln"> 231</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 232</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 233</span><span class="code">  /**</span></div>
+<div class="line"><span class="ln"> 234</span><span class="code">   *  This function is not a part of the C++ standard but is syntactic</span></div>
+<div class="line"><span class="ln"> 235</span><span class="code">   *  sugar for internal library use only.</span></div>
+<div class="line"><span class="ln"> 236</span><span class="code">  */</span></div>
+<div class="line"><span class="ln"> 237</span><span class="code">  template&lt;typename _Iter&gt;</span></div>
+<div class="line"><span class="ln"> 238</span><span class="code">    __attribute__((__always_inline__))</span></div>
+<div class="line"><span class="ln"> 239</span><span class="code">    inline _GLIBCXX_CONSTEXPR</span></div>
+<div class="line"><span class="ln"> 240</span><span class="code">    typename iterator_traits&lt;_Iter&gt;::iterator_category</span></div>
+<div class="line"><span class="ln"> 241</span><span class="code">    __iterator_category(const _Iter&amp;)</span></div>
+<div class="line"><span class="ln"> 242</span><span class="code">    { return typename iterator_traits&lt;_Iter&gt;::iterator_category(); }</span></div>
+<div class="line"><span class="ln"> 243</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 244</span><span class="code">  ///@}</span></div>
+<div class="line"><span class="ln"> 245</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 246</span><span class="code">#if __cplusplus &gt;= 201103L</span></div>
+<div class="line"><span class="ln"> 247</span><span class="code">  template&lt;typename _Iter&gt;</span></div>
+<div class="line"><span class="ln"> 248</span><span class="code">    using __iter_category_t</span></div>
+<div class="line"><span class="ln"> 249</span><span class="code">      = typename iterator_traits&lt;_Iter&gt;::iterator_category;</span></div>
+<div class="line"><span class="ln"> 250</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 251</span><span class="code">  template&lt;typename _InIter&gt;</span></div>
+<div class="line"><span class="ln"> 252</span><span class="code">    using _RequireInputIter =</span></div>
+<div class="line"><span class="ln"> 253</span><span class="code">      __enable_if_t&lt;is_convertible&lt;__iter_category_t&lt;_InIter&gt;,</span></div>
+<div class="line"><span class="ln"> 254</span><span class="code">				   input_iterator_tag&gt;::value&gt;;</span></div>
+<div class="line"><span class="ln"> 255</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 256</span><span class="code">#if __cpp_concepts</span></div>
+<div class="line"><span class="ln"> 257</span><span class="code">  template&lt;typename _InIter&gt;</span></div>
+<div class="line"><span class="ln"> 258</span><span class="code">    concept __has_input_iter_cat</span></div>
+<div class="line"><span class="ln"> 259</span><span class="code">      = is_convertible_v&lt;__iter_category_t&lt;_InIter&gt;, input_iterator_tag&gt;;</span></div>
+<div class="line"><span class="ln"> 260</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 261</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 262</span><span class="code">  template&lt;typename _It,</span></div>
+<div class="line"><span class="ln"> 263</span><span class="code">	   typename _Cat = __iter_category_t&lt;_It&gt;&gt;</span></div>
+<div class="line"><span class="ln"> 264</span><span class="code">    struct __is_random_access_iter</span></div>
+<div class="line"><span class="ln"> 265</span><span class="code">      : is_base_of&lt;random_access_iterator_tag, _Cat&gt;</span></div>
+<div class="line"><span class="ln"> 266</span><span class="code">    {</span></div>
+<div class="line"><span class="ln"> 267</span><span class="code">      typedef is_base_of&lt;random_access_iterator_tag, _Cat&gt; _Base;</span></div>
+<div class="line"><span class="ln"> 268</span><span class="code">      enum { __value = _Base::value };</span></div>
+<div class="line"><span class="ln"> 269</span><span class="code">    }; // __is_random_access_iter</span></div>
+<div class="line"><span class="ln"> 270</span><span class="code">#else</span></div>
+<div class="line"><span class="ln"> 271</span><span class="code">  template&lt;typename _It, typename _Traits = iterator_traits&lt;_It&gt;,</span></div>
+<div class="line"><span class="ln"> 272</span><span class="code">	   typename _Cat = typename _Traits::iterator_category&gt;</span></div>
+<div class="line"><span class="ln"> 273</span><span class="code">    struct __is_random_access_iter</span></div>
+<div class="line"><span class="ln"> 274</span><span class="code">    { enum { __value = __is_base_of(random_access_iterator_tag, _Cat) }; }; // __is_random_access_iter</span></div>
+<div class="line"><span class="ln"> 275</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 276</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 277</span><span class="code">_GLIBCXX_END_NAMESPACE_VERSION</span></div>
+<div class="line"><span class="ln"> 278</span><span class="code">} // namespace</span></div>
+<div class="line"><span class="ln"> 279</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 280</span><span class="code">#if __glibcxx_algorithm_default_value_type // C++ &gt;= 26</span></div>
+<div class="line"><span class="ln"> 281</span><span class="code"># define _GLIBCXX26_DEF_VAL_T(T) = T</span></div>
+<div class="line"><span class="ln"> 282</span><span class="code"># define _GLIBCXX26_ALGO_DEF_VAL_T(_Iterator) \</span></div>
+<div class="line"><span class="ln"> 283</span><span class="code">     = typename iterator_traits&lt;_Iterator&gt;::value_type</span></div>
+<div class="line"><span class="ln"> 284</span><span class="code">#else</span></div>
+<div class="line"><span class="ln"> 285</span><span class="code"># define _GLIBCXX26_DEF_VAL_T(T)</span></div>
+<div class="line"><span class="ln"> 286</span><span class="code"># define _GLIBCXX26_ALGO_DEF_VAL_T(_Iterator)</span></div>
+<div class="line"><span class="ln"> 287</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 288</span><span class="code"></span></div>
+<div class="line"><span class="ln"> 289</span><span class="code">#endif /* _STL_ITERATOR_BASE_TYPES_H */</span></div></div>
+    </section>
+  </main>
+</body>
+</html>

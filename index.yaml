@@ -1,6 +1,6 @@
 # Card index — topic-local ID → file/topic.
 version: 1
-updated: 2026-12-13
+updated: 2026-12-15
 
 cards:
   vector-001:
@@ -9,37 +9,59 @@ cards:
     physical:
       id: P-001
       last_modified: 2026-12-13
-      md: print/A-starter-vector-001.card.md
-      html: print/A-starter-vector-001.card.html
+      md: output/A-starter-vector-001.card.md
+      html: output/A-starter-vector-001.card.html
   array-001:
     file: A-starter-array-001.md
     topic: "std::array — fixed-size sequence"
     physical:
       id: P-005
       last_modified: 2026-12-13
-      md: print/A-starter-array-001.card.md
-      html: print/A-starter-array-001.card.html
+      md: output/A-starter-array-001.card.md
+      html: output/A-starter-array-001.card.html
   auto-001:
     file: B-intermediate-auto-001.md
     topic: "auto — type deduction"
     physical:
       id: P-002
       last_modified: 2026-12-13
-      md: print/B-intermediate-auto-001.card.md
-      html: print/B-intermediate-auto-001.card.html
+      md: output/B-intermediate-auto-001.card.md
+      html: output/B-intermediate-auto-001.card.html
   container-001:
     file: C-intermediate-container-001.md
     topic: "Choosing a sequence container"
     physical:
       id: P-004
       last_modified: 2026-12-13
-      md: print/C-intermediate-container-001.card.md
-      html: print/C-intermediate-container-001.card.html
+      md: output/C-intermediate-container-001.card.md
+      html: output/C-intermediate-container-001.card.html
   vector-002:
     file: B-advanced-vector-002.md
     topic: "std::vector — internals"
     physical:
       id: P-003
       last_modified: 2026-12-13
-      md: print/B-advanced-vector-002.card.md
-      html: print/B-advanced-vector-002.card.html
+      md: output/B-advanced-vector-002.card.md
+      html: output/B-advanced-vector-002.card.html
+  requirements-001:
+    file: C-intermediate-requirements-001.md
+    topic: "Named Requirements"
+  allocator-001:
+    file: A-advanced-allocator-001.md
+    topic: "Allocator named requirement"
+  allocator-002:
+    file: A-starter-allocator-002.md
+    topic: "std::allocator — default allocator"
+    physical:
+      id: P-006
+      last_modified: 2026-12-15
+      md: output/A-starter-allocator-002.card.md
+      html: output/A-starter-allocator-002.card.html
+  iterator-001:
+    file: B-intermediate-iterator-001.md
+    topic: "std::iterator — deprecated iterator base"
+    physical:
+      id: P-007
+      last_modified: 2026-12-15
+      md: output/B-intermediate-iterator-001.card.md
+      html: output/B-intermediate-iterator-001.card.html

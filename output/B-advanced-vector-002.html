@@ -623,6 +623,35 @@ assert(n == std::numeric_limits&lt;std::vector&lt;int&gt;::size_type&gt;::max())
 <li><code>push_back</code> and <code>reserve</code> provide the strong guarantee except when a non-CopyInsertable <code>T</code> has a throwing move constructor; <code>move_if_noexcept</code> is why marking moves <code>noexcept</code> matters.</li>
 <li><code>emplace_back</code> constructs in place and can avoid a temporary; <code>push_back</code> is clearer when you already have a <code>T</code>. Prefer <code>emplace_back</code> when constructing from arguments is the point.</li>
 </ul>
+<h3>libstdc++ layer map (implementation-specific)</h3>
+<p><code>std::vector</code> is split across three files:</p>
+<pre data-lang="text"><code>&lt;vector&gt;                         // public umbrella header
+  ├── bits/stl_vector.h          // class layout + inline members
+  ├── bits/vector.tcc            // out-of-line template algorithms
+  └── bits/stl_bvector.h         // vector&lt;bool&gt; specialization</code></pre>
+<p>The layering of <code>bits/stl_vector.h</code>:</p>
+<pre data-lang="text"><code>stl_vector.h
+├── preprocessor / ABI / feature plumbing
+├── _Vector_base                 // ownership + allocation lifecycle
+│   ├── _Vector_impl             // allocator + pointer trio
+│   │   ├── _Tp_alloc_type       // rebound allocator (base)
+│   │   └── _Vector_impl_data    // layout
+│   │       ├── _M_start
+│   │       ├── _M_finish
+│   │       └── _M_end_of_storage
+│   └── _M_allocate / _M_deallocate / _M_create_storage
+├── vector                       // public container semantics
+│   ├── typedefs and static_asserts
+│   ├── construct/copy/destroy/assign
+│   ├── iterators
+│   ├── capacity
+│   ├── element/data access
+│   ├── modifiers
+│   └── private growth/erase helpers
+├── deduction guides
+├── non-member comparison, swap, and variant helper
+└── namespace close</code></pre>
+<p>Reading order: <code>_Vector_impl_data</code> (three-pointer invariant) → <code>_Vector_impl</code> (allocator + pointers) → <code>_Vector_base</code> (allocation/lifetime) → <code>vector</code> typedefs and special members → capacity and access → modifiers and the growth path → <code>bits/vector.tcc</code> for out-of-line algorithms → API glue.</p>
 <h3>When not to rely on internals</h3>
 <ul>
 <li>Portable code uses only the standard guarantees; implementation probes belong in tests, benchmarks, or diagnostics, not production logic.</li>

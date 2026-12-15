@@ -63,6 +63,66 @@ cmake -S exercises/vector/work -B exercises/vector/work/build \
     -DVECTOR_WORK_SANITIZE=OFF
 ```
 
+## True/false quiz
+
+`true_false.json` contains **150 true/false questions** covering construction, capacity, access, iterators, modifiers, comparisons, traps, `vector<bool>`, API versions, allocators, exception safety, and implementation limits.
+
+Schema:
+
+```json
+{
+  "topic": "std::vector",
+  "version": 1,
+  "questions": [
+    {
+      "id": 1,
+      "question": "…",
+      "answer": true,
+      "explanation": "…"
+    }
+  ]
+}
+```
+
+Validate formatting with:
+
+```bash
+python3 -m json.tool exercises/vector/true_false.json > /dev/null
+```
+
+
+## Multiple-choice quiz
+
+`multiple_choice.json` contains **75 multiple-choice questions** covering the same material, including API versions, return types, invalidation, allocators, and exception safety. Fifteen questions have multiple correct answers, and both the question order and option order are shuffled.
+
+Schema:
+
+```json
+{
+  "topic": "std::vector",
+  "version": 2,
+  "questions": [
+    {
+      "id": 1,
+      "question": "…",
+      "options": ["…", "…", "…", "…"],
+      "answers": [0, 2],
+      "explanation": "…"
+    }
+  ]
+}
+```
+
+`answers` is a non-empty array of zero-based correct option indexes; select one or more. Questions can have a single correct option or multiple correct options.
+
+Generate the interactive page:
+
+```bash
+python3 tools/make_multiple_choice_html.py
+```
+
+It writes `output/vector-multiple-choice.html`.
+
 ## Exercises
 
 | Exercise | Work target | Reference test |
