@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>const — const-correctness</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis C · Intermediate</div>
+  <h1>const — const-correctness</h1>
+  <div class="meta"><span><b>Axis</b> C</span><span><b>Difficulty</b> Intermediate</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-15</span><span><b>Syntax</b> <code>const</code></span></div>
+</header>
+<p><strong>Axis C — Judge.</strong> Prerequisite: <code>B-intermediate-auto-001.md</code> for top-level vs low-level const deduction, basic references, pointers, and classes. Scope: const objects, pointer/reference placement, const member functions, <code>mutable</code>, const overloads, <code>const_cast</code>, <code>std::as_const</code>, and deciding between <code>const</code> and <code>constexpr</code>. <strong>Out of scope:</strong> <code>volatile</code> (separate card), full <code>constexpr</code> evaluation rules, <code>consteval</code>/<code>constinit</code>, template metaprogramming, and internal linkage rules.</p>
+<h2>1. Define</h2>
+<p><code>const</code> is a cv-qualifier that makes an object non-modifiable through the access path it qualifies: on an object it creates a const object, on a pointer it can qualify the pointee (<code>const T*</code>) or the pointer itself (<code>T* const</code>), on a reference it produces a reference to const that can bind temporaries, and on a member function it makes the implicit object parameter <code>const Class*</code>; <code>const</code> is not the same as <code>constexpr</code>, and <code>const_cast</code> may remove it only when the underlying object was not originally const.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>creates a const object <code>ci</code> and three pointer forms (<code>const int*</code>, <code>int* const</code>, <code>const int* const</code>), verifying each type with <code>std::is_same_v</code>;</li>
+<li>binds a <code>const int&amp;</code> to a non-const <code>int</code>, modifies the referenced object through <code>const_cast</code> safely, and checks the result;</li>
+<li>defines <code>Box</code> with a const and a non-const <code>get()</code> overload plus a <code>mutable</code> read counter, and exercises both overloads and <code>std::as_const</code>;</li>
+<li>shows that a runtime-initialized <code>const int</code> cannot be used as an array bound while a <code>constexpr int</code> can;</li>
+<li>prints the observations.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined const_probe.cpp -o const_probe
+./const_probe</code></pre>
+<pre data-lang="cpp"><code>// const_probe.cpp
+#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+struct Box {
+    int value = 0;
+    mutable int reads = 0;
+
+    int get() const { ++reads; return value; }
+    int&amp; get() { return value; }
+};
+
+int main() {
+    int mutable_value = 5;
+    const int ci = 42;
+
+    static_assert(std::is_const_v&lt;decltype(ci)&gt;);
+    static_assert(std::is_same_v&lt;decltype(ci), const int&gt;);
+
+    const int* pc = &amp;ci;
+    int* const cp = &amp;mutable_value;
+    const int* const cpc = &amp;ci;
+
+    static_assert(std::is_same_v&lt;decltype(pc), const int*&gt;);
+    static_assert(std::is_same_v&lt;decltype(cp), int* const&gt;);
+    static_assert(std::is_same_v&lt;decltype(cpc), const int* const&gt;);
+    assert(*pc == 42);
+    *cp = 6;
+    assert(mutable_value == 6);
+    assert(*cpc == 42);
+    std::cout &lt;&lt; "pointer_types=yes\n";
+
+    const int&amp; cref = mutable_value;
+    const_cast&lt;int&amp;&gt;(cref) = 7;   // safe: mutable_value was not defined const
+    assert(mutable_value == 7);
+    std::cout &lt;&lt; "const_cast_safe=yes\n";
+
+    Box box{10};
+    const Box cbox{20};
+    box.get() = 11;               // non-const overload returns int&amp;
+    assert(box.value == 11);
+    assert(cbox.get() == 20);     // const overload
+    assert(cbox.reads == 1);      // mutable member changed through const object
+    const Box&amp; box_ref = std::as_const(box);
+    static_assert(std::is_same_v&lt;decltype(box_ref), const Box&amp;&gt;);
+    assert(&amp;box_ref == &amp;box);
+    assert(box_ref.get() == 11);  // calls const overload
+    assert(box.reads == 1);
+    std::cout &lt;&lt; "const_overload=yes\n";
+    std::cout &lt;&lt; "mutable_reads=" &lt;&lt; cbox.reads + box.reads &lt;&lt; '\n';
+
+    int runtime = 3;
+    const int bound = runtime;    // const, not a constant expression
+    (void)bound;
+    constexpr int compile_bound = 3;
+    std::array&lt;int, compile_bound&gt; arr{};
+    static_assert(arr.size() == 3);
+    std::cout &lt;&lt; "constexpr_array_size=" &lt;&lt; arr.size() &lt;&lt; '\n';
+}</code></pre>
+<p>Expected output:</p>
+<pre data-lang="text"><code>pointer_types=yes
+const_cast_safe=yes
+const_overload=yes
+mutable_reads=2
+constexpr_array_size=3</code></pre>
+<p>The <code>get()</code> pair illustrates the core overload rule: on a non-const object, <code>int&amp; get()</code> wins; on a const object or through a <code>const Box&amp;</code> (such as <code>std::as_const(box)</code>), only <code>int get() const</code> is viable, and its <code>mutable reads</code> side effect is legal.</p>
+<h2>3. Recite</h2>
+<h3>Declaration map</h3>
+<table>
+<thead><tr>
+<th>Declaration</th>
+<th>Type of the declared name</th>
+<th>What is const</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>const int x = 1;</code></td>
+<td><code>const int</code></td>
+<td><code>x</code> itself (top-level const)</td>
+</tr>
+<tr>
+<td><code>int const x = 1;</code></td>
+<td><code>const int</code></td>
+<td>Same type; east/west <code>const</code> are equivalent</td>
+</tr>
+<tr>
+<td><code>const int* p;</code></td>
+<td>pointer to <code>const int</code></td>
+<td>Pointee cannot be modified through <code>p</code>; <code>p</code> can be reassigned</td>
+</tr>
+<tr>
+<td><code>int* const p = &amp;x;</code></td>
+<td>const pointer to <code>int</code></td>
+<td>Pointer cannot be reassigned; pointee can be modified through <code>p</code></td>
+</tr>
+<tr>
+<td><code>const int* const p = &amp;x;</code></td>
+<td>const pointer to <code>const int</code></td>
+<td>Neither pointer nor pointee can be modified through <code>p</code></td>
+</tr>
+<tr>
+<td><code>const int&amp; r = x;</code></td>
+<td>reference to <code>const int</code></td>
+<td>Cannot modify <code>x</code> through <code>r</code>; can bind rvalues/temporaries</td>
+</tr>
+<tr>
+<td><code>int* const* pp;</code></td>
+<td>pointer to const pointer to int</td>
+<td>Inner pointer is const; outer pointer is not</td>
+</tr>
+<tr>
+<td><code>int const* const* pp;</code></td>
+<td>pointer to const pointer to const int</td>
+<td>Both levels const</td>
+</tr>
+</tbody>
+</table>
+<p>Read pointer declarations from right to left: <code>const int* p</code> means “<code>p</code> is a pointer to a <code>const int</code>”; <code>int* const p</code> means “<code>p</code> is a const pointer to <code>int</code>.”</p>
+<h3>Const member functions and mutable</h3>
+<table>
+<thead><tr>
+<th>Feature</th>
+<th>Rule</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>ReturnType f() const</code></td>
+<td>The implicit object parameter is <code>const Class*</code>; non-mutable members cannot be modified and non-const member functions cannot be called</td>
+</tr>
+<tr>
+<td>Calling on const object</td>
+<td>Only <code>const</code> member functions are viable; non-const overloads are not</td>
+</tr>
+<tr>
+<td>Calling on non-const object</td>
+<td>Non-const overload is preferred when both exist; const overload remains viable</td>
+</tr>
+<tr>
+<td><code>mutable</code> member</td>
+<td>Can be modified even in a <code>const</code> member function or through a const object; used for caches, counters, and mutexes</td>
+</tr>
+<tr>
+<td><code>mutable</code> caveat</td>
+<td>It changes logical constness, not actual constness; callers and threads must still respect invariants</td>
+</tr>
+<tr>
+<td>Returning from <code>const</code> method</td>
+<td>Returning <code>const T&amp;</code> prevents modification through the result; returning <code>T</code> by value is unaffected</td>
+</tr>
+<tr>
+<td><code>std::as_const(obj)</code> (C++17)</td>
+<td>Returns <code>const T&amp;</code>; forces the const overload without copying <code>obj</code></td>
+</tr>
+<tr>
+<td>Pointer member in const method</td>
+<td>The pointer member is <code>T* const</code>; the pointee is modifiable unless the member type is <code>const T*</code></td>
+</tr>
+<tr>
+<td><code>const</code> member + <code>volatile</code> object</td>
+<td>A <code>const</code> member function is not callable on a <code>volatile</code> object unless declared <code>const volatile</code>; see the volatile card</td>
+</tr>
+</tbody>
+</table>
+<h3><code>const</code> vs <code>constexpr</code></h3>
+<table class="keep">
+<thead><tr>
+<th>Question</th>
+<th><code>const</code></th>
+<th><code>constexpr</code></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Object cannot be modified through this name</td>
+<td>Yes</td>
+<td>Yes; <code>constexpr</code> object is also const</td>
+</tr>
+<tr>
+<td>Initialization may use runtime values</td>
+<td>Yes (<code>const int x = f();</code>)</td>
+<td>No; must be constant-initializable (for an object declaration)</td>
+</tr>
+<tr>
+<td>Usable as template argument or array bound</td>
+<td>Only if initialized by a constant expression</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Can qualify a member function for compile-time evaluation</td>
+<td>No; <code>const</code> member functions only restrict modification</td>
+<td>Yes; <code>constexpr</code> member functions can be evaluated at compile time when inputs/context allow</td>
+</tr>
+<tr>
+<td>Local value with no modification</td>
+<td>Prefer <code>const</code> if runtime, <code>constexpr</code> if compile-time</td>
+<td>Prefer <code>constexpr</code> when the value is known at compile time</td>
+</tr>
+<tr>
+<td>Top-level const on object</td>
+<td>Explicit</td>
+<td>Implied</td>
+</tr>
+</tbody>
+</table>
+<h3>Const-correctness decisions</h3>
+<table>
+<thead><tr>
+<th>Situation</th>
+<th>Prefer</th>
+<th>Why</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Read-only parameter</td>
+<td><code>const T&amp;</code> (or a view such as <code>std::span&lt;const T&gt;</code>)</td>
+<td>Avoids copies and allows temporaries; const documents the contract</td>
+</tr>
+<tr>
+<td>Small trivially copyable value parameter</td>
+<td><code>T</code> by value</td>
+<td>Top-level <code>const</code> on a by-value parameter is ignored in the function type and can confuse readers</td>
+</tr>
+<tr>
+<td>Member function that only observes state</td>
+<td><code>const</code> member function</td>
+<td>Makes the type usable through const references/objects; enables const overloads</td>
+</tr>
+<tr>
+<td>Cache/counter/mutex in a const query</td>
+<td><code>mutable</code> member</td>
+<td>Preserves logical constness without <code>const_cast</code></td>
+</tr>
+<tr>
+<td>Pointer to data that should not change</td>
+<td><code>const T*</code></td>
+<td>Protects the pointee, not the pointer binding</td>
+</tr>
+<tr>
+<td>Return an owning object by value</td>
+<td>Return <code>T</code>, not <code>const T</code></td>
+<td>Top-level const on class return values can inhibit moves and assignments</td>
+</tr>
+<tr>
+<td>Need a const view of a mutable object</td>
+<td><code>std::as_const(obj)</code></td>
+<td>Picks const overloads without copying or const_cast</td>
+</tr>
+<tr>
+<td>Cannot change a const pointer to a legacy non-const API</td>
+<td>Avoid <code>const_cast</code>; fix the API or copy data</td>
+<td>Casting away const is UB if the object was originally const</td>
+</tr>
+<tr>
+<td>Const object shared by threads</td>
+<td>Add synchronization separately</td>
+<td><code>const</code> prevents writes through that path, but does not make reads race-free for mutable members</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses. Do not just read these; compile them and observe.</p>
+<h3>Trap 1 — <code>const_cast</code> modifying an originally const object is undefined behavior</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+
+const int ci = 42;
+
+int main() {
+    int&amp; r = const_cast&lt;int&amp;&gt;(ci);
+    r = 7;
+    std::cout &lt;&lt; ci &lt;&lt; ' ' &lt;&lt; r &lt;&lt; '\n';
+}</code></pre>
+<pre data-lang="bash"><code>g++ -std=c++20 -g -fsanitize=address,undefined \
+    const_cast_ub.cpp -o const_cast_ub
+./const_cast_ub</code></pre>
+<p>ASan reports a <strong>SEGV on a write</strong> because <code>ci</code> is placed in read-only storage in this build. A local <code>const int</code> might sometimes appear to work, but writing through a cast that removes const from an object defined <code>const</code> is always undefined behavior; the compiler is allowed to assume <code>ci == 42</code> and fold reads to <code>42</code>.</p>
+<p><strong>Why:</strong> <code>const_cast</code> only removes cv-qualification from an access path. It is valid to use it when the underlying object was not defined const (as in the probe's <code>mutable_value</code>), such as adapting a legacy API that takes <code>T*</code> while the caller owns a mutable object. It is never valid to modify an object defined <code>const</code>; use a copy, change the object's definition to mutable, or fix the API instead.</p>
+<h3>Trap 2 — <code>std::move</code> on a const object copies instead of moving</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+struct MoveProbe {
+    static inline int copies = 0;
+    static inline int moves = 0;
+    MoveProbe() = default;
+    MoveProbe(const MoveProbe&amp;) { ++copies; }
+    MoveProbe(MoveProbe&amp;&amp;) noexcept { ++moves; }
+};
+
+int main() {
+    const MoveProbe a;
+    MoveProbe b = std::move(a);
+    (void)b;
+    std::cout &lt;&lt; "copies=" &lt;&lt; MoveProbe::copies
+              &lt;&lt; " moves=" &lt;&lt; MoveProbe::moves &lt;&lt; '\n';
+}</code></pre>
+<p>Output:</p>
+<pre data-lang="text"><code>copies=1 moves=0</code></pre>
+<p><strong>Why:</strong> <code>std::move(a)</code> is a cast to <code>const MoveProbe&amp;&amp;</code> when <code>a</code> is const; the move constructor takes <code>MoveProbe&amp;&amp;</code>, which cannot bind to <code>const MoveProbe&amp;&amp;</code>, so overload resolution selects the copy constructor (<code>const MoveProbe&amp;</code>). The same effect makes returning <code>const T</code> by value a pessimization for class types. Keep movable objects non-const unless you actually want a copy; return <code>T</code>, not <code>const T</code>, from factory functions.</p>
+<h3>Trap 3 — <code>const</code> on a class is shallow through pointer and reference members</h3>
+<pre data-lang="cpp"><code>struct Buffer {
+    int* data;
+    int value;
+
+    void mutate() const {
+        *data = 1;   // allowed: data is int* const, pointee is not const
+        value = 2;   // error: value is const inside a const member function
+    }
+};</code></pre>
+<p><strong>Why:</strong> a <code>const</code> object or member function applies const to the member objects themselves; a pointer member becomes <code>int* const</code> (the pointer cannot change), but the pointed-to <code>int</code> is not const. A <code>const</code> member function can still mutate state reachable through pointer/reference members. Use <code>const int* data</code> (or value semantics) for deep const access, avoid exposing mutable internals, and document logical constness. <code>const</code> is not automatically transitive through pointers.</p>
+<h3>Trap 4 — top-level <code>const</code> is ignored in function types and cannot overload</h3>
+<pre data-lang="cpp"><code>#include &lt;type_traits&gt;
+
+void take(const int) {}
+void take(int) {}   // error: redefinition of 'void take(int)'
+
+static_assert(std::is_same_v&lt;void(const int), void(int)&gt;);
+int main() {}</code></pre>
+<p><strong>Why:</strong> top-level cv-qualifiers on by-value parameter types are dropped when forming the function type, so <code>void(const int)</code> and <code>void(int)</code> are the same function type and cannot both be defined. The same applies to top-level const on return types by value in function types: it is not part of the signature or overload resolution. Put top-level <code>const</code> on local variables and objects where it protects values; put const in the pointee/reference type (<code>const T*</code>, <code>const T&amp;</code>) where it is part of the API contract.</p>
+<h3>Trap 5 — <code>const</code> does not imply <code>constexpr</code></h3>
+<pre data-lang="cpp"><code>#include &lt;array&gt;
+
+int runtime_value = 3;
+const int bound = runtime_value;   // const, but not a constant expression
+// std::array&lt;int, bound&gt; bad{};   // error: bound is not a constant expression
+
+constexpr int compile_bound = 3;
+std::array&lt;int, compile_bound&gt; good{};
+static_assert(good.size() == 3);</code></pre>
+<p><strong>Why:</strong> <code>const</code> means the value cannot be modified through that name; it does not require the initializer to be evaluated at compile time. <code>constexpr</code> requires constant initialization and makes the value usable in constant expressions such as array bounds and template arguments. Use <code>constexpr</code> for compile-time constants and <code>const</code> for runtime read-only values; <code>const int x = 3;</code> can also be used in constant expressions when its initializer is itself a constant expression.</p>
+<h2>5. Misc</h2>
+<h3>Const and templates/deduction</h3>
+<ul>
+<li><code>auto</code> and by-value template deduction drop top-level <code>const</code>; <code>auto&amp;</code>, <code>const auto&amp;</code>, and pointer-to-const forms preserve low-level const.</li>
+<li><code>std::is_const_v&lt;T&gt;</code> detects top-level const on a type; <code>std::remove_const_t&lt;T&gt;</code>, <code>std::add_const_t&lt;T&gt;</code>, and <code>std::as_const</code> manipulate/obtain const views.</li>
+<li><code>const</code> on function parameters by value is ignored in the function type; const on a reference parameter is part of the referred type and API.</li>
+<li><code>const</code> on a member function changes the type of <code>this</code> to <code>const Class*</code>, which is why const and non-const overloads are distinct and why <code>std::as_const</code> changes overload selection.</li>
+<li><code>const</code> on a pointer is shallow; <code>const</code> on <code>std::vector</code> makes <code>operator[] const</code> return <code>const T&amp;</code>, but <code>std::vector&lt;const T&gt;</code> is generally not a valid instantiation because container allocators require non-const object types.</li>
+</ul>
+<h3>Const-correctness design rules</h3>
+<ul>
+<li>Make member functions <code>const</code> when they do not change observable/logical state; this is the default for queries and enables const references everywhere.</li>
+<li>Use <code>mutable</code> only for logically invisible changes (cache, hit counter, mutex) and keep invariants consistent across const and non-const calls.</li>
+<li>Avoid <code>const_cast</code> in new code; if you must interoperate with an old non-const API, require that the underlying object is not defined const and document it.</li>
+<li>Return owning objects by value as <code>T</code>, not <code>const T</code>; a const return value blocks moves and is usually a pessimization.</li>
+<li>Mark locals <code>const</code>/<code>constexpr</code> where they never change; prefer <code>constexpr</code> when the value is known at compile time.</li>
+<li><code>const</code> is not a thread-safety annotation: a const member function with mutable state or shared referenced data still needs synchronization.</li>
+<li>When a type has both const and non-const accessors, const correctness compounds: non-const object can call either; const object only const; <code>std::as_const</code> selects const explicitly.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; output matches the five lines.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Draw the types of <code>const int*</code>, <code>int* const</code>, <code>const int* const</code>, <code>const int&amp;</code>, and <code>int const* const*</code>; explain which parts are const.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 1 with a namespace-scope const and ASan; explain why modifying an originally const object through <code>const_cast</code> is UB even if a local test appears to work.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2; explain <code>std::move</code> on a const object and fix a factory that returns <code>const T</code> by value.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; fix a shallow const pointer member so const access cannot mutate the pointee.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 4; explain top-level const in function types and rewrite an overload attempt using const references or different parameter types.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 5; list three cases where <code>const</code> is insufficient and <code>constexpr</code> is required, and three cases where <code>const</code> is the right choice.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain <code>mutable</code>, const member overloads, and <code>std::as_const</code>; write a class with both overloads and verify which one is called.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Given five API declarations, mark each as correct or incorrect const-correctness and propose the fix.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">10-minute closed-book: write a small class with const/non-const accessors, a mutable cache, and a read-only function taking <code>const T&amp;</code>; verify object constness and overload selection with <code>static_assert</code>.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: C-intermediate-const-001.md</span>
+  <span>Axis C · Intermediate · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

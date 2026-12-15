@@ -294,6 +294,152 @@ CARDS = [
             ),
         ],
     },
+    {
+        "stem": "A-intermediate-advance-001",
+        "axis": "A",
+        "color": "#1f6feb",
+        "title": "std::advance",
+        "difficulty": "intermediate",
+        "id": "P-008",
+        "date": "2026-12-15",
+        "front": [
+            ("Define", "prompt", ["iterator by n? returns? category? negative?"]),
+            (
+                "Implement",
+                "prompt",
+                [
+                    "my_advance tag dispatch | vector · list · forward_list | "
+                    "negative · next/prev | static_assert"
+                ],
+            ),
+            (
+                "Traps",
+                "api",
+                [
+                    "void return · negative on forward · output",
+                    "past-end · O(n) loop · stale iterator",
+                ],
+            ),
+        ],
+        "back": [
+            (
+                "Recite",
+                "api",
+                [
+                    "advance(it&, n) -> void · constexpr^17^",
+                    "input/forward: n >= 0 · ++ loop O(n)",
+                    "bidirectional: ±n · -- loop O(|n|)",
+                    "random access: it += n · O(1)",
+                    "next^11^ · prev^11^ · distance · ranges::advance^20^",
+                ],
+            ),
+            (
+                "Misc",
+                "api",
+                [
+                    "no bounds check · invalidation · iterator_traits",
+                    "prefer += · incremental walk · concept dispatch",
+                ],
+            ),
+        ],
+    },
+    {
+        "stem": "C-intermediate-const-001",
+        "axis": "C",
+        "color": "#8250df",
+        "title": "const",
+        "difficulty": "intermediate",
+        "id": "P-009",
+        "date": "2026-12-15",
+        "front": [
+            ("Define", "prompt", ["cv qualifier? non-modifiable path? types? members? constexpr?"]),
+            (
+                "Implement",
+                "prompt",
+                [
+                    "const/pointer static_assert | const_cast safe |",
+                    "Box const overload · mutable | as_const | const vs constexpr",
+                ],
+            ),
+            (
+                "Traps",
+                "api",
+                [
+                    "const_cast UB · const move copies · shallow pointer",
+                    "by-value const ignored · const != constexpr",
+                ],
+            ),
+        ],
+        "back": [
+            (
+                "Recite",
+                "api",
+                [
+                    "const T · const T* · T* const · const T* const",
+                    "const T& · rvalue bind · this const X*",
+                    "mutable · const overload · std::as_const^17^",
+                    "const vs constexpr · top-level vs low-level",
+                ],
+            ),
+            (
+                "Misc",
+                "api",
+                [
+                    "API read-only · return T not const T · move",
+                    "is_const · remove_const^11^ · no deep const",
+                ],
+            ),
+        ],
+    },
+    {
+        "stem": "B-intermediate-volatile-001",
+        "axis": "B",
+        "color": "#2da44e",
+        "title": "volatile",
+        "difficulty": "intermediate",
+        "id": "P-010",
+        "date": "2026-12-15",
+        "front": [
+            ("Define", "prompt", ["cv qualifier? observable access? external change? atomic?"]),
+            (
+                "Implement",
+                "prompt",
+                [
+                    "volatile int flag | auto drops · ref keeps |",
+                    "volatile int* | volatile member | sig_atomic_t",
+                ],
+            ),
+            (
+                "Traps",
+                "api",
+                [
+                    "not atomic · not fence · discard volatile UB",
+                    "volatile int* vs int* volatile · top-level dropped",
+                ],
+            ),
+        ],
+        "back": [
+            (
+                "Recite",
+                "api",
+                [
+                    "volatile T · T volatile · const volatile",
+                    "volatile T* · T* volatile · add allowed drop not",
+                    "volatile member: this volatile X*",
+                    "MMIO · sig_atomic_t · setjmp · not atomic",
+                    "std::atomic · atomic_ref^20^ · release/acquire",
+                ],
+            ),
+            (
+                "Misc",
+                "api",
+                [
+                    "no cache/elide · no ordering/sync · no RMW",
+                    "++/-- volatile deprecated^20^ · pointer/ref keep cv",
+                ],
+            ),
+        ],
+    },
 ]
 
 

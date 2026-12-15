@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>volatile — cv qualifier</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis B · Intermediate</div>
+  <h1>volatile — cv qualifier</h1>
+  <div class="meta"><span><b>Axis</b> B</span><span><b>Difficulty</b> Intermediate</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-15</span><span><b>Syntax</b> <code>volatile</code></span></div>
+</header>
+<p><strong>Axis B — Diagnose.</strong> Prerequisite: <code>B-intermediate-auto-001.md</code> for cv-qualifier deduction and <code>B-intermediate-noexcept-001.md</code> for basic compiler/runtime behavior. Scope: what <code>volatile</code> does and does not guarantee, volatile objects and pointers, <code>const volatile</code>, volatile member functions, <code>std::sig_atomic_t</code> signal flags, and diagnosing thread-synchronization, aliasing, and read-modify-write traps. <strong>Out of scope:</strong> full C++ memory model, acquire/release proofs, lock-free programming, hardware MMIO register maps, and compiler code-generation internals.</p>
+<h2>1. Define</h2>
+<p><code>volatile</code> is a cv-qualifier that tells the implementation every access to the object is an observable side effect and its value may change by means outside the current evaluation, so volatile loads and stores must actually be performed and cannot be cached or elided; it provides no atomicity, no mutual exclusion, no inter-thread synchronization, and no ordering or visibility guarantees for ordinary shared data.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>creates a <code>volatile int flag</code>, checks <code>std::is_volatile_v</code> and <code>std::remove_volatile_t</code>, writes it, and reads it back;</li>
+<li>shows that by-value <code>auto</code> drops top-level volatile while <code>auto&amp;</code> preserves it;</li>
+<li>creates <code>volatile int*</code> and <code>const volatile int*</code>, checks pointer type deductions and adding/discarding volatile conversions;</li>
+<li>defines a <code>Register</code> with <code>volatile</code> member functions <code>read()</code> and <code>write(int)</code> and exercises them through a <code>volatile Register*</code>;</li>
+<li>creates a <code>volatile std::sig_atomic_t</code> flag;</li>
+<li>contrasts <code>volatile int</code> with <code>std::atomic&lt;int&gt;</code>;</li>
+<li>prints the observations.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined volatile_probe.cpp -o volatile_probe
+./volatile_probe</code></pre>
+<pre data-lang="cpp"><code>// volatile_probe.cpp
+#include &lt;atomic&gt;
+#include &lt;cassert&gt;
+#include &lt;csignal&gt;
+#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+struct Register {
+    int value = 0;
+    int read() volatile { return value; }
+    void write(int v) volatile { value = v; }
+};
+
+int main() {
+    volatile int flag = 0;
+    static_assert(std::is_volatile_v&lt;decltype(flag)&gt;);
+    static_assert(std::is_same_v&lt;std::remove_volatile_t&lt;decltype(flag)&gt;, int&gt;);
+
+    flag = 1;
+    const int observed = flag;
+    assert(observed == 1);
+    std::cout &lt;&lt; "is_volatile=yes\n";
+    std::cout &lt;&lt; "observed=" &lt;&lt; observed &lt;&lt; '\n';
+
+    auto value = flag;   // by-value auto drops top-level volatile -&gt; int
+    static_assert(!std::is_volatile_v&lt;decltype(value)&gt;);
+    auto&amp; ref = flag;    // reference deduction preserves volatile
+    static_assert(std::is_volatile_v&lt;std::remove_reference_t&lt;decltype(ref)&gt;&gt;);
+    std::cout &lt;&lt; "auto_drops_volatile=yes\n";
+
+    int plain = 5;
+    volatile int* vp = &amp;plain;
+    const volatile int* cvp = &amp;plain;
+    static_assert(std::is_convertible_v&lt;int*, volatile int*&gt;);
+    static_assert(!std::is_convertible_v&lt;volatile int*, int*&gt;);
+    static_assert(std::is_same_v&lt;decltype(vp), volatile int*&gt;);
+    static_assert(std::is_same_v&lt;decltype(cvp), const volatile int*&gt;);
+    assert(*vp == 5 &amp;&amp; *cvp == 5);
+    std::cout &lt;&lt; "pointer_qualification=yes\n";
+
+    Register reg{};
+    volatile Register* vreg = &amp;reg;
+    vreg-&gt;write(7);
+    assert(reg.read() == 7);
+    std::cout &lt;&lt; "volatile_member=yes\n";
+
+    volatile std::sig_atomic_t stop_flag = 0;
+    static_assert(std::is_volatile_v&lt;decltype(stop_flag)&gt;);
+    std::cout &lt;&lt; "sig_atomic_volatile=yes\n";
+    std::cout &lt;&lt; "volatile_not_atomic="
+              &lt;&lt; (!std::is_same_v&lt;volatile int, std::atomic&lt;int&gt;&gt; ? "yes" : "no")
+              &lt;&lt; '\n';
+}</code></pre>
+<p>Expected output:</p>
+<pre data-lang="text"><code>is_volatile=yes
+observed=1
+auto_drops_volatile=yes
+pointer_qualification=yes
+volatile_member=yes
+sig_atomic_volatile=yes
+volatile_not_atomic=yes</code></pre>
+<p><code>volatile</code> on <code>flag</code> forces the store <code>flag = 1</code> and the load <code>flag</code> to be separate volatile accesses; <code>auto value = flag</code> copies the value into an ordinary <code>int</code>, while <code>auto&amp; ref = flag</code> keeps a volatile reference to the original object.</p>
+<h2>3. Recite</h2>
+<h3>Declaration map</h3>
+<table>
+<thead><tr>
+<th>Declaration</th>
+<th>Type of the declared name</th>
+<th>What is volatile</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>volatile int x;</code></td>
+<td><code>volatile int</code></td>
+<td><code>x</code> itself; every access to <code>x</code> is volatile</td>
+</tr>
+<tr>
+<td><code>int volatile x;</code></td>
+<td><code>volatile int</code></td>
+<td>Same type; west/east <code>volatile</code> are equivalent</td>
+</tr>
+<tr>
+<td><code>volatile int* p;</code></td>
+<td>pointer to <code>volatile int</code></td>
+<td>Pointee access is volatile; <code>p</code> can be reassigned</td>
+</tr>
+<tr>
+<td><code>int* volatile p;</code></td>
+<td>volatile pointer to <code>int</code></td>
+<td>Pointer object access is volatile; pointee is ordinary <code>int</code></td>
+</tr>
+<tr>
+<td><code>volatile int* volatile p;</code></td>
+<td>volatile pointer to volatile <code>int</code></td>
+<td>Both pointer and pointee accesses are volatile</td>
+</tr>
+<tr>
+<td><code>const volatile int x;</code></td>
+<td>const volatile <code>int</code></td>
+<td>Read-only volatile object; common for status registers</td>
+</tr>
+<tr>
+<td><code>int f() volatile</code></td>
+<td>volatile member function</td>
+<td>Implicit <code>this</code> is <code>volatile Class*</code>; callable on volatile objects</td>
+</tr>
+<tr>
+<td><code>int f() const volatile</code></td>
+<td>const volatile member function</td>
+<td>Implicit <code>this</code> is <code>const volatile Class*</code>; callable on const volatile objects</td>
+</tr>
+<tr>
+<td><code>volatile std::sig_atomic_t flag;</code></td>
+<td>volatile signal-safe integer</td>
+<td>Simple read/write usable in signal handlers</td>
+</tr>
+</tbody>
+</table>
+<p>Read pointer declarations from right to left: <code>volatile int* p</code> means “<code>p</code> is a pointer to a <code>volatile int</code>”; <code>int* volatile p</code> means “<code>p</code> is a volatile pointer to <code>int</code>.”</p>
+<h3><code>volatile</code>, <code>const</code>, and <code>std::atomic</code></h3>
+<table>
+<thead><tr>
+<th>Property</th>
+<th><code>const</code></th>
+<th><code>volatile</code></th>
+<th><code>std::atomic&lt;T&gt;</code></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Main purpose</td>
+<td>Non-modifiable access path</td>
+<td>Observable access for externally changed objects</td>
+<td>Atomic and thread-safe shared data</td>
+</tr>
+<tr>
+<td>Prevents compiler eliding access</td>
+<td>Not its purpose</td>
+<td>Yes — volatile loads/stores are observable side effects</td>
+<td>Yes for atomic operations</td>
+</tr>
+<tr>
+<td>Guarantees atomic read-modify-write</td>
+<td>No</td>
+<td>No</td>
+<td>Yes for atomic operations</td>
+</tr>
+<tr>
+<td>Provides inter-thread synchronization</td>
+<td>No</td>
+<td>No</td>
+<td>Yes, according to <code>std::memory_order</code></td>
+</tr>
+<tr>
+<td>Establishes happens-before</td>
+<td>No</td>
+<td>No</td>
+<td>Yes with acquire/release or stronger orders</td>
+</tr>
+<tr>
+<td>Prevents data races between threads</td>
+<td>No</td>
+<td>No; non-atomic conflicting accesses are still UB</td>
+<td>Yes for atomic objects properly accessed</td>
+</tr>
+<tr>
+<td>Can combine with the other qualifier</td>
+<td><code>const volatile</code> is allowed</td>
+<td><code>const volatile</code> is allowed</td>
+<td>Keep <code>std::atomic</code> itself non-volatile; use atomic ops</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>API read-only contract, const objects</td>
+<td>Memory-mapped I/O registers, signal flags, <code>setjmp</code>/<code>longjmp</code> locals</td>
+<td>Shared counters, flags, handoff between threads</td>
+</tr>
+</tbody>
+</table>
+<h3>Pointer and conversion rules</h3>
+<table>
+<thead><tr>
+<th>Conversion</th>
+<th>Allowed?</th>
+<th>Note</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>int*</code> → <code>volatile int*</code></td>
+<td>Implicit</td>
+<td>Adding volatile is always allowed</td>
+</tr>
+<tr>
+<td><code>volatile int*</code> → <code>int*</code></td>
+<td>Not implicit</td>
+<td>Requires explicit cast, which discards volatile and is usually wrong</td>
+</tr>
+<tr>
+<td><code>int*</code> → <code>const volatile int*</code></td>
+<td>Implicit</td>
+<td>Adding const and volatile is allowed</td>
+</tr>
+<tr>
+<td><code>const volatile int*</code> → <code>volatile int*</code></td>
+<td>Not implicit</td>
+<td>Discards const</td>
+</tr>
+<tr>
+<td><code>volatile int</code> → <code>int</code> copy</td>
+<td>Allowed</td>
+<td>Reading a volatile object produces a value; top-level volatile is dropped in the copy</td>
+</tr>
+<tr>
+<td><code>auto x = volatile_obj;</code></td>
+<td>Deduces non-volatile <code>T</code></td>
+<td>By-value deduction drops top-level cv-qualifiers</td>
+</tr>
+<tr>
+<td><code>auto&amp; r = volatile_obj;</code></td>
+<td>Deduces <code>volatile T&amp;</code></td>
+<td>Reference deduction preserves cv-qualification</td>
+</tr>
+<tr>
+<td>Accessing volatile object through non-volatile glvalue</td>
+<td>Undefined behavior</td>
+<td>Do not <code>const_cast</code>/<code>reinterpret_cast</code> volatile away</td>
+</tr>
+</tbody>
+</table>
+<h3>When <code>volatile</code> is appropriate</h3>
+<ul>
+<li>Memory-mapped hardware registers whose values can change asynchronously between accesses; each required hardware read or write must be a distinct volatile access.</li>
+<li>Objects modified by an asynchronous signal handler: a <code>volatile std::sig_atomic_t</code> flag is the classic single-byte/signal-safe communication mechanism; operations in the handler must still be async-signal-safe.</li>
+<li>Local automatic variables modified between <code>setjmp</code> and <code>longjmp</code>: the standard makes non-volatile modified locals indeterminate after <code>longjmp</code>; volatile preserves the value.</li>
+<li>Not for thread synchronization, thread-safe counters, or publishing data between threads: use <code>std::atomic&lt;T&gt;</code>, <code>std::atomic_ref&lt;T&gt;</code> (C++20), mutexes, or condition variables.</li>
+<li>Not as a general optimization barrier or substitute for <code>std::atomic</code>: it does not prevent CPU reordering or provide memory fences between threads.</li>
+<li>Avoid read-modify-write operations (<code>++</code>, <code>--</code>, compound assignment) on volatile scalars: they are still non-atomic, and C++20 deprecates increment/decrement on volatile-qualified arithmetic types (GCC warns with <code>-Wvolatile</code>). Write explicit separated load/store if MMIO requires it, or use atomics for shared data.</li>
+</ul>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses. Do not just read these; compile them and observe.</p>
+<h3>Trap 1 — <code>volatile</code> is not atomic and is not safe for shared counters</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+volatile int counter = 0;
+
+int main() {
+    std::vector&lt;std::thread&gt; threads;
+    for (int t = 0; t &lt; 4; ++t) {
+        threads.emplace_back([] {
+            for (int i = 0; i &lt; 100000; ++i) {
+                ++counter;   // data race: load, add, store is not atomic
+            }
+        });
+    }
+    for (auto&amp; t : threads) t.join();
+    std::cout &lt;&lt; "counter=" &lt;&lt; counter &lt;&lt; '\n';
+}</code></pre>
+<p>Compile with threads and run:</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -O2 -pthread volatile_counter.cpp -o volatile_counter
+./volatile_counter</code></pre>
+<p>The output is typically less than <code>400000</code> (for example <code>counter=217843</code>), but it is unspecified and the program has undefined behavior from the data race. Even a run that happens to print <code>400000</code> is still UB.</p>
+<p><strong>Why:</strong> <code>++counter</code> expands to a volatile load, an addition, and a volatile store; another thread can interleave between them, losing updates. Volatile does not make the read-modify-write atomic and does not prevent race conditions. For shared data use <code>std::atomic&lt;int&gt; counter{0}; ++counter;</code>; <code>++</code> on an atomic is an atomic fetch-add. C++20 also deprecates <code>++</code>/<code>--</code> on volatile arithmetic types, and GCC warns under <code>-Wvolatile</code>.</p>
+<h3>Trap 2 — <code>volatile</code> is not a memory fence or release/acquire synchronization</h3>
+<pre data-lang="cpp"><code>int payload = 0;
+volatile bool ready = false;
+
+// Thread 1:
+payload = 42;
+ready = true;              // volatile store, but not a release operation
+
+// Thread 2:
+while (!ready) { }         // volatile load, but not an acquire operation
+std::cout &lt;&lt; payload;      // data race on non-atomic payload; may see 0 or UB</code></pre>
+<p><strong>Why:</strong> volatile forces the <code>ready</code> load/store to occur, but it does not order non-volatile <code>payload</code> accesses with respect to other threads, does not synchronize-with anything, and does not make <code>payload</code> safe to read concurrently. Use an atomic flag with release/acquire ordering:</p>
+<pre data-lang="cpp"><code>int payload = 0;
+std::atomic&lt;bool&gt; ready{false};
+
+// Thread 1:
+payload = 42;
+ready.store(true, std::memory_order_release);
+
+// Thread 2:
+while (!ready.load(std::memory_order_acquire)) { }
+std::cout &lt;&lt; payload;      // safe after acquire observes the release store</code></pre>
+<p>The release store publishes the payload write; the acquire load that reads <code>true</code> synchronizes with it.</p>
+<h3>Trap 3 — casting away <code>volatile</code> and using a non-volatile glvalue is undefined behavior</h3>
+<pre data-lang="cpp"><code>volatile int reg = 0;
+int* p = const_cast&lt;int*&gt;(&amp;reg);   // discards volatile
+*p = 1;                            // UB: volatile object accessed through non-volatile glvalue
+// Compiler may optimize away or merge accesses to *p because it no longer knows it is volatile.</code></pre>
+<p><strong>Why:</strong> removing volatile from the type tells the compiler the object is ordinary memory, so it may cache, combine, or eliminate accesses that must remain observable. The standard treats accessing an object defined volatile through a non-volatile glvalue as undefined behavior. Keep the type <code>volatile int*</code> and perform each required access through it; never use <code>const_cast</code> to discard volatile in order to silence a compiler error.</p>
+<h3>Trap 4 — <code>volatile int*</code> and <code>int* volatile</code> are different types</h3>
+<pre data-lang="cpp"><code>int a = 1;
+int b = 2;
+
+volatile int* p = &amp;a;        // pointer to volatile int; p itself is reassignable
+int* volatile q = &amp;a;        // volatile pointer to int; *q is ordinary int
+
+static_assert(std::is_same_v&lt;decltype(p), volatile int*&gt;);
+static_assert(std::is_same_v&lt;decltype(q), int* volatile&gt;);
+
+p = &amp;b;                      // OK: changes the pointer object p (non-volatile)
+*q = 3;                      // OK: modifies ordinary int through q
+// int&amp; r = *p;              // error: discards volatile from *p
+
+volatile int* const cp = &amp;a; // const pointer to volatile int
+// cp = &amp;b;                  // error: cp is const</code></pre>
+<p><strong>Why:</strong> cv-qualifiers before <code>*</code> qualify the pointee; cv-qualifiers after <code>*</code> qualify the pointer object itself. Mixing them up either forces every pointer load/store to be volatile (when you meant the register) or leaves the target accesses non-volatile (when you meant to touch a hardware register). Adding volatile to a pointee is implicit; dropping it is not, and should be done only if the object was never actually volatile.</p>
+<h3>Trap 5 — top-level volatile is dropped by value copies and by-value <code>auto</code></h3>
+<pre data-lang="cpp"><code>#include &lt;type_traits&gt;
+
+volatile int hardware_flag = 1;
+auto value = hardware_flag;        // int: top-level volatile dropped
+static_assert(!std::is_volatile_v&lt;decltype(value)&gt;);
+
+auto&amp; ref = hardware_flag;         // volatile int&amp;: preserves volatile
+static_assert(std::is_volatile_v&lt;std::remove_reference_t&lt;decltype(ref)&gt;&gt;);</code></pre>
+<p><strong>Why:</strong> copying a volatile object reads it once and stores the result in an ordinary object; the copy is not volatile and the compiler may reuse it freely. By-value deduction drops top-level cv-qualifiers just like <code>const</code>; use <code>volatile int*</code> or <code>volatile int&amp;</code> (or keep the volatile object itself) if every access must remain volatile. Volatile-qualified function parameters and return types are also deprecated in C++20 (<code>-Wvolatile</code>); pass a <code>volatile</code> pointer/reference instead of relying on by-value <code>volatile</code> parameters.</p>
+<h2>5. Misc</h2>
+<h3>Compiler and language rules</h3>
+<ul>
+<li>Every lvalue-to-rvalue conversion on a volatile object is a side effect the implementation must perform; writes through a volatile glvalue are also observable side effects.</li>
+<li>The compiler may not assume a volatile object's value stays constant between two reads, so it reloads on each volatile read; it may still reorder unrelated non-volatile computations in ways that are not observable in the abstract machine.</li>
+<li><code>volatile</code> is not a memory fence, does not imply <code>std::memory_order</code>, and does not prevent CPU or compiler reordering of non-volatile accesses around it; use atomics with explicit orders for inter-thread ordering.</li>
+<li>Top-level cv-qualifiers are dropped in by-value copies and parameter adjustments, as with <code>const</code>; pointers/references preserve volatile qualification of the access path.</li>
+<li><code>std::is_volatile_v&lt;T&gt;</code>, <code>std::remove_volatile_t&lt;T&gt;</code>, <code>std::add_volatile_t&lt;T&gt;</code>, and <code>std::is_volatile_v</code> in type traits inspect or modify the qualifier.</li>
+<li><code>const volatile</code> objects are both non-modifiable through the glvalue and accessed volatilely; useful for read-only hardware status registers.</li>
+<li><code>volatile</code> member functions are declared like <code>const</code> member functions and make <code>this</code> a <code>volatile Class*</code>; a function must be <code>volatile</code> (or <code>const volatile</code>) to be called on a volatile object.</li>
+<li>C++20 deprecates increment/decrement on volatile-qualified arithmetic types and volatile-qualified function parameters/return types; GCC reports <code>-Wvolatile</code>. Prefer explicit volatile loads/stores for MMIO or atomics for concurrency.</li>
+</ul>
+<h3>Practical guidance</h3>
+<ul>
+<li>Ordinary application variables should be <code>const</code> or mutable as appropriate, not <code>volatile</code>; adding <code>volatile</code> to local loop counters or shared data usually signals a misconception and can slow code down.</li>
+<li>For threads, use <code>std::atomic&lt;T&gt;</code> or <code>std::atomic_ref&lt;T&gt;</code> (C++20) with the correct memory order; for mutual exclusion use <code>std::mutex</code>/<code>std::condition_variable</code>.</li>
+<li>For signal handlers, use <code>volatile std::sig_atomic_t</code> for simple flags and keep handler code async-signal-safe.</li>
+<li>For memory-mapped I/O, isolate volatile pointer access in a small hardware-register layer; use explicit load/store and avoid compound operations unless hardware semantics are documented.</li>
+<li>For <code>setjmp</code>/<code>longjmp</code>, make locals modified after <code>setjmp</code> volatile if their values must survive the <code>longjmp</code>; prefer C++ exceptions/RAII over <code>setjmp</code> in modern code.</li>
+<li>Do not cast away <code>volatile</code> to call a non-volatile API on a real volatile object; fix the API or copy the value through an explicit volatile read into a temporary ordinary value.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; output matches the seven lines.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain what <code>volatile</code> guarantees about loads/stores and what it does not guarantee about atomicity, ordering, and synchronization.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 1 with multiple threads; fix it with <code>std::atomic&lt;int&gt;</code> and explain why the original has undefined behavior even if a run prints <code>400000</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2 conceptually; rewrite the handoff with <code>std::atomic&lt;bool&gt;</code> release/acquire and explain how synchronizes-with makes the payload read safe.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; explain why accessing a volatile object through a non-volatile glvalue is UB and fix the code by preserving <code>volatile int*</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 4; write the types of <code>volatile int*</code>, <code>int* volatile</code>, and <code>volatile int* volatile</code>, and explain allowed/implicit conversions.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 5; show where top-level volatile is dropped and how to keep volatile access through a pointer or reference.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Given three scenarios (MMIO register, signal flag, shared thread counter), choose <code>volatile</code>, <code>volatile std::sig_atomic_t</code>, or <code>std::atomic&lt;T&gt;</code> and justify each.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Explain why <code>volatile int counter; ++counter;</code> is not thread-safe and why GCC warns with <code>-Wvolatile</code> in C++20.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">10-minute closed-book: write a minimal <code>volatile</code> register-read/write wrapper and an atomic release/acquire flag handoff, and list the guarantees each one provides.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: B-intermediate-volatile-001.md</span>
+  <span>Axis B · Intermediate · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::advance — iterator navigation</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis A · Intermediate</div>
+  <h1>std::advance — iterator navigation</h1>
+  <div class="meta"><span><b>Axis</b> A</span><span><b>Difficulty</b> Intermediate</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-15</span><span><b>Syntax</b> <code>std::advance</code></span></div>
+</header>
+<p><strong>Axis A — Build.</strong> Prerequisite: <code>B-intermediate-iterator-001.md</code> for iterator categories and <code>std::iterator_traits</code>. Scope: <code>std::advance(it, n)</code> semantics, iterator-category dispatch, return type, complexity, negative offsets, bounds and invalidation rules, and comparison with <code>std::next</code>, <code>std::prev</code>, <code>std::distance</code>, and C++20 <code>std::ranges::advance</code>. <strong>Out of scope:</strong> writing full random-access iterators, stream iterator internals, ranges sentinel design, and container-specific iterator implementations.</p>
+<h2>1. Define</h2>
+<p><code>std::advance(it, n)</code> advances the iterator <code>it</code> in place by <code>n</code> positions and returns <code>void</code>: it uses <code>it += n</code> in constant time for random-access iterators, walks <code>++it</code> or <code>--it</code> in O(|n|) time for bidirectional iterators (negative <code>n</code> allowed), and only walks <code>++it</code> in O(n) time for input/forward iterators where <code>n</code> must be non-negative; it performs no bounds checking and cannot detect invalidated iterators.</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>implements <code>my_advance_impl</code> overloads for <code>random_access_iterator_tag</code>, <code>bidirectional_iterator_tag</code>, <code>forward_iterator_tag</code>, and <code>input_iterator_tag</code>, plus a <code>my_advance</code> dispatcher using <code>std::iterator_traits&lt;It&gt;::iterator_category</code>;</li>
+<li>advances a <code>std::vector&lt;int&gt;::iterator</code> by <code>+3</code> and <code>-2</code>, and compares the result with <code>std::advance</code>;</li>
+<li>advances a <code>std::list&lt;int&gt;::iterator</code> by <code>+2</code> and <code>-1</code> to exercise the bidirectional overload;</li>
+<li>advances a <code>std::forward_list&lt;int&gt;::iterator</code> by <code>+2</code> and a <code>std::array&lt;int, 3&gt;::iterator</code> by <code>+2</code>;</li>
+<li>uses <code>std::next</code> and <code>std::prev</code> to show they return new iterators without modifying the original;</li>
+<li>checks with <code>static_assert</code> that <code>std::advance</code> returns <code>void</code>;</li>
+<li>prints the observed values.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined advance_probe.cpp -o advance_probe
+./advance_probe</code></pre>
+<pre data-lang="cpp"><code>// advance_probe.cpp
+#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;forward_list&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;list&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+template &lt;class It, class Dist&gt;
+void my_advance_impl(It&amp; it, Dist n, std::random_access_iterator_tag) {
+    it += n;
+}
+
+template &lt;class It, class Dist&gt;
+void my_advance_impl(It&amp; it, Dist n, std::bidirectional_iterator_tag) {
+    if (n &gt;= 0) {
+        while (n-- &gt; 0) ++it;
+    } else {
+        while (n++ &lt; 0) --it;
+    }
+}
+
+template &lt;class It, class Dist&gt;
+void my_advance_impl(It&amp; it, Dist n, std::forward_iterator_tag) {
+    assert(n &gt;= 0);
+    while (n-- &gt; 0) ++it;
+}
+
+template &lt;class It, class Dist&gt;
+void my_advance_impl(It&amp; it, Dist n, std::input_iterator_tag) {
+    assert(n &gt;= 0);
+    while (n-- &gt; 0) ++it;
+}
+
+template &lt;class It, class Dist&gt;
+void my_advance(It&amp; it, Dist n) {
+    using Category = typename std::iterator_traits&lt;It&gt;::iterator_category;
+    my_advance_impl(it, n, Category{});
+}
+
+int main() {
+    std::vector&lt;int&gt; v{10, 20, 30, 40, 50};
+    auto vit = v.begin();
+    std::advance(vit, 3);
+    assert(*vit == 40);
+    auto my_vit = v.begin();
+    my_advance(my_vit, 3);
+    assert(my_vit == vit);
+    my_advance(my_vit, -2);
+    assert(*my_vit == 20);
+    std::cout &lt;&lt; "vector_advance=" &lt;&lt; *vit &lt;&lt; '\n';
+    std::cout &lt;&lt; "negative_advance=" &lt;&lt; *my_vit &lt;&lt; '\n';
+
+    std::list&lt;int&gt; l{1, 2, 3, 4};
+    auto lit = l.begin();
+    std::advance(lit, 2);
+    assert(*lit == 3);
+    auto my_lit = l.begin();
+    my_advance(my_lit, 2);
+    assert(my_lit == lit);
+    my_advance(my_lit, -1);
+    assert(*my_lit == 2);
+    std::cout &lt;&lt; "list_advance=" &lt;&lt; *lit &lt;&lt; '\n';
+
+    std::forward_list&lt;int&gt; fl{7, 8, 9, 10};
+    auto fit = fl.begin();
+    std::advance(fit, 2);
+    assert(*fit == 9);
+    auto my_fit = fl.begin();
+    my_advance(my_fit, 2);
+    assert(my_fit == fit);
+    std::cout &lt;&lt; "forward_list_advance=" &lt;&lt; *fit &lt;&lt; '\n';
+
+    std::array&lt;int, 3&gt; arr{4, 5, 6};
+    auto ait = arr.begin();
+    std::advance(ait, 2);
+    assert(*ait == 6);
+    auto my_ait = arr.begin();
+    my_advance(my_ait, 2);
+    assert(my_ait == ait);
+    std::cout &lt;&lt; "array_advance=" &lt;&lt; *ait &lt;&lt; '\n';
+
+    auto nxt = std::next(v.begin(), 2);
+    auto prv = std::prev(v.end(), 2);
+    assert(*nxt == 30 &amp;&amp; *prv == 40);
+    std::cout &lt;&lt; "next=" &lt;&lt; *nxt &lt;&lt; " prev=" &lt;&lt; *prv &lt;&lt; '\n';
+
+    static_assert(std::is_same_v&lt;
+        decltype(std::advance(std::declval&lt;std::vector&lt;int&gt;::iterator&amp;&gt;(), 1)),
+        void&gt;);
+    std::cout &lt;&lt; "advance_returns_void=yes\n";
+}</code></pre>
+<p>Expected output:</p>
+<pre data-lang="text"><code>vector_advance=40
+negative_advance=20
+list_advance=3
+forward_list_advance=9
+array_advance=6
+next=30 prev=40
+advance_returns_void=yes</code></pre>
+<p>The tag-dispatched overload is the core implementation idea: adding a new iterator category changes which overload runs; random-access iterators go straight to <code>+= n</code>, while forward/bidirectional iterators must step one position at a time.</p>
+<h2>3. Recite</h2>
+<h3>Signature and semantics</h3>
+<pre data-lang="cpp"><code>template &lt;class InputIt, class Distance&gt;
+constexpr void advance(InputIt&amp; it, Distance n); // constexpr since C++17</code></pre>
+<ul>
+<li>Modifies <code>it</code> by reference; returns <code>void</code>.</li>
+<li><code>n</code> is converted to <code>iterator_traits&lt;InputIt&gt;::difference_type</code> in libstdc++.</li>
+<li>It does not check bounds, element lifetime, or iterator validity.</li>
+<li>Negative <code>n</code> is allowed only for bidirectional and random-access iterators.</li>
+<li>Output iterators are not input iterators; libstdc++ provides a deleted <code>__advance</code> overload to diagnose that misuse.</li>
+</ul>
+<h3>Cost by iterator category</h3>
+<table class="keep">
+<thead><tr>
+<th>Iterator category</th>
+<th>Negative <code>n</code></th>
+<th>Implementation strategy</th>
+<th>Complexity</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Input iterator</td>
+<td>Not allowed (<code>n &gt;= 0</code>)</td>
+<td>Repeated <code>++it</code></td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>Forward iterator</td>
+<td>Not allowed (<code>n &gt;= 0</code>)</td>
+<td>Repeated <code>++it</code></td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>Bidirectional iterator</td>
+<td>Allowed</td>
+<td>Repeated <code>++it</code> or <code>--it</code></td>
+<td>O(abs(n))</td>
+</tr>
+<tr>
+<td>Random-access iterator</td>
+<td>Allowed</td>
+<td><code>it += n</code> (libstdc++ special-cases <code>+1</code> and <code>-1</code>)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>Output iterator</td>
+<td>Not supported</td>
+<td>Rejected by the input-iterator requirement / deleted overload</td>
+<td>Not valid</td>
+</tr>
+</tbody>
+</table>
+<p>The standard does not require a particular implementation, only the complexity and effects above. The category dispatch shown in section 2 mirrors libstdc++'s <code>__advance</code> overloads in <code>bits/stl_iterator_base_funcs.h</code>.</p>
+<h3>Related algorithms</h3>
+<table>
+<thead><tr>
+<th>Function</th>
+<th>Returns</th>
+<th>Modifies original?</th>
+<th>Notes</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>std::advance(it, n)</code></td>
+<td><code>void</code></td>
+<td>Yes, <code>it</code> by reference</td>
+<td>Generic; category-dispatched</td>
+</tr>
+<tr>
+<td><code>std::next(it, n = 1)</code></td>
+<td>Iterator copy</td>
+<td>No</td>
+<td>C++11; copies <code>it</code> then calls <code>advance</code></td>
+</tr>
+<tr>
+<td><code>std::prev(it, n = 1)</code></td>
+<td>Iterator copy</td>
+<td>No</td>
+<td>C++11; requires bidirectional iterator; advances by <code>-n</code></td>
+</tr>
+<tr>
+<td><code>std::distance(first, last)</code></td>
+<td><code>difference_type</code></td>
+<td>No</td>
+<td>O(1) for random access, O(n) otherwise</td>
+</tr>
+<tr>
+<td><code>std::ranges::advance(it, n)</code></td>
+<td><code>void</code></td>
+<td>Yes</td>
+<td>C++20; concept-based dispatch; supports input/output iterators</td>
+</tr>
+<tr>
+<td><code>std::ranges::advance(it, bound)</code></td>
+<td><code>void</code></td>
+<td>Yes</td>
+<td>C++20; advances to sentinel <code>bound</code></td>
+</tr>
+<tr>
+<td><code>std::ranges::advance(it, n, bound)</code></td>
+<td>Remaining distance</td>
+<td>Yes</td>
+<td>C++20; stops at bound and returns unused count</td>
+</tr>
+</tbody>
+</table>
+<h3>Picking the right operation</h3>
+<ul>
+<li>You need to update an existing iterator in place: <code>std::advance(it, n)</code>.</li>
+<li>You need a new iterator and want to leave the original unchanged: <code>std::next(it, n)</code>.</li>
+<li>You are moving backward from a bidirectional/random-access iterator: <code>std::prev(it, n)</code> or <code>std::advance(it, -n)</code>.</li>
+<li>You know the iterator is random access and want direct iterator arithmetic: <code>it += n</code> / <code>it -= n</code>; <code>std::advance</code> is for generic code where the category varies.</li>
+<li>You need distances: <code>std::distance(first, last)</code>; do not repeatedly advance from <code>begin()</code> inside a loop.</li>
+<li>You are in C++20 and may have a sentinel or a C++20-only iterator: <code>std::ranges::advance</code>; it uses concepts and supports sentinels.</li>
+<li>You are moving a <code>std::list</code> or <code>std::forward_list</code> iterator far: remember the cost is linear; if the operation is hot, consider a different data structure or retain an iterator/cursor.</li>
+</ul>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses. Do not just read these; compile them and observe.</p>
+<h3>Trap 1 — <code>std::advance</code> returns <code>void</code></h3>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v{10, 20, 30, 40};
+
+auto it = v.begin();
+auto jt = std::advance(it, 2);   // error: cannot initialize 'jt' with void
+std::advance(it, 2);             // correct: modifies it in place
+assert(*it == 30);
+
+auto kt = std::next(v.begin(), 2); // returns a new iterator; v.begin() unchanged
+assert(*kt == 30);</code></pre>
+<p><strong>Why:</strong> <code>std::advance</code> takes the iterator by non-const reference for in-place modification and returns <code>void</code>. Use <code>std::next</code> or <code>std::prev</code> when you want a returned iterator, or call <code>std::advance</code> as a separate statement and then read <code>it</code>.</p>
+<h3>Trap 2 — negative offsets on forward or input iterators are undefined behavior</h3>
+<pre data-lang="cpp"><code>std::forward_list&lt;int&gt; xs{1, 2, 3};
+auto it = xs.begin();
+
+// std::advance(it, -1); // precondition violated: negative count
+// std::prev(it);       // does not compile: forward iterator is not bidirectional
+
+std::vector&lt;int&gt; v{1, 2, 3};
+auto vit = v.begin();
+std::advance(vit, 2);
+std::advance(vit, -1);   // OK: vector iterator is random access
+assert(*vit == 2);</code></pre>
+<p><strong>Why:</strong> input and forward iterators only support <code>++</code>, so the precondition for <code>std::advance</code> is <code>n &gt;= 0</code>; libstdc++ has a debug <code>__glibcxx_assert(__n &gt;= 0)</code>, but in release builds a negative signed count in the decrement loop is undefined behavior (and can loop for a long time or wrap). Bidirectional iterators (<code>std::list</code>, <code>std::set</code>) and random-access iterators (<code>std::vector</code>, <code>std::array</code>, pointers) support negative offsets; <code>std::prev</code> is restricted to bidirectional iterators at compile time.</p>
+<h3>Trap 3 — advancing past <code>end()</code> or before <code>begin()</code> is undefined behavior</h3>
+<pre data-lang="cpp"><code>std::vector&lt;int&gt; v{10, 20, 30};
+
+auto it = v.begin();
+std::advance(it, 3);
+assert(it == v.end());      // one-past-the-end is valid to hold
+// std::advance(it, 1);     // UB: beyond end()
+// assert(*it);             // UB: dereferencing end()
+
+auto jt = v.begin();
+// std::advance(jt, -1);    // UB: before begin() for a random-access iterator</code></pre>
+<p><strong>Why:</strong> <code>std::advance</code> only moves the iterator; it never compares against <code>begin()</code> or <code>end()</code>. A one-past-the-end iterator is valid to hold and compare, but advancing beyond it, decrementing before <code>begin()</code>, or dereferencing an end iterator is undefined behavior. Check available distance or ensure callers prove the range; for random-access iterators, compare <code>n</code> with <code>distance(begin, end)</code> (or <code>end - it</code>) before advancing.</p>
+<h3>Trap 4 — <code>std::advance</code> is O(n) on list and forward_list, not O(1)</h3>
+<pre data-lang="cpp"><code>std::list&lt;int&gt; xs(1000);
+for (int i = 0; i &lt; 1000; ++i) {
+    auto it = xs.begin();
+    std::advance(it, i);   // total O(n^2) over the loop
+    // use *it or move an iterator incrementally instead
+}</code></pre>
+<p><strong>Why:</strong> only random-access iterators implement <code>it += n</code> in constant time. <code>std::list</code> is bidirectional and <code>std::forward_list</code> is forward; each <code>std::advance</code> walks node by node in O(abs(n)), so repeatedly advancing from <code>begin()</code> to index <code>i</code> costs O(n²) across a loop. Keep a moving iterator (<code>++it</code>), use a random-access container (<code>std::vector</code>) when random indexing is hot, or cache positions.</p>
+<h3>Trap 5 — <code>std::advance</code> cannot detect an invalidated iterator</h3>
+<p>Complete file:</p>
+<pre data-lang="cpp"><code>#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v{1, 2, 3};
+    auto it = v.begin();
+    v.push_back(4);          // may reallocate and invalidate it
+    std::advance(it, 1);     // moving a stale iterator is UB
+    std::cout &lt;&lt; *it &lt;&lt; '\n';
+}</code></pre>
+<pre data-lang="bash"><code>g++ -std=c++20 -g -fsanitize=address,undefined \
+    advance_invalidated.cpp -o advance_invalidated
+./advance_invalidated</code></pre>
+<p>ASan reports a <strong>heap-use-after-free</strong> when <code>*it</code> is read (and the <code>std::advance</code> step already used the stale pointer).</p>
+<p><strong>Why:</strong> <code>std::advance</code> is just iterator arithmetic/stepping; it has no knowledge of the container or its reallocation history. Any operation that reallocates or erases invalidates iterators according to that container's rules; reacquire <code>begin()</code>/the iterator after mutation or <code>reserve()</code> enough capacity before storing it. The same applies to <code>std::next</code> and <code>std::prev</code> when given a stale iterator copy.</p>
+<h2>5. Misc</h2>
+<h3>Implementation notes</h3>
+<ul>
+<li>Libstdc++ implements <code>std::advance</code> in <code>/usr/include/c++/15/bits/stl_iterator_base_funcs.h</code>: <code>advance</code> converts the distance to <code>iterator_traits&lt;InputIt&gt;::difference_type</code>, obtains <code>std::__iterator_category</code>, and calls the matching <code>__advance</code> overload.</li>
+<li>The random-access overload special-cases compile-time <code>+1</code> and <code>-1</code> to use <code>++</code>/<code>--</code>; otherwise it executes <code>it += n</code>.</li>
+<li>The bidirectional overload uses <code>while (n--) ++it</code> for positive counts and <code>while (n++) --it</code> for negative counts.</li>
+<li>The input/forward overload checks <code>n &gt;= 0</code> via a debug assertion and loops <code>++it</code>.</li>
+<li>The output-iterator overload is deleted in C++11 and later, giving a clearer error than a missing <code>++</code> operation.</li>
+<li><code>std::next</code> and <code>std::prev</code> are thin wrappers around <code>advance</code>; <code>next</code> calls <code>advance(x, n)</code> and returns <code>x</code>, while <code>prev</code> calls <code>advance(x, -n)</code> and requires bidirectional iterators.</li>
+</ul>
+<h3>Correctness and performance rules</h3>
+<ul>
+<li><code>std::advance</code> does not return the iterator; use <code>std::next</code>/<code>std::prev</code> for returned copies.</li>
+<li>For random-access iterators, <code>it += n</code> is direct and O(1); use <code>std::advance</code> in generic code where the category is not statically known.</li>
+<li>For <code>std::list</code>, <code>std::forward_list</code>, and other node-based containers, advancing is linear; avoid repeated <code>advance(begin, i)</code> in loops.</li>
+<li>Check bounds yourself: <code>std::advance(it, n)</code> assumes the final position lies in <code>[begin(), end()]</code> (or is valid for the container); <code>n</code> negative requires a position not before <code>begin()</code> and a bidirectional/random-access iterator.</li>
+<li>Never retain an iterator across a potentially reallocating or erasing operation; <code>std::advance</code> cannot refresh a stale iterator.</li>
+<li><code>std::advance</code> works on raw pointers and <code>std::array</code> iterators as random-access iterators; <code>std::advance(p, n)</code> is equivalent to <code>p += n</code>.</li>
+<li><code>std::advance</code> is <code>constexpr</code> since C++17 when the iterator operations are constexpr; this allows constexpr traversal in C++17+.</li>
+<li>Use <code>std::ranges::advance</code> in C++20 when you need concept-based dispatch, sentinel bounds, or a remaining-distance return; legacy <code>std::advance</code> remains category/tag based and requires <code>iterator_traits</code>.</li>
+</ul>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; output matches the seven lines.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">State the signature, return type, and complexity of <code>std::advance</code> for input, forward, bidirectional, random-access, and output iterators.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 1; explain why <code>auto jt = std::advance(it, n)</code> does not compile and rewrite it with <code>std::advance</code> plus <code>std::next</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2; explain why negative <code>n</code> is allowed for bidirectional/random access and why <code>std::prev</code> rejects forward iterators at compile time.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; show the difference between holding <code>end()</code> and advancing past it, and state the precondition for negative <code>n</code> at <code>begin()</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 4 with a timing or operation-count argument; rewrite the loop using an incrementally advanced iterator or a <code>std::vector</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 5 under ASan; fix it once with <code>reserve()</code> and once by reacquiring <code>begin()</code>.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Rewrite a loop that calls <code>std::advance(begin(), i)</code> on a <code>std::list</code> to use an iterator advanced once per iteration; compare the complexity.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Compare <code>std::advance</code>, <code>std::next</code>, <code>std::prev</code>, <code>std::distance</code>, and <code>std::ranges::advance</code>; choose one for each of four scenarios.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">10-minute closed-book: implement a tag-dispatched <code>my_advance</code> for random-access, bidirectional, and forward iterators, and test it against <code>std::advance</code> on <code>vector</code>, <code>list</code>, and <code>forward_list</code>.</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: A-intermediate-advance-001.md</span>
+  <span>Axis A · Intermediate · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

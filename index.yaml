@@ -33,6 +33,30 @@ cards:
   noexcept-001:
     file: B-intermediate-noexcept-001.md
     topic: "noexcept — exception specification"
+  advance-001:
+    file: A-intermediate-advance-001.md
+    topic: "std::advance — iterator navigation"
+    physical:
+      id: P-008
+      last_modified: 2026-12-15
+      md: output/A-intermediate-advance-001.card.md
+      html: output/A-intermediate-advance-001.card.html
+  const-001:
+    file: C-intermediate-const-001.md
+    topic: "const — const-correctness"
+    physical:
+      id: P-009
+      last_modified: 2026-12-15
+      md: output/C-intermediate-const-001.card.md
+      html: output/C-intermediate-const-001.card.html
+  volatile-001:
+    file: B-intermediate-volatile-001.md
+    topic: "volatile — cv qualifier"
+    physical:
+      id: P-010
+      last_modified: 2026-12-15
+      md: output/B-intermediate-volatile-001.card.md
+      html: output/B-intermediate-volatile-001.card.html
   container-001:
     file: C-intermediate-container-001.md
     topic: "Choosing a sequence container"
