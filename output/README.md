@@ -28,12 +28,13 @@ Open `index.html` to choose an A4 card or the 90 × 54 mm physical card. The `ou
 Source snapshots in `docs/source/`:
 
 - `stl_vector.h` — `bits/stl_vector.h`
+- `array` — `<array>` (`include/std/array`)
 - `stl_iterator_base_types.h` — `bits/stl_iterator_base_types.h`
 - `allocator.h` — `bits/allocator.h`
 - `new_allocator.h` — `bits/new_allocator.h`
 - `c++allocator.h` — `bits/c++allocator.h` (from `config/allocator/new_allocator_base.h`)
 
-The iterator and allocator snapshots are from GCC 15.2.0 libstdc++ (`releases/gcc-15.2.0`, commit `5115c7e447fc07457443df874bf57840e8316d5f`), retrieved 2026-12-15.
+The array, iterator, and allocator snapshots are from GCC 15.2.0 libstdc++ (`releases/gcc-15.2.0`, commit `5115c7e447fc07457443df874bf57840e8316d5f`), retrieved 2026-12-15.
 
 Source reading copies:
 
@@ -41,6 +42,8 @@ Source reading copies:
 - `stl_vector.print.landscape.html` / `.pdf` — landscape, two columns, 7pt, 21 pages
 - `vector.tcc.print.html` / `.pdf` — portrait, single column, 13 pages
 - `vector.tcc.print.landscape.html` / `.pdf` — landscape, two columns, 7pt, 12 pages
+- `array.print.html` / `.pdf` — portrait, single column, 6 pages
+- `array.print.landscape.html` / `.pdf` — landscape, two columns, 7pt, 6 pages
 - `stl_iterator_base_types.print.html` / `.pdf` — portrait, single column, 4 pages
 - `stl_iterator_base_types.print.landscape.html` / `.pdf` — landscape, two columns, 6pt, 4 pages
 - `allocator.print.html` / `.pdf` — portrait, single column, 4 pages

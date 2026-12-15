@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::array — internals</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #bbb;
+    --code-bg: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #e9e9e9;
+    font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+    line-height: 1.42;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 1mm 4mm rgba(0, 0, 0, .18);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.5mm 4mm;
+    background: #222;
+    color: #fff;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+  }
+
+  .toolbar a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: .4pt solid rgba(255,255,255,.5);
+  }
+
+  .toolbar button {
+    font: inherit;
+    padding: 1.2mm 3mm;
+    border: .5pt solid #fff;
+    border-radius: 1mm;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.18;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1 {
+    margin: 0 0 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.4pt solid var(--ink);
+    font-size: 20pt;
+  }
+
+  h2 {
+    margin: 8mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: .6pt solid var(--rule);
+    font-size: 14pt;
+  }
+
+  h3 {
+    margin: 6mm 0 2mm;
+    font-size: 11.5pt;
+  }
+
+  h4 {
+    margin: 5mm 0 2mm;
+    font-size: 10.5pt;
+  }
+
+  p { margin: 0 0 2.4mm; }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .4mm;
+  }
+
+  code {
+    padding: 0 .5mm;
+    border: .3pt solid #ddd;
+    border-radius: .8mm;
+    background: #f2f2f2;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.8pt;
+  }
+
+  pre {
+    margin: 2.5mm 0 3.5mm;
+    padding: 2.2mm 2.5mm;
+    border: .5pt solid var(--rule);
+    border-left: 2pt solid #555;
+    background: var(--code-bg);
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    break-inside: auto;
+    page-break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    white-space: inherit;
+    overflow-wrap: inherit;
+  }
+
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 1.2mm;
+    color: var(--muted);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  table {
+    width: 100%;
+    margin: 3mm 0 4mm;
+    border-collapse: collapse;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead { display: table-header-group; }
+
+  table.keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    padding: 1.4mm 1.8mm;
+    border: .5pt solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #ececec;
+    font-weight: 700;
+  }
+
+  ul, ol {
+    margin: 0 0 3mm 5mm;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  ul.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+
+  li.check {
+    position: relative;
+    list-style: none;
+    margin: 0 0 1.6mm;
+    padding-left: 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  li.check .box {
+    position: absolute;
+    left: 0;
+    top: .55mm;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: .7pt solid #333;
+    background: #fff;
+  }
+
+  li.check .check-text { display: inline; }
+
+  li.check .box.checked::after {
+    content: "✓";
+    display: block;
+    margin-top: -1.1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 9pt;
+    line-height: 1;
+    text-align: center;
+  }
+
+  blockquote {
+    margin: 3mm 0;
+    padding: 1.5mm 0 1.5mm 4mm;
+    border-left: 2pt solid #999;
+    color: #333;
+  }
+
+  blockquote p { margin: 0; }
+
+  hr {
+    margin: 6mm 0;
+    border: 0;
+    border-top: .6pt solid var(--rule);
+  }
+
+  .card-header { margin-bottom: 7mm; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    padding: 2mm 0;
+    border-top: .6pt solid var(--rule);
+    border-bottom: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #333;
+  }
+
+  .meta b {
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 7.2pt;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: .5mm 1.5mm;
+    border: .5pt solid #333;
+    border-radius: 1mm;
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .card-footer {
+    margin-top: 10mm;
+    padding-top: 2mm;
+    border-top: .6pt solid var(--rule);
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+
+  .index-list {
+    margin-top: 5mm;
+    font-family: "DejaVu Sans", sans-serif;
+  }
+
+  .index-list td:first-child { font-weight: 700; }
+
+  .physical-meta {
+    display: block;
+    color: #666;
+    font-size: 7.2pt;
+    font-weight: 400;
+  }
+
+  @media screen {
+    body { padding: 8mm 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .no-print { display: none !important; }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    pre {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <a href="index.html">All cards</a>
+  <button type="button" onclick="window.print()">Print this card</button>
+</div>
+<main class="page">
+
+<header class="card-header">
+  <div class="eyebrow">C++ Flash Card · Axis B · Intermediate</div>
+  <h1>std::array — internals</h1>
+  <div class="meta"><span><b>Axis</b> B</span><span><b>Difficulty</b> Intermediate</span><span><b>Status</b> <span class="badge">draft</span></span><span><b>Reviewed</b> 2026-12-15</span><span><b>Syntax</b> <code>std::array</code></span></div>
+</header>
+<p><strong>Axis B — Diagnose.</strong> Prerequisite: <code>A-starter-array-001.md</code> and basic aggregate/value-initialization rules. Scope: the libstdc++ implementation of <code>std::array</code> — <code>__array_traits</code>, the <code>_M_elems</code> storage member, zero-size <code>std::array&lt;T, 0&gt;</code>, aggregate initialization, pointer iterators, <code>data()</code>, tuple/<code>get</code>/structured-binding behavior, swap/comparison internals, and the line between standard guarantees and implementation observations. <strong>Out of scope:</strong> writing a replacement container, allocators, <code>std::span</code>, ranges algorithms, and the full tuple protocol for non-array types.</p>
+<h2>1. Define</h2>
+<p><code>std::array&lt;T, N&gt;</code> is an aggregate holding one inline array subobject — in libstdc++, <code>__array_traits&lt;T, N&gt;::_Type _M_elems</code>, which is <code>T[N]</code> for <code>N &gt; 0</code> and a tiny empty helper type for <code>N == 0</code> — so it has contiguous fixed-size storage, no allocator, no dynamic allocation, no user-declared constructors or destructor, and contiguous random-access iterators (raw <code>T*</code> in libstdc++).</p>
+<h2>2. Implement</h2>
+<p>Write a program that:</p>
+<ol>
+<li>creates <code>std::array&lt;int, 4&gt; a{{1, 2, 3, 4}}</code> and verifies it is an aggregate;</li>
+<li>checks <code>size()</code>, <code>std::tuple_size</code>, <code>std::tuple_element</code>, and contiguity through <code>data() + i == &amp;a[i]</code>;</li>
+<li>prints whether <code>sizeof(std::array&lt;int, 4&gt;)</code> matches <code>sizeof(int[4])</code> as an implementation observation;</li>
+<li>creates <code>std::array&lt;int, 0&gt; z{}</code> and checks <code>empty()</code> and <code>begin() == end()</code>, printing whether <code>z.data()</code> is null as another implementation observation;</li>
+<li>reads an element through <code>std::get&lt;1&gt;(a)</code> and structured bindings, and sums the bound values;</li>
+<li>copies <code>a</code>, mutates one element, and calls <code>std::swap(a, b)</code> to verify element-wise copy and swap behavior;</li>
+<li>creates <code>std::array&lt;int, 3&gt;</code> with <code>std::to_array</code> (C++20) and verifies its type and contents;</li>
+<li>prints all observations.</li>
+</ol>
+<p>Reference implementation (write your own first):</p>
+<pre data-lang="bash"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+    -fsanitize=address,undefined array_internals.cpp -o array_internals
+./array_internals</code></pre>
+<pre data-lang="cpp"><code>// array_internals.cpp
+#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;tuple&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+int main() {
+    std::array&lt;int, 4&gt; a{{1, 2, 3, 4}};
+    static_assert(std::is_aggregate_v&lt;decltype(a)&gt;);
+    static_assert(std::tuple_size_v&lt;decltype(a)&gt; == 4);
+    static_assert(std::is_same_v&lt;std::tuple_element_t&lt;1, decltype(a)&gt;, int&gt;);
+
+    assert(a.size() == 4);
+    assert(a.data() == &amp;a[0]);
+    for (std::size_t i = 0; i &lt; a.size(); ++i) {
+        assert(a.data() + i == &amp;a[i]);
+    }
+
+    const bool layout_same = sizeof(a) == sizeof(int[4]);
+    std::cout &lt;&lt; "size=" &lt;&lt; a.size() &lt;&lt; '\n';
+    std::cout &lt;&lt; "contiguous=yes\n";
+    std::cout &lt;&lt; "layout_same_as_c_array=" &lt;&lt; (layout_same ? "yes" : "no") &lt;&lt; '\n';
+
+    std::array&lt;int, 0&gt; z{};
+    assert(z.empty());
+    assert(z.begin() == z.end());
+    const bool zero_data_null = (z.data() == nullptr);
+    std::cout &lt;&lt; "zero_size=" &lt;&lt; z.size() &lt;&lt; '\n';
+    std::cout &lt;&lt; "zero_data_is_null=" &lt;&lt; (zero_data_null ? "yes" : "no") &lt;&lt; '\n';
+
+    assert(std::get&lt;1&gt;(a) == 2);
+    auto [x0, x1, x2, x3] = a;
+    assert(x0 + x1 + x2 + x3 == 10);
+    std::cout &lt;&lt; "structured_sum=" &lt;&lt; x0 + x1 + x2 + x3 &lt;&lt; '\n';
+
+    auto b = a;
+    b[0] = 99;
+    assert(a[0] == 1 &amp;&amp; b[0] == 99);
+    std::swap(a, b);
+    assert(a[0] == 99 &amp;&amp; b[0] == 1);
+    std::cout &lt;&lt; "copy_and_swap=yes\n";
+
+    std::array&lt;int, 3&gt; c = std::to_array({5, 6, 7});
+    static_assert(std::is_same_v&lt;decltype(c), std::array&lt;int, 3&gt;&gt;);
+    assert(c[0] == 5 &amp;&amp; c[2] == 7);
+    std::cout &lt;&lt; "to_array_size=" &lt;&lt; c.size() &lt;&lt; '\n';
+}</code></pre>
+<p>Expected output (GCC 15.2, libstdc++):</p>
+<pre data-lang="text"><code>size=4
+contiguous=yes
+layout_same_as_c_array=yes
+zero_size=0
+zero_data_is_null=yes
+structured_sum=10
+copy_and_swap=yes
+to_array_size=3</code></pre>
+<p><code>layout_same_as_c_array</code> and <code>zero_data_is_null</code> are observations of libstdc++'s layout, not portable contracts. The guaranteed part is that <code>a</code> is contiguous, has size 4, supports aggregate initialization, exposes the tuple protocol, and copies/swaps its four elements.</p>
+<h2>3. Recite</h2>
+<h3>libstdc++ layout</h3>
+<pre data-lang="text"><code>std::array&lt;T, N&gt;
+└── __array_traits&lt;T, N&gt;::_Type _M_elems
+    ├── N &gt; 0 : T[N]                         // plain fixed array, no heap buffer
+    └── N == 0: __array_traits&lt;T, 0&gt;::_Type  // empty helper type
+                ├── operator T*() -&gt; nullptr
+                └── operator[](size_t) -&gt; __builtin_trap()</code></pre>
+<p>The <code>array</code> class has no explicit constructors, copy operations, or destructor; the comment in libstdc++ says “No explicit construct/copy/destroy for aggregate type.” Its special members are implicit and follow the element type <code>T</code>.</p>
+<h3>Standard guarantees vs implementation observations</h3>
+<table>
+<thead><tr>
+<th>Property</th>
+<th>Guarantee or observation</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Inline storage, no dynamic allocation, no allocator</td>
+<td>Guaranteed: elements are owned by the <code>array</code> object</td>
+</tr>
+<tr>
+<td><code>size() == N</code>, <code>max_size() == N</code>, <code>empty() == (N == 0)</code></td>
+<td>Guaranteed; size is part of the type</td>
+</tr>
+<tr>
+<td>Contiguity: <code>data() + i == &amp;a[i]</code>, <code>&amp;a[0]</code></td>
+<td>Guaranteed for valid indices; <code>[data(), data() + size())</code> is a valid range</td>
+</tr>
+<tr>
+<td>Iterator category and contiguity</td>
+<td>Guaranteed contiguous random-access iterator; exact type is implementation-defined</td>
+</tr>
+<tr>
+<td><code>iterator</code> is <code>T*</code></td>
+<td>Libstdc++ observation: <code>using iterator = value_type*</code></td>
+</tr>
+<tr>
+<td><code>sizeof(array&lt;T, N&gt;)</code></td>
+<td>Implementation-specific; libstdc++ has only <code>_M_elems</code>, so for <code>N &gt; 0</code> it matches <code>sizeof(T[N])</code></td>
+</tr>
+<tr>
+<td><code>sizeof(array&lt;T, 0&gt;)</code></td>
+<td>Libstdc++ uses an empty helper struct, so the object still has nonzero size</td>
+</tr>
+<tr>
+<td><code>array&lt;T, 0&gt;::data()</code> is null</td>
+<td>Libstdc++ observation: the helper converts to <code>nullptr</code>; the standard only requires a valid empty range</td>
+</tr>
+<tr>
+<td>Aggregate / no user-declared special members</td>
+<td>Guaranteed aggregate; libstdc++ declares none</td>
+</tr>
+<tr>
+<td>Default-initialization <code>std::array&lt;int, 3&gt; a;</code></td>
+<td>Elements are default-initialized; scalar elements are indeterminate</td>
+</tr>
+<tr>
+<td>Value-initialization <code>std::array&lt;int, 3&gt; a{};</code></td>
+<td>Elements are value-initialized; scalar elements become zero</td>
+</tr>
+<tr>
+<td><code>swap</code> complexity</td>
+<td>Always O(N): it swaps elements, not a pointer</td>
+</tr>
+<tr>
+<td><code>swap</code> is <code>noexcept</code> conditionally</td>
+<td>Libstdc++ uses <code>__array_traits&lt;T, N&gt;::_Is_nothrow_swappable::value</code>, an alias of <code>__is_nothrow_swappable&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;=&gt;</code> fast path</td>
+<td>Libstdc++ may use <code>__builtin_memcmp</code> when <code>T</code> is memcmp-ordered and not constant-evaluated</td>
+</tr>
+</tbody>
+</table>
+<h3>libstdc++ member map</h3>
+<table>
+<thead><tr>
+<th>API or helper</th>
+<th>Libstdc++ implementation</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>_M_elems</code></td>
+<td><code>__array_traits&lt;T, N&gt;::_Type</code>; storage for all elements</td>
+</tr>
+<tr>
+<td><code>data()</code></td>
+<td><code>static_cast&lt;pointer&gt;(_M_elems)</code></td>
+</tr>
+<tr>
+<td><code>begin()</code> / <code>end()</code></td>
+<td><code>data()</code> and <code>data() + N</code></td>
+</tr>
+<tr>
+<td><code>operator[]</code></td>
+<td><code>_M_elems[n]</code>, with optional debug subscript check</td>
+</tr>
+<tr>
+<td><code>at(n)</code></td>
+<td>Checks <code>n &gt;= N</code>, then throws <code>std::out_of_range</code> via <code>__throw_out_of_range_fmt</code></td>
+</tr>
+<tr>
+<td><code>front()</code> / <code>back()</code></td>
+<td><code>_M_elems[0]</code> / <code>_M_elems[N - 1]</code>; undefined when empty</td>
+</tr>
+<tr>
+<td><code>fill(u)</code></td>
+<td><code>std::fill_n(begin(), size(), u)</code></td>
+</tr>
+<tr>
+<td><code>swap(other)</code></td>
+<td><code>std::swap_ranges(begin(), end(), other.begin())</code></td>
+</tr>
+<tr>
+<td><code>get&lt;I&gt;(a)</code></td>
+<td><code>static_assert(I &lt; N)</code>, then returns <code>_M_elems[I]</code> with value-category preservation</td>
+</tr>
+<tr>
+<td><code>tuple_size&lt;array&lt;T, N&gt;&gt;</code></td>
+<td>Derives from <code>integral_constant&lt;size_t, N&gt;</code></td>
+</tr>
+<tr>
+<td><code>tuple_element&lt;I, array&lt;T, N&gt;&gt;</code></td>
+<td><code>static_assert(I &lt; N)</code>, then <code>using type = T</code></td>
+</tr>
+<tr>
+<td><code>operator==</code></td>
+<td><code>std::__equal_aux1</code> over the two ranges</td>
+</tr>
+<tr>
+<td><code>operator&lt;=&gt;</code></td>
+<td><code>__builtin_memcmp</code> fast path or element-wise <code>__synth3way</code></td>
+</tr>
+<tr>
+<td><code>to_array</code> (C++20)</td>
+<td>Copies/moves a C array into a new <code>array</code>; <code>memcpy</code> fast path for trivially copyable types</td>
+</tr>
+<tr>
+<td>CTAD</td>
+<td>Deduction guide deduces <code>array&lt;T, N&gt;</code> when all arguments have the same type <code>T</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Reading order in <code>&lt;array&gt;</code></h3>
+<ol>
+<li><code>__array_traits&lt;T, N&gt;</code> and its <code>N == 0</code> specialization — the storage abstraction.</li>
+<li><code>struct array</code> typedefs and <code>_M_elems</code> — the object layout.</li>
+<li>Iterators, capacity, and element access — <code>data()</code>/<code>begin()</code>/<code>end()</code> and bounds checks.</li>
+<li>Comparisons, <code>swap</code>, <code>get</code>, and <code>to_array</code> — algorithms built on the range.</li>
+<li><code>tuple_size</code>/<code>tuple_element</code> and <code>__is_tuple_like_impl</code> — why structured bindings work.</li>
+</ol>
+<h2>4. Traps</h2>
+<p>Each snippet is a fragment unless marked complete: wrap it in a function and add the headers it uses. Do not just read these; compile them and observe.</p>
+<h3>Trap 1 — <code>std::array&lt;T, 0&gt;</code> is a real object with a special empty helper</h3>
+<pre data-lang="cpp"><code>std::array&lt;int, 0&gt; z{};
+static_assert(sizeof(z) &gt;= 1);       // every C++ object has nonzero size
+assert(z.empty());
+assert(z.begin() == z.end());
+std::cout &lt;&lt; "data_null=" &lt;&lt; (z.data() == nullptr) &lt;&lt; '\n';  // libstdc++: yes
+
+// z[0];   // UB: libstdc++ __array_traits&lt;T, 0&gt;::_Type::operator[] calls __builtin_trap()</code></pre>
+<p><strong>Why:</strong> libstdc++ cannot store <code>T[0]</code>, so <code>__array_traits&lt;T, 0&gt;::_Type</code> is an empty struct whose conversion to <code>T*</code> returns <code>nullptr</code> and whose <code>operator[]</code> traps. The empty struct still occupies one byte, and <code>data() == nullptr</code> is an implementation observation, not a portable contract. Only the empty range <code>[begin(), end())</code> and <code>size() == 0</code> are guaranteed; never index or dereference <code>data()</code>.</p>
+<h3>Trap 2 — default initialization leaves scalar elements indeterminate</h3>
+<pre data-lang="cpp"><code>struct S { int x; };
+
+std::array&lt;int, 3&gt; a;        // elements indeterminate
+std::array&lt;int, 3&gt; b{};      // elements are zero
+std::array&lt;S, 2&gt; s;          // s[0].x and s[1].x indeterminate
+std::array&lt;S, 2&gt; t{};        // S{} value-init -&gt; x is zero</code></pre>
+<p><strong>Why:</strong> <code>std::array</code> is an aggregate with implicit special members; default-initialization does not initialize its elements beyond what default-initialization of <code>T</code> does. For scalar types that leaves indeterminate values, and reading them is undefined behavior. Use <code>{}</code> when you want value-initialization, and prefer <code>std::array&lt;int, 3&gt; a{};</code> for zeroed arrays.</p>
+<h3>Trap 3 — <code>std::array</code> is an object, not a decaying pointer</h3>
+<pre data-lang="cpp"><code>void consume(const int* p, std::size_t n);
+
+std::array&lt;int, 3&gt; a{1, 2, 3};
+// consume(a, a.size());   // error: std::array does not decay to int*
+consume(a.data(), a.size());
+
+auto copy = a;             // copies all 3 elements; copy.data() != a.data()
+int* p = a.data();         // pointer to the first element</code></pre>
+<p><strong>Why:</strong> unlike a built-in array, <code>std::array</code> is a class object: its <code>sizeof</code> covers all elements (plus possible padding), it does not decay in function arguments, and copy construction copies each element. Pass <code>const std::array&lt;T, N&gt;&amp;</code> to avoid copies, or pass <code>data()</code> plus <code>size()</code> at a C API boundary; do not expect a pointer conversion.</p>
+<h3>Trap 4 — swapping arrays swaps elements, not a buffer pointer</h3>
+<pre data-lang="cpp"><code>std::array&lt;std::string, 3&gt; a{"a", "b", "c"};
+std::array&lt;std::string, 3&gt; b{"x", "y", "z"};
+std::swap(a, b);   // std::swap_ranges over all 3 elements, O(N)</code></pre>
+<p><strong>Why:</strong> <code>std::array</code> has no separately allocated buffer pointer to exchange. Its <code>swap</code> calls <code>std::swap_ranges(begin(), end(), other.begin())</code>, so swapping two arrays is O(N), not O(1) like swapping two <code>std::vector</code>s. The <code>noexcept</code> specification depends on whether <code>T</code> is nothrow-swappable, and the free <code>std::swap</code> overload is deleted when <code>T</code> is not swappable. For large arrays in a hot path, reconsider whether an owning <code>std::vector</code> or a pointer-based view is the better design.</p>
+<h3>Trap 5 — structured bindings copy by value unless you bind by reference</h3>
+<pre data-lang="cpp"><code>std::array&lt;int, 2&gt; a{1, 2};
+
+auto [x, y] = a;       // copies: x and y are ints
+x = 9;                 // a[0] is still 1
+
+auto&amp; [rx, ry] = a;    // aliases: rx and ry refer to a[0] and a[1]
+rx = 9;                // a[0] becomes 9
+
+// std::get&lt;i&gt;(a);     // error: template index must be a constant expression
+static_assert(std::tuple_size_v&lt;decltype(a)&gt; == 2);</code></pre>
+<p><strong>Why:</strong> <code>std::array</code> opts into the tuple protocol through <code>std::get&lt;I&gt;</code>, <code>std::tuple_size</code>, and <code>std::tuple_element</code>; <code>std::get&lt;I&gt;(a)</code> returns <code>T&amp;</code> for a non-const array, but <code>auto [x, y]</code> deduces each bound name by value. Use <code>auto&amp;</code> or <code>auto&amp;&amp;</code> to alias elements. <code>get&lt;I&gt;</code> takes a compile-time index and checks <code>I &lt; N</code> with <code>static_assert</code>; use <code>a[i]</code> or <code>a.at(i)</code> for runtime indices.</p>
+<h2>5. Misc</h2>
+<h3><code>std::array</code> vs built-in array</h3>
+<ul>
+<li><code>std::array</code> is copyable, assignable, returnable by value, and has <code>.size()</code>, <code>.at()</code>, <code>.data()</code>, and member <code>swap</code>; a built-in array is not copy-assignable and decays in many expressions.</li>
+<li>Both store elements inline and contiguously, but <code>std::array</code> does not decay to a pointer; use <code>.data()</code> at C API boundaries.</li>
+<li><code>std::array&lt;T, 0&gt;</code> is valid; a built-in <code>T[0]</code> is not standard C++. Empty arrays still have nonzero object size.</li>
+<li><code>std::array</code> is an aggregate and supports structured bindings through the tuple protocol; raw arrays do not have <code>.size()</code> or <code>std::get</code>.</li>
+</ul>
+<h3>Reading and using the implementation</h3>
+<ul>
+<li>The only data member in libstdc++ is <code>_M_elems</code>; <code>data()</code> casts it to <code>pointer</code>, and all element access goes through it. Do not depend on the member name or exact layout in portable code.</li>
+<li><code>operator[]</code> does not bounds-check in the standard; <code>.at()</code> throws <code>std::out_of_range</code>. Libstdc++'s <code>__glibcxx_requires_subscript</code> debug hook is not a standard safety guarantee.</li>
+<li><code>front()</code> and <code>back()</code> are undefined on an empty array; <code>fill()</code> on an empty array is a no-op.</li>
+<li><code>std::array</code> is a structural type when <code>T</code> is structural, so it can be a non-type template parameter in C++20; this follows from being an aggregate with public data.</li>
+<li>Because elements are inline, moving a <code>std::array</code> moves each element; it cannot steal a buffer. Use <code>std::vector</code> when runtime size or O(1) move/swap is required.</li>
+<li><code>std::to_array</code> returns an owning <code>std::array</code> copy (or move when passed an rvalue); it is not a non-owning view — use <code>std::span</code> for that.</li>
+<li>Libstdc++'s <code>&lt;=&gt;</code> and <code>to_array</code> have <code>memcmp</code>/<code>memcpy</code> fast paths for suitable trivially copyable or memcmp-ordered types; they are optimizations, not semantic differences from element-wise comparison or copy.</li>
+<li>Constexpr support has grown across standards: C++17 made <code>begin</code>/<code>end</code>/<code>data</code> constexpr; C++20 made more operations constexpr and added <code>to_array</code>. Check the feature-test macros for cross-version code.</li>
+</ul>
+<h3>Source map</h3>
+<p>The print-ready annotated source is <code>output/array.print.html</code> / <code>.pdf</code> (portrait) and <code>output/array.print.landscape.html</code> / <code>.pdf</code> (landscape, two columns, 7pt). The source snapshot is <code>docs/source/array</code>.</p>
+<h3>Assessment</h3>
+<p>Review means re-performing these, not re-reading the card.</p>
+<ul class="checklist">
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">From an empty file, implement the numbered spec in section 2 without looking; compile with <code>-std=c++20 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined</code>; output matches the eight lines in section 2.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Draw the libstdc++ <code>std::array&lt;T, N&gt;</code> layout from memory, including <code>__array_traits&lt;T, N&gt;</code> and the <code>N == 0</code> specialization.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">State five <code>std::array</code> properties guaranteed by the standard and three observations that are libstdc++-specific; no code may rely on the observations.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 1; explain how libstdc++ represents <code>std::array&lt;T, 0&gt;</code> and why <code>data() == nullptr</code> is not portable.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 2 with an uninitialized <code>std::array&lt;int, 3&gt;</code> and with <code>std::array&lt;S, 2&gt;</code>; fix both with value-initialization.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 3; show that passing <code>std::array</code> to a <code>int*</code> function does not compile and fix it with <code>data()</code>/<code>size()</code> or a reference.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 4; explain why <code>std::swap</code> on a <code>std::array</code> is O(N) and when it is declared <code>noexcept</code> or deleted.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Reproduce Trap 5; show the difference between <code>auto</code>, <code>auto&amp;</code>, and <code>auto&amp;&amp;</code> structured bindings and explain why <code>std::get&lt;I&gt;</code> requires a compile-time index.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">Read <code>docs/source/array</code> from <code>__array_traits</code> to the tuple protocol; identify where <code>at()</code>, <code>get&lt;I&gt;</code>, <code>swap</code>, and <code>to_array</code> are implemented.</span></li>
+<li class="check"><span class="box" aria-hidden="true"></span><span class="check-text">10-minute closed-book: implement a small <code>std::array</code>-like aggregate with <code>T[N]</code> storage, <code>size()</code>, <code>data()</code>, <code>begin()</code>/<code>end()</code>, and <code>operator[]</code>, and explain why its swap is O(N).</span></li>
+</ul>
+<footer class="card-footer">
+  <span>Source: B-intermediate-array-002.md</span>
+  <span>Axis B · Intermediate · draft</span>
+</footer>
+
+</main>
+</body>
+</html>

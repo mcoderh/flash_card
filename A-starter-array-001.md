@@ -9,7 +9,7 @@ last_reviewed: 2026-12-13
 
 # A — `std::array` (fixed-size sequence)
 
-**Axis A — Build.** Scope: `std::array<int, N>` as a fixed-size contiguous sequence — aggregate initialization, `size`/`empty`/`max_size`, `operator[]`/`.at()`/`front`/`back`/`data`, range-for/iterators, `fill`, copy/move, comparison, and `std::get`. Container choice is covered by `C-intermediate-container-001.md`. Out of scope: C arrays, `std::span`, `std::to_array`, `std::array<T, 0>` edge cases, allocators, and template internals.
+**Axis A — Build.** Scope: `std::array<int, N>` as a fixed-size contiguous sequence — aggregate initialization, `size`/`empty`/`max_size`, `operator[]`/`.at()`/`front`/`back`/`data`, range-for/iterators, `fill`, copy/move, comparison, and `std::get`. Container choice is covered by `C-intermediate-container-001.md`; implementation internals are covered by `B-intermediate-array-002.md`. Out of scope: C arrays, `std::span`, `std::to_array`, `std::array<T, 0>` edge cases, allocators, and template internals.
 
 ## 1. Define
 

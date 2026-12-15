@@ -19,6 +19,9 @@ cards:
       last_modified: 2026-12-13
       md: output/A-starter-array-001.card.md
       html: output/A-starter-array-001.card.html
+  array-002:
+    file: B-intermediate-array-002.md
+    topic: "std::array — internals"
   auto-001:
     file: B-intermediate-auto-001.md
     topic: "auto — type deduction"
