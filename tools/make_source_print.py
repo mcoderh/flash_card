@@ -23,11 +23,96 @@ import re
 from datetime import date
 from pathlib import Path
 
+try:
+    from pygments.lexers import CppLexer
+    from pygments.token import Token
+except ImportError:  # pragma: no cover - Pygments is optional if unavailable
+    CppLexer = None
+    Token = None
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def css_string(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
+
+
+def token_css_class(ttype: object) -> str:
+    """Map a Pygments token type to one of our print-friendly CSS classes."""
+    if Token is None or ttype is None:
+        return ""
+    if ttype in Token.Comment.PreprocFile:
+        return "tok-ppf"
+    if ttype in Token.Comment.Preproc:
+        return "tok-pre"
+    if ttype in Token.Comment:
+        return "tok-com"
+    if ttype in Token.Keyword.Type:
+        return "tok-kt"
+    if ttype in Token.Keyword:
+        return "tok-kw"
+    if ttype in Token.Literal.String:
+        return "tok-str"
+    if ttype in Token.Literal.Number:
+        return "tok-num"
+    if ttype in Token.Name.Builtin:
+        return "tok-bl"
+    if ttype in Token.Name.Function:
+        return "tok-fn"
+    if ttype in Token.Name.Class:
+        return "tok-cls"
+    if ttype in Token.Name.Namespace:
+        return "tok-ns"
+    if ttype in Token.Name.Label:
+        return "tok-lbl"
+    return ""
+
+
+def syntax_lines(source: str) -> list[list[tuple[object, str]]]:
+    """Tokenize C++ source into per-line (token type, text) pieces.
+
+    The concatenation of each line's pieces is guaranteed to equal the
+    corresponding ``source.splitlines()`` line; if tokenization ever disagrees,
+    fall back to plain text for that source so the printed copy never drifts.
+    """
+    expected = source.splitlines()
+    if CppLexer is None:
+        return [[(None, line)] for line in expected]
+
+    lexer = CppLexer(stripnl=False, ensurenl=False)
+    lines: list[list[tuple[object, str]]] = [[]]
+    for ttype, text in lexer.get_tokens(source):
+        if not text:
+            continue
+        parts = text.split("\n")
+        for idx, part in enumerate(parts):
+            if idx:
+                lines.append([])
+            if part:
+                lines[-1].append((ttype, part))
+    if source.endswith("\n") and lines and not lines[-1]:
+        lines.pop()
+    if not source:
+        lines = []
+
+    if len(lines) != len(expected) or any(
+        "".join(text for _ttype, text in pieces) != line
+        for pieces, line in zip(lines, expected)
+    ):
+        return [[(None, line)] for line in expected]
+    return lines
+
+
+def highlight_line(pieces: list[tuple[object, str]]) -> str:
+    out: list[str] = []
+    for ttype, text in pieces:
+        escaped = html.escape(text, quote=False)
+        css_class = token_css_class(ttype)
+        if css_class:
+            out.append(f'<span class="{css_class}">{escaped}</span>')
+        else:
+            out.append(escaped)
+    return "".join(out)
 
 
 
@@ -219,36 +304,45 @@ def render(
     columns_css = ""
 
     lines = source.splitlines()
+    token_lines = syntax_lines(source)
     total = len(lines)
     max_len = max((len(line) for line in lines), default=0)
 
-    def line_div(number: int, line: str) -> str:
+    def line_div(number: int, pieces: list[tuple[object, str]]) -> str:
         return (
             f'<div class="line"><span class="ln">{number:>4}</span>'
-            f'<span class="code">{html.escape(line)}</span></div>'
+            f'<span class="code">{highlight_line(pieces)}</span></div>'
         )
 
     if columns == 2:
         per_page = lines_per_column * 2
         pages = []
         for start in range(0, total, per_page):
-            chunk = list(enumerate(lines[start:start + per_page], start=start + 1))
+            chunk = list(enumerate(token_lines[start:start + per_page], start=start + 1))
             left = chunk[:lines_per_column]
             right = chunk[lines_per_column:lines_per_column * 2]
-            left_text = "\n".join(f"{n:>4}  {line}" for n, line in left)
-            right_text = "\n".join(f"{n:>4}  {line}" for n, line in right)
+            left_html = "\n".join(
+                f'<span class="ln-inline">{n:>4}</span>  {highlight_line(pieces)}'
+                for n, pieces in left
+            )
+            right_html = "\n".join(
+                f'<span class="ln-inline">{n:>4}</span>  {highlight_line(pieces)}'
+                for n, pieces in right
+            )
             last = " last" if start + per_page >= total else ""
             pages.append(
                 f'    <section class="code-page{last}">\n'
                 f'      <table class="code-grid"><tr>\n'
-                f'        <td><pre class="code-col">{html.escape(left_text)}</pre></td>\n'
-                f'        <td><pre class="code-col">{html.escape(right_text)}</pre></td>\n'
+                f'        <td><pre class="code-col">{left_html}</pre></td>\n'
+                f'        <td><pre class="code-col">{right_html}</pre></td>\n'
                 f'      </tr></table>\n'
                 f'    </section>'
             )
         code_html = "\n".join(pages)
     else:
-        line_html = "\n".join(line_div(i, line) for i, line in enumerate(lines, start=1))
+        line_html = "\n".join(
+            line_div(i, pieces) for i, pieces in enumerate(token_lines, start=1)
+        )
         code_html = f'    <section class="code-page last">\n      <div class="code">{line_html}</div>\n    </section>'
 
     commit_html = f'<span><b>Commit</b> {html.escape(commit)}</span>' if commit else ""
@@ -465,6 +559,25 @@ def render(
     user-select: none;
     font-variant-numeric: tabular-nums;
   }}
+
+  .ln-inline {{
+    color: #777;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }}
+
+  .tok-com {{ color: #5c6b5c; }}
+  .tok-pre {{ color: #7a3e9d; }}
+  .tok-ppf {{ color: #8f4700; }}
+  .tok-kw  {{ color: #0b4fa8; }}
+  .tok-kt  {{ color: #006b66; }}
+  .tok-str {{ color: #a31515; }}
+  .tok-num {{ color: #9a3a00; }}
+  .tok-fn  {{ color: #1f4e79; }}
+  .tok-cls {{ color: #4b2e83; }}
+  .tok-ns  {{ color: #4b2e83; }}
+  .tok-bl  {{ color: #006b66; }}
+  .tok-lbl {{ color: #8f4700; }}
 
   .line .code {{
     white-space: pre-wrap;

@@ -206,6 +206,25 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .ln-inline {
+    color: #777;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tok-com { color: #5c6b5c; }
+  .tok-pre { color: #7a3e9d; }
+  .tok-ppf { color: #8f4700; }
+  .tok-kw  { color: #0b4fa8; }
+  .tok-kt  { color: #006b66; }
+  .tok-str { color: #a31515; }
+  .tok-num { color: #9a3a00; }
+  .tok-fn  { color: #1f4e79; }
+  .tok-cls { color: #4b2e83; }
+  .tok-ns  { color: #4b2e83; }
+  .tok-bl  { color: #006b66; }
+  .tok-lbl { color: #8f4700; }
+
   .line .code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -252,309 +271,309 @@
     </section>
 
     <section class="code-page last">
-      <div class="code"><div class="line"><span class="ln">   1</span><span class="code">// Allocators -*- C++ -*-</span></div>
+      <div class="code"><div class="line"><span class="ln">   1</span><span class="code"><span class="tok-com">// Allocators -*- C++ -*-</span></span></div>
 <div class="line"><span class="ln">   2</span><span class="code"></span></div>
-<div class="line"><span class="ln">   3</span><span class="code">// Copyright (C) 2001-2025 Free Software Foundation, Inc.</span></div>
-<div class="line"><span class="ln">   4</span><span class="code">//</span></div>
-<div class="line"><span class="ln">   5</span><span class="code">// This file is part of the GNU ISO C++ Library.  This library is free</span></div>
-<div class="line"><span class="ln">   6</span><span class="code">// software; you can redistribute it and/or modify it under the</span></div>
-<div class="line"><span class="ln">   7</span><span class="code">// terms of the GNU General Public License as published by the</span></div>
-<div class="line"><span class="ln">   8</span><span class="code">// Free Software Foundation; either version 3, or (at your option)</span></div>
-<div class="line"><span class="ln">   9</span><span class="code">// any later version.</span></div>
+<div class="line"><span class="ln">   3</span><span class="code"><span class="tok-com">// Copyright (C) 2001-2025 Free Software Foundation, Inc.</span></span></div>
+<div class="line"><span class="ln">   4</span><span class="code"><span class="tok-com">//</span></span></div>
+<div class="line"><span class="ln">   5</span><span class="code"><span class="tok-com">// This file is part of the GNU ISO C++ Library.  This library is free</span></span></div>
+<div class="line"><span class="ln">   6</span><span class="code"><span class="tok-com">// software; you can redistribute it and/or modify it under the</span></span></div>
+<div class="line"><span class="ln">   7</span><span class="code"><span class="tok-com">// terms of the GNU General Public License as published by the</span></span></div>
+<div class="line"><span class="ln">   8</span><span class="code"><span class="tok-com">// Free Software Foundation; either version 3, or (at your option)</span></span></div>
+<div class="line"><span class="ln">   9</span><span class="code"><span class="tok-com">// any later version.</span></span></div>
 <div class="line"><span class="ln">  10</span><span class="code"></span></div>
-<div class="line"><span class="ln">  11</span><span class="code">// This library is distributed in the hope that it will be useful,</span></div>
-<div class="line"><span class="ln">  12</span><span class="code">// but WITHOUT ANY WARRANTY; without even the implied warranty of</span></div>
-<div class="line"><span class="ln">  13</span><span class="code">// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span></div>
-<div class="line"><span class="ln">  14</span><span class="code">// GNU General Public License for more details.</span></div>
+<div class="line"><span class="ln">  11</span><span class="code"><span class="tok-com">// This library is distributed in the hope that it will be useful,</span></span></div>
+<div class="line"><span class="ln">  12</span><span class="code"><span class="tok-com">// but WITHOUT ANY WARRANTY; without even the implied warranty of</span></span></div>
+<div class="line"><span class="ln">  13</span><span class="code"><span class="tok-com">// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span></span></div>
+<div class="line"><span class="ln">  14</span><span class="code"><span class="tok-com">// GNU General Public License for more details.</span></span></div>
 <div class="line"><span class="ln">  15</span><span class="code"></span></div>
-<div class="line"><span class="ln">  16</span><span class="code">// Under Section 7 of GPL version 3, you are granted additional</span></div>
-<div class="line"><span class="ln">  17</span><span class="code">// permissions described in the GCC Runtime Library Exception, version</span></div>
-<div class="line"><span class="ln">  18</span><span class="code">// 3.1, as published by the Free Software Foundation.</span></div>
+<div class="line"><span class="ln">  16</span><span class="code"><span class="tok-com">// Under Section 7 of GPL version 3, you are granted additional</span></span></div>
+<div class="line"><span class="ln">  17</span><span class="code"><span class="tok-com">// permissions described in the GCC Runtime Library Exception, version</span></span></div>
+<div class="line"><span class="ln">  18</span><span class="code"><span class="tok-com">// 3.1, as published by the Free Software Foundation.</span></span></div>
 <div class="line"><span class="ln">  19</span><span class="code"></span></div>
-<div class="line"><span class="ln">  20</span><span class="code">// You should have received a copy of the GNU General Public License and</span></div>
-<div class="line"><span class="ln">  21</span><span class="code">// a copy of the GCC Runtime Library Exception along with this program;</span></div>
-<div class="line"><span class="ln">  22</span><span class="code">// see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see</span></div>
-<div class="line"><span class="ln">  23</span><span class="code">// &lt;http://www.gnu.org/licenses/&gt;.</span></div>
+<div class="line"><span class="ln">  20</span><span class="code"><span class="tok-com">// You should have received a copy of the GNU General Public License and</span></span></div>
+<div class="line"><span class="ln">  21</span><span class="code"><span class="tok-com">// a copy of the GCC Runtime Library Exception along with this program;</span></span></div>
+<div class="line"><span class="ln">  22</span><span class="code"><span class="tok-com">// see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see</span></span></div>
+<div class="line"><span class="ln">  23</span><span class="code"><span class="tok-com">// &lt;http://www.gnu.org/licenses/&gt;.</span></span></div>
 <div class="line"><span class="ln">  24</span><span class="code"></span></div>
-<div class="line"><span class="ln">  25</span><span class="code">/*</span></div>
-<div class="line"><span class="ln">  26</span><span class="code"> * Copyright (c) 1996-1997</span></div>
-<div class="line"><span class="ln">  27</span><span class="code"> * Silicon Graphics Computer Systems, Inc.</span></div>
-<div class="line"><span class="ln">  28</span><span class="code"> *</span></div>
-<div class="line"><span class="ln">  29</span><span class="code"> * Permission to use, copy, modify, distribute and sell this software</span></div>
-<div class="line"><span class="ln">  30</span><span class="code"> * and its documentation for any purpose is hereby granted without fee,</span></div>
-<div class="line"><span class="ln">  31</span><span class="code"> * provided that the above copyright notice appear in all copies and</span></div>
-<div class="line"><span class="ln">  32</span><span class="code"> * that both that copyright notice and this permission notice appear</span></div>
-<div class="line"><span class="ln">  33</span><span class="code"> * in supporting documentation.  Silicon Graphics makes no</span></div>
-<div class="line"><span class="ln">  34</span><span class="code"> * representations about the suitability of this software for any</span></div>
-<div class="line"><span class="ln">  35</span><span class="code"> * purpose.  It is provided &quot;as is&quot; without express or implied warranty.</span></div>
-<div class="line"><span class="ln">  36</span><span class="code"> */</span></div>
+<div class="line"><span class="ln">  25</span><span class="code"><span class="tok-com">/*</span></span></div>
+<div class="line"><span class="ln">  26</span><span class="code"><span class="tok-com"> * Copyright (c) 1996-1997</span></span></div>
+<div class="line"><span class="ln">  27</span><span class="code"><span class="tok-com"> * Silicon Graphics Computer Systems, Inc.</span></span></div>
+<div class="line"><span class="ln">  28</span><span class="code"><span class="tok-com"> *</span></span></div>
+<div class="line"><span class="ln">  29</span><span class="code"><span class="tok-com"> * Permission to use, copy, modify, distribute and sell this software</span></span></div>
+<div class="line"><span class="ln">  30</span><span class="code"><span class="tok-com"> * and its documentation for any purpose is hereby granted without fee,</span></span></div>
+<div class="line"><span class="ln">  31</span><span class="code"><span class="tok-com"> * provided that the above copyright notice appear in all copies and</span></span></div>
+<div class="line"><span class="ln">  32</span><span class="code"><span class="tok-com"> * that both that copyright notice and this permission notice appear</span></span></div>
+<div class="line"><span class="ln">  33</span><span class="code"><span class="tok-com"> * in supporting documentation.  Silicon Graphics makes no</span></span></div>
+<div class="line"><span class="ln">  34</span><span class="code"><span class="tok-com"> * representations about the suitability of this software for any</span></span></div>
+<div class="line"><span class="ln">  35</span><span class="code"><span class="tok-com"> * purpose.  It is provided "as is" without express or implied warranty.</span></span></div>
+<div class="line"><span class="ln">  36</span><span class="code"><span class="tok-com"> */</span></span></div>
 <div class="line"><span class="ln">  37</span><span class="code"></span></div>
-<div class="line"><span class="ln">  38</span><span class="code">/** @file bits/allocator.h</span></div>
-<div class="line"><span class="ln">  39</span><span class="code"> *  This is an internal header file, included by other library headers.</span></div>
-<div class="line"><span class="ln">  40</span><span class="code"> *  Do not attempt to use it directly. @headername{memory}</span></div>
-<div class="line"><span class="ln">  41</span><span class="code"> */</span></div>
+<div class="line"><span class="ln">  38</span><span class="code"><span class="tok-com">/** @file bits/allocator.h</span></span></div>
+<div class="line"><span class="ln">  39</span><span class="code"><span class="tok-com"> *  This is an internal header file, included by other library headers.</span></span></div>
+<div class="line"><span class="ln">  40</span><span class="code"><span class="tok-com"> *  Do not attempt to use it directly. @headername{memory}</span></span></div>
+<div class="line"><span class="ln">  41</span><span class="code"><span class="tok-com"> */</span></span></div>
 <div class="line"><span class="ln">  42</span><span class="code"></span></div>
-<div class="line"><span class="ln">  43</span><span class="code">#ifndef _ALLOCATOR_H</span></div>
-<div class="line"><span class="ln">  44</span><span class="code">#define _ALLOCATOR_H 1</span></div>
+<div class="line"><span class="ln">  43</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">ifndef _ALLOCATOR_H</span></span></div>
+<div class="line"><span class="ln">  44</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">define _ALLOCATOR_H 1</span></span></div>
 <div class="line"><span class="ln">  45</span><span class="code"></span></div>
-<div class="line"><span class="ln">  46</span><span class="code">#include &lt;bits/c++allocator.h&gt; // Define the base class to std::allocator.</span></div>
-<div class="line"><span class="ln">  47</span><span class="code">#include &lt;bits/memoryfwd.h&gt;</span></div>
-<div class="line"><span class="ln">  48</span><span class="code">#if __cplusplus &gt;= 201103L</span></div>
-<div class="line"><span class="ln">  49</span><span class="code">#include &lt;type_traits&gt;</span></div>
-<div class="line"><span class="ln">  50</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln">  46</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">include</span> <span class="tok-ppf">&lt;bits/c++allocator.h&gt;</span><span class="tok-com"> // Define the base class to std::allocator.</span></span></div>
+<div class="line"><span class="ln">  47</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">include</span> <span class="tok-ppf">&lt;bits/memoryfwd.h&gt;</span></span></div>
+<div class="line"><span class="ln">  48</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span></span></div>
+<div class="line"><span class="ln">  49</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">include</span> <span class="tok-ppf">&lt;type_traits&gt;</span></span></div>
+<div class="line"><span class="ln">  50</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln">  51</span><span class="code"></span></div>
-<div class="line"><span class="ln">  52</span><span class="code">#pragma GCC diagnostic push</span></div>
-<div class="line"><span class="ln">  53</span><span class="code">#pragma GCC diagnostic ignored &quot;-Wc++11-extensions&quot;</span></div>
+<div class="line"><span class="ln">  52</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic push</span></span></div>
+<div class="line"><span class="ln">  53</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic ignored "-Wc++11-extensions"</span></span></div>
 <div class="line"><span class="ln">  54</span><span class="code"></span></div>
-<div class="line"><span class="ln">  55</span><span class="code">namespace std _GLIBCXX_VISIBILITY(default)</span></div>
+<div class="line"><span class="ln">  55</span><span class="code"><span class="tok-kw">namespace</span> <span class="tok-ns">std</span> <span class="tok-ns">_GLIBCXX_VISIBILITY</span>(<span class="tok-ns">default</span>)</span></div>
 <div class="line"><span class="ln">  56</span><span class="code">{</span></div>
 <div class="line"><span class="ln">  57</span><span class="code">_GLIBCXX_BEGIN_NAMESPACE_VERSION</span></div>
 <div class="line"><span class="ln">  58</span><span class="code"></span></div>
-<div class="line"><span class="ln">  59</span><span class="code">  /**</span></div>
-<div class="line"><span class="ln">  60</span><span class="code">   *  @addtogroup allocators</span></div>
-<div class="line"><span class="ln">  61</span><span class="code">   *  @{</span></div>
-<div class="line"><span class="ln">  62</span><span class="code">   */</span></div>
+<div class="line"><span class="ln">  59</span><span class="code">  <span class="tok-com">/**</span></span></div>
+<div class="line"><span class="ln">  60</span><span class="code"><span class="tok-com">   *  @addtogroup allocators</span></span></div>
+<div class="line"><span class="ln">  61</span><span class="code"><span class="tok-com">   *  @{</span></span></div>
+<div class="line"><span class="ln">  62</span><span class="code"><span class="tok-com">   */</span></span></div>
 <div class="line"><span class="ln">  63</span><span class="code"></span></div>
-<div class="line"><span class="ln">  64</span><span class="code">  // Since C++20 the primary template should be used for allocator&lt;void&gt;,</span></div>
-<div class="line"><span class="ln">  65</span><span class="code">  // but then it would have a non-trivial default ctor and dtor for C++20,</span></div>
-<div class="line"><span class="ln">  66</span><span class="code">  // but trivial for C++98-17, which would be an ABI incompatibility between</span></div>
-<div class="line"><span class="ln">  67</span><span class="code">  // different standard dialects. So C++20 still uses the allocator&lt;void&gt;</span></div>
-<div class="line"><span class="ln">  68</span><span class="code">  // explicit specialization, with the historical ABI properties, but with</span></div>
-<div class="line"><span class="ln">  69</span><span class="code">  // the same members that are present in the primary template.</span></div>
+<div class="line"><span class="ln">  64</span><span class="code">  <span class="tok-com">// Since C++20 the primary template should be used for allocator&lt;void&gt;,</span></span></div>
+<div class="line"><span class="ln">  65</span><span class="code">  <span class="tok-com">// but then it would have a non-trivial default ctor and dtor for C++20,</span></span></div>
+<div class="line"><span class="ln">  66</span><span class="code">  <span class="tok-com">// but trivial for C++98-17, which would be an ABI incompatibility between</span></span></div>
+<div class="line"><span class="ln">  67</span><span class="code">  <span class="tok-com">// different standard dialects. So C++20 still uses the allocator&lt;void&gt;</span></span></div>
+<div class="line"><span class="ln">  68</span><span class="code">  <span class="tok-com">// explicit specialization, with the historical ABI properties, but with</span></span></div>
+<div class="line"><span class="ln">  69</span><span class="code">  <span class="tok-com">// the same members that are present in the primary template.</span></span></div>
 <div class="line"><span class="ln">  70</span><span class="code"></span></div>
-<div class="line"><span class="ln">  71</span><span class="code">  /** std::allocator&lt;void&gt; specialization.</span></div>
-<div class="line"><span class="ln">  72</span><span class="code">   *</span></div>
-<div class="line"><span class="ln">  73</span><span class="code">   * @headerfile memory</span></div>
-<div class="line"><span class="ln">  74</span><span class="code">   */</span></div>
-<div class="line"><span class="ln">  75</span><span class="code">  template&lt;&gt;</span></div>
-<div class="line"><span class="ln">  76</span><span class="code">    class allocator&lt;void&gt;</span></div>
+<div class="line"><span class="ln">  71</span><span class="code">  <span class="tok-com">/** std::allocator&lt;void&gt; specialization.</span></span></div>
+<div class="line"><span class="ln">  72</span><span class="code"><span class="tok-com">   *</span></span></div>
+<div class="line"><span class="ln">  73</span><span class="code"><span class="tok-com">   * @headerfile memory</span></span></div>
+<div class="line"><span class="ln">  74</span><span class="code"><span class="tok-com">   */</span></span></div>
+<div class="line"><span class="ln">  75</span><span class="code">  <span class="tok-kw">template</span>&lt;&gt;</span></div>
+<div class="line"><span class="ln">  76</span><span class="code">    <span class="tok-kw">class</span> <span class="tok-cls">allocator</span>&lt;<span class="tok-kt">void</span>&gt;</span></div>
 <div class="line"><span class="ln">  77</span><span class="code">    {</span></div>
-<div class="line"><span class="ln">  78</span><span class="code">    public:</span></div>
-<div class="line"><span class="ln">  79</span><span class="code">      typedef void        value_type;</span></div>
-<div class="line"><span class="ln">  80</span><span class="code">      typedef size_t      size_type;</span></div>
-<div class="line"><span class="ln">  81</span><span class="code">      typedef ptrdiff_t   difference_type;</span></div>
+<div class="line"><span class="ln">  78</span><span class="code">    <span class="tok-kw">public</span>:</span></div>
+<div class="line"><span class="ln">  79</span><span class="code">      <span class="tok-kw">typedef</span> <span class="tok-kt">void</span>        value_type;</span></div>
+<div class="line"><span class="ln">  80</span><span class="code">      <span class="tok-kw">typedef</span> <span class="tok-kt">size_t</span>      size_type;</span></div>
+<div class="line"><span class="ln">  81</span><span class="code">      <span class="tok-kw">typedef</span> <span class="tok-kt">ptrdiff_t</span>   difference_type;</span></div>
 <div class="line"><span class="ln">  82</span><span class="code"></span></div>
-<div class="line"><span class="ln">  83</span><span class="code">#if __cplusplus &lt;= 201703L</span></div>
-<div class="line"><span class="ln">  84</span><span class="code">      // These were removed for C++20, allocator_traits does the right thing.</span></div>
-<div class="line"><span class="ln">  85</span><span class="code">      typedef void*       pointer;</span></div>
-<div class="line"><span class="ln">  86</span><span class="code">      typedef const void* const_pointer;</span></div>
+<div class="line"><span class="ln">  83</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &lt;= 201703L</span></span></div>
+<div class="line"><span class="ln">  84</span><span class="code">      <span class="tok-com">// These were removed for C++20, allocator_traits does the right thing.</span></span></div>
+<div class="line"><span class="ln">  85</span><span class="code">      <span class="tok-kw">typedef</span> <span class="tok-kt">void</span>*       pointer;</span></div>
+<div class="line"><span class="ln">  86</span><span class="code">      <span class="tok-kw">typedef</span> <span class="tok-kw">const</span> <span class="tok-kt">void</span>* const_pointer;</span></div>
 <div class="line"><span class="ln">  87</span><span class="code"></span></div>
-<div class="line"><span class="ln">  88</span><span class="code">      template&lt;typename _Tp1&gt;</span></div>
-<div class="line"><span class="ln">  89</span><span class="code">	struct rebind</span></div>
-<div class="line"><span class="ln">  90</span><span class="code">	{ typedef allocator&lt;_Tp1&gt; other; }; // rebind</span></div>
-<div class="line"><span class="ln">  91</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln">  88</span><span class="code">      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp1</span>&gt;</span></div>
+<div class="line"><span class="ln">  89</span><span class="code">	<span class="tok-kw">struct</span> <span class="tok-cls">rebind</span></span></div>
+<div class="line"><span class="ln">  90</span><span class="code">	{ <span class="tok-kw">typedef</span> allocator&lt;_Tp1&gt; other; }; <span class="tok-com">// rebind</span></span></div>
+<div class="line"><span class="ln">  91</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln">  92</span><span class="code"></span></div>
-<div class="line"><span class="ln">  93</span><span class="code">#if __cplusplus &gt;= 201103L</span></div>
-<div class="line"><span class="ln">  94</span><span class="code">      // _GLIBCXX_RESOLVE_LIB_DEFECTS</span></div>
-<div class="line"><span class="ln">  95</span><span class="code">      // 2103. std::allocator propagate_on_container_move_assignment</span></div>
-<div class="line"><span class="ln">  96</span><span class="code">      using propagate_on_container_move_assignment = true_type;</span></div>
+<div class="line"><span class="ln">  93</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span></span></div>
+<div class="line"><span class="ln">  94</span><span class="code">      <span class="tok-com">// _GLIBCXX_RESOLVE_LIB_DEFECTS</span></span></div>
+<div class="line"><span class="ln">  95</span><span class="code">      <span class="tok-com">// 2103. std::allocator propagate_on_container_move_assignment</span></span></div>
+<div class="line"><span class="ln">  96</span><span class="code">      <span class="tok-kw">using</span> propagate_on_container_move_assignment = true_type;</span></div>
 <div class="line"><span class="ln">  97</span><span class="code"></span></div>
-<div class="line"><span class="ln">  98</span><span class="code">#if __cplusplus &lt;= 202302L</span></div>
-<div class="line"><span class="ln">  99</span><span class="code">      using is_always_equal</span></div>
-<div class="line"><span class="ln"> 100</span><span class="code">	_GLIBCXX20_DEPRECATED_SUGGEST(&quot;std::allocator_traits::is_always_equal&quot;)</span></div>
+<div class="line"><span class="ln">  98</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &lt;= 202302L</span></span></div>
+<div class="line"><span class="ln">  99</span><span class="code">      <span class="tok-kw">using</span> is_always_equal</span></div>
+<div class="line"><span class="ln"> 100</span><span class="code">	_GLIBCXX20_DEPRECATED_SUGGEST(<span class="tok-str">"</span><span class="tok-str">std::allocator_traits::is_always_equal</span><span class="tok-str">"</span>)</span></div>
 <div class="line"><span class="ln"> 101</span><span class="code">	= true_type;</span></div>
-<div class="line"><span class="ln"> 102</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 102</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln"> 103</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 104</span><span class="code">#if __cplusplus &gt;= 202002L</span></div>
-<div class="line"><span class="ln"> 105</span><span class="code">      // As noted above, these members are present for C++20 to provide the</span></div>
-<div class="line"><span class="ln"> 106</span><span class="code">      // same API as the primary template, but still trivial as in pre-C++20.</span></div>
-<div class="line"><span class="ln"> 107</span><span class="code">      allocator() = default;</span></div>
-<div class="line"><span class="ln"> 108</span><span class="code">      ~allocator() = default;</span></div>
+<div class="line"><span class="ln"> 104</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 202002L</span></span></div>
+<div class="line"><span class="ln"> 105</span><span class="code">      <span class="tok-com">// As noted above, these members are present for C++20 to provide the</span></span></div>
+<div class="line"><span class="ln"> 106</span><span class="code">      <span class="tok-com">// same API as the primary template, but still trivial as in pre-C++20.</span></span></div>
+<div class="line"><span class="ln"> 107</span><span class="code">      allocator() = <span class="tok-kw">default</span>;</span></div>
+<div class="line"><span class="ln"> 108</span><span class="code">      ~allocator() = <span class="tok-kw">default</span>;</span></div>
 <div class="line"><span class="ln"> 109</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 110</span><span class="code">      template&lt;typename _Up&gt;</span></div>
+<div class="line"><span class="ln"> 110</span><span class="code">      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Up</span>&gt;</span></div>
 <div class="line"><span class="ln"> 111</span><span class="code">	__attribute__((__always_inline__))</span></div>
-<div class="line"><span class="ln"> 112</span><span class="code">	constexpr</span></div>
-<div class="line"><span class="ln"> 113</span><span class="code">	allocator(const allocator&lt;_Up&gt;&amp;) noexcept { }</span></div>
+<div class="line"><span class="ln"> 112</span><span class="code">	<span class="tok-kw">constexpr</span></span></div>
+<div class="line"><span class="ln"> 113</span><span class="code">	allocator(<span class="tok-kw">const</span> allocator&lt;_Up&gt;&amp;) <span class="tok-kw">noexcept</span> { }</span></div>
 <div class="line"><span class="ln"> 114</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 115</span><span class="code">      // No allocate member because it&#x27;s ill-formed by LWG 3307.</span></div>
-<div class="line"><span class="ln"> 116</span><span class="code">      // No deallocate member because it would be undefined to call it</span></div>
-<div class="line"><span class="ln"> 117</span><span class="code">      // with any pointer which wasn&#x27;t obtained from allocate.</span></div>
-<div class="line"><span class="ln"> 118</span><span class="code">#endif // C++20</span></div>
-<div class="line"><span class="ln"> 119</span><span class="code">#endif // C++11</span></div>
-<div class="line"><span class="ln"> 120</span><span class="code">    }; // allocator</span></div>
+<div class="line"><span class="ln"> 115</span><span class="code">      <span class="tok-com">// No allocate member because it's ill-formed by LWG 3307.</span></span></div>
+<div class="line"><span class="ln"> 116</span><span class="code">      <span class="tok-com">// No deallocate member because it would be undefined to call it</span></span></div>
+<div class="line"><span class="ln"> 117</span><span class="code">      <span class="tok-com">// with any pointer which wasn't obtained from allocate.</span></span></div>
+<div class="line"><span class="ln"> 118</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif </span><span class="tok-com">// C++20</span></span></div>
+<div class="line"><span class="ln"> 119</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif </span><span class="tok-com">// C++11</span></span></div>
+<div class="line"><span class="ln"> 120</span><span class="code">    }; <span class="tok-com">// allocator</span></span></div>
 <div class="line"><span class="ln"> 121</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 122</span><span class="code">  /**</span></div>
-<div class="line"><span class="ln"> 123</span><span class="code">   * @brief  The @a standard allocator, as per C++03 [20.4.1].</span></div>
-<div class="line"><span class="ln"> 124</span><span class="code">   *</span></div>
-<div class="line"><span class="ln"> 125</span><span class="code">   *  See https://gcc.gnu.org/onlinedocs/libstdc++/manual/memory.html#std.util.memory.allocator</span></div>
-<div class="line"><span class="ln"> 126</span><span class="code">   *  for further details.</span></div>
-<div class="line"><span class="ln"> 127</span><span class="code">   *</span></div>
-<div class="line"><span class="ln"> 128</span><span class="code">   *  @tparam  _Tp  Type of allocated object.</span></div>
-<div class="line"><span class="ln"> 129</span><span class="code">   *</span></div>
-<div class="line"><span class="ln"> 130</span><span class="code">   *  @headerfile memory</span></div>
-<div class="line"><span class="ln"> 131</span><span class="code">   */</span></div>
-<div class="line"><span class="ln"> 132</span><span class="code">  template&lt;typename _Tp&gt;</span></div>
-<div class="line"><span class="ln"> 133</span><span class="code">    class allocator : public __allocator_base&lt;_Tp&gt;</span></div>
+<div class="line"><span class="ln"> 122</span><span class="code">  <span class="tok-com">/**</span></span></div>
+<div class="line"><span class="ln"> 123</span><span class="code"><span class="tok-com">   * @brief  The @a standard allocator, as per C++03 [20.4.1].</span></span></div>
+<div class="line"><span class="ln"> 124</span><span class="code"><span class="tok-com">   *</span></span></div>
+<div class="line"><span class="ln"> 125</span><span class="code"><span class="tok-com">   *  See https://gcc.gnu.org/onlinedocs/libstdc++/manual/memory.html#std.util.memory.allocator</span></span></div>
+<div class="line"><span class="ln"> 126</span><span class="code"><span class="tok-com">   *  for further details.</span></span></div>
+<div class="line"><span class="ln"> 127</span><span class="code"><span class="tok-com">   *</span></span></div>
+<div class="line"><span class="ln"> 128</span><span class="code"><span class="tok-com">   *  @tparam  _Tp  Type of allocated object.</span></span></div>
+<div class="line"><span class="ln"> 129</span><span class="code"><span class="tok-com">   *</span></span></div>
+<div class="line"><span class="ln"> 130</span><span class="code"><span class="tok-com">   *  @headerfile memory</span></span></div>
+<div class="line"><span class="ln"> 131</span><span class="code"><span class="tok-com">   */</span></span></div>
+<div class="line"><span class="ln"> 132</span><span class="code">  <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>&gt;</span></div>
+<div class="line"><span class="ln"> 133</span><span class="code">    <span class="tok-kw">class</span> <span class="tok-cls">allocator</span> : <span class="tok-kw">public</span> __allocator_base&lt;_Tp&gt;</span></div>
 <div class="line"><span class="ln"> 134</span><span class="code">    {</span></div>
-<div class="line"><span class="ln"> 135</span><span class="code">    public:</span></div>
-<div class="line"><span class="ln"> 136</span><span class="code">      typedef _Tp        value_type;</span></div>
-<div class="line"><span class="ln"> 137</span><span class="code">      typedef size_t     size_type;</span></div>
-<div class="line"><span class="ln"> 138</span><span class="code">      typedef ptrdiff_t  difference_type;</span></div>
+<div class="line"><span class="ln"> 135</span><span class="code">    <span class="tok-kw">public</span>:</span></div>
+<div class="line"><span class="ln"> 136</span><span class="code">      <span class="tok-kw">typedef</span> _Tp        value_type;</span></div>
+<div class="line"><span class="ln"> 137</span><span class="code">      <span class="tok-kw">typedef</span> <span class="tok-kt">size_t</span>     size_type;</span></div>
+<div class="line"><span class="ln"> 138</span><span class="code">      <span class="tok-kw">typedef</span> <span class="tok-kt">ptrdiff_t</span>  difference_type;</span></div>
 <div class="line"><span class="ln"> 139</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 140</span><span class="code">#if __cplusplus &lt;= 201703L</span></div>
-<div class="line"><span class="ln"> 141</span><span class="code">      // These were removed for C++20.</span></div>
-<div class="line"><span class="ln"> 142</span><span class="code">      typedef _Tp*       pointer;</span></div>
-<div class="line"><span class="ln"> 143</span><span class="code">      typedef const _Tp* const_pointer;</span></div>
-<div class="line"><span class="ln"> 144</span><span class="code">      typedef _Tp&amp;       reference;</span></div>
-<div class="line"><span class="ln"> 145</span><span class="code">      typedef const _Tp&amp; const_reference;</span></div>
+<div class="line"><span class="ln"> 140</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &lt;= 201703L</span></span></div>
+<div class="line"><span class="ln"> 141</span><span class="code">      <span class="tok-com">// These were removed for C++20.</span></span></div>
+<div class="line"><span class="ln"> 142</span><span class="code">      <span class="tok-kw">typedef</span> _Tp*       pointer;</span></div>
+<div class="line"><span class="ln"> 143</span><span class="code">      <span class="tok-kw">typedef</span> <span class="tok-kw">const</span> _Tp* const_pointer;</span></div>
+<div class="line"><span class="ln"> 144</span><span class="code">      <span class="tok-kw">typedef</span> _Tp&amp;       reference;</span></div>
+<div class="line"><span class="ln"> 145</span><span class="code">      <span class="tok-kw">typedef</span> <span class="tok-kw">const</span> _Tp&amp; const_reference;</span></div>
 <div class="line"><span class="ln"> 146</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 147</span><span class="code">      template&lt;typename _Tp1&gt;</span></div>
-<div class="line"><span class="ln"> 148</span><span class="code">	struct rebind</span></div>
-<div class="line"><span class="ln"> 149</span><span class="code">	{ typedef allocator&lt;_Tp1&gt; other; }; // rebind</span></div>
-<div class="line"><span class="ln"> 150</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 147</span><span class="code">      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp1</span>&gt;</span></div>
+<div class="line"><span class="ln"> 148</span><span class="code">	<span class="tok-kw">struct</span> <span class="tok-cls">rebind</span></span></div>
+<div class="line"><span class="ln"> 149</span><span class="code">	{ <span class="tok-kw">typedef</span> allocator&lt;_Tp1&gt; other; }; <span class="tok-com">// rebind</span></span></div>
+<div class="line"><span class="ln"> 150</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln"> 151</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 152</span><span class="code">#if __cplusplus &gt;= 201103L</span></div>
-<div class="line"><span class="ln"> 153</span><span class="code">      // _GLIBCXX_RESOLVE_LIB_DEFECTS</span></div>
-<div class="line"><span class="ln"> 154</span><span class="code">      // 2103. std::allocator propagate_on_container_move_assignment</span></div>
-<div class="line"><span class="ln"> 155</span><span class="code">      using propagate_on_container_move_assignment = true_type;</span></div>
+<div class="line"><span class="ln"> 152</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span></span></div>
+<div class="line"><span class="ln"> 153</span><span class="code">      <span class="tok-com">// _GLIBCXX_RESOLVE_LIB_DEFECTS</span></span></div>
+<div class="line"><span class="ln"> 154</span><span class="code">      <span class="tok-com">// 2103. std::allocator propagate_on_container_move_assignment</span></span></div>
+<div class="line"><span class="ln"> 155</span><span class="code">      <span class="tok-kw">using</span> propagate_on_container_move_assignment = true_type;</span></div>
 <div class="line"><span class="ln"> 156</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 157</span><span class="code">#if __cplusplus &lt;= 202302L</span></div>
-<div class="line"><span class="ln"> 158</span><span class="code">      using is_always_equal</span></div>
-<div class="line"><span class="ln"> 159</span><span class="code">	_GLIBCXX20_DEPRECATED_SUGGEST(&quot;std::allocator_traits::is_always_equal&quot;)</span></div>
+<div class="line"><span class="ln"> 157</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &lt;= 202302L</span></span></div>
+<div class="line"><span class="ln"> 158</span><span class="code">      <span class="tok-kw">using</span> is_always_equal</span></div>
+<div class="line"><span class="ln"> 159</span><span class="code">	_GLIBCXX20_DEPRECATED_SUGGEST(<span class="tok-str">"</span><span class="tok-str">std::allocator_traits::is_always_equal</span><span class="tok-str">"</span>)</span></div>
 <div class="line"><span class="ln"> 160</span><span class="code">	= true_type;</span></div>
-<div class="line"><span class="ln"> 161</span><span class="code">#endif</span></div>
-<div class="line"><span class="ln"> 162</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 161</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
+<div class="line"><span class="ln"> 162</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln"> 163</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 164</span><span class="code">      // _GLIBCXX_RESOLVE_LIB_DEFECTS</span></div>
-<div class="line"><span class="ln"> 165</span><span class="code">      // 3035. std::allocator&#x27;s constructors should be constexpr</span></div>
+<div class="line"><span class="ln"> 164</span><span class="code">      <span class="tok-com">// _GLIBCXX_RESOLVE_LIB_DEFECTS</span></span></div>
+<div class="line"><span class="ln"> 165</span><span class="code">      <span class="tok-com">// 3035. std::allocator's constructors should be constexpr</span></span></div>
 <div class="line"><span class="ln"> 166</span><span class="code">      __attribute__((__always_inline__))</span></div>
 <div class="line"><span class="ln"> 167</span><span class="code">      _GLIBCXX20_CONSTEXPR</span></div>
 <div class="line"><span class="ln"> 168</span><span class="code">      allocator() _GLIBCXX_NOTHROW { }</span></div>
 <div class="line"><span class="ln"> 169</span><span class="code"></span></div>
 <div class="line"><span class="ln"> 170</span><span class="code">      __attribute__((__always_inline__))</span></div>
 <div class="line"><span class="ln"> 171</span><span class="code">      _GLIBCXX20_CONSTEXPR</span></div>
-<div class="line"><span class="ln"> 172</span><span class="code">      allocator(const allocator&amp; __a) _GLIBCXX_NOTHROW</span></div>
+<div class="line"><span class="ln"> 172</span><span class="code">      allocator(<span class="tok-kw">const</span> allocator&amp; __a) _GLIBCXX_NOTHROW</span></div>
 <div class="line"><span class="ln"> 173</span><span class="code">      : __allocator_base&lt;_Tp&gt;(__a) { }</span></div>
 <div class="line"><span class="ln"> 174</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 175</span><span class="code">#if __cplusplus &gt;= 201103L</span></div>
-<div class="line"><span class="ln"> 176</span><span class="code">      // Avoid implicit deprecation.</span></div>
-<div class="line"><span class="ln"> 177</span><span class="code">      allocator&amp; operator=(const allocator&amp;) = default;</span></div>
-<div class="line"><span class="ln"> 178</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 175</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span></span></div>
+<div class="line"><span class="ln"> 176</span><span class="code">      <span class="tok-com">// Avoid implicit deprecation.</span></span></div>
+<div class="line"><span class="ln"> 177</span><span class="code">      allocator&amp; <span class="tok-kw">operator</span>=(<span class="tok-kw">const</span> allocator&amp;) = <span class="tok-kw">default</span>;</span></div>
+<div class="line"><span class="ln"> 178</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln"> 179</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 180</span><span class="code">      template&lt;typename _Tp1&gt;</span></div>
+<div class="line"><span class="ln"> 180</span><span class="code">      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp1</span>&gt;</span></div>
 <div class="line"><span class="ln"> 181</span><span class="code">	__attribute__((__always_inline__))</span></div>
 <div class="line"><span class="ln"> 182</span><span class="code">	_GLIBCXX20_CONSTEXPR</span></div>
-<div class="line"><span class="ln"> 183</span><span class="code">	allocator(const allocator&lt;_Tp1&gt;&amp;) _GLIBCXX_NOTHROW { }</span></div>
+<div class="line"><span class="ln"> 183</span><span class="code">	allocator(<span class="tok-kw">const</span> allocator&lt;_Tp1&gt;&amp;) _GLIBCXX_NOTHROW { }</span></div>
 <div class="line"><span class="ln"> 184</span><span class="code"></span></div>
 <div class="line"><span class="ln"> 185</span><span class="code">      __attribute__((__always_inline__))</span></div>
-<div class="line"><span class="ln"> 186</span><span class="code">#if __cpp_constexpr_dynamic_alloc</span></div>
-<div class="line"><span class="ln"> 187</span><span class="code">      constexpr</span></div>
-<div class="line"><span class="ln"> 188</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 186</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cpp_constexpr_dynamic_alloc</span></span></div>
+<div class="line"><span class="ln"> 187</span><span class="code">      <span class="tok-kw">constexpr</span></span></div>
+<div class="line"><span class="ln"> 188</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln"> 189</span><span class="code">      ~allocator() _GLIBCXX_NOTHROW { }</span></div>
 <div class="line"><span class="ln"> 190</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 191</span><span class="code">#if __cplusplus &gt; 201703L</span></div>
+<div class="line"><span class="ln"> 191</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt; 201703L</span></span></div>
 <div class="line"><span class="ln"> 192</span><span class="code">      [[nodiscard,__gnu__::__always_inline__]]</span></div>
-<div class="line"><span class="ln"> 193</span><span class="code">      constexpr _Tp*</span></div>
-<div class="line"><span class="ln"> 194</span><span class="code">      allocate(size_t __n)</span></div>
+<div class="line"><span class="ln"> 193</span><span class="code">      <span class="tok-kw">constexpr</span> _Tp*</span></div>
+<div class="line"><span class="ln"> 194</span><span class="code">      allocate(<span class="tok-kt">size_t</span> __n)</span></div>
 <div class="line"><span class="ln"> 195</span><span class="code">      {</span></div>
-<div class="line"><span class="ln"> 196</span><span class="code">	if (std::__is_constant_evaluated())</span></div>
+<div class="line"><span class="ln"> 196</span><span class="code">	<span class="tok-kw">if</span> (std::__is_constant_evaluated())</span></div>
 <div class="line"><span class="ln"> 197</span><span class="code">	  {</span></div>
-<div class="line"><span class="ln"> 198</span><span class="code">	    if (__builtin_mul_overflow(__n, sizeof(_Tp), &amp;__n))</span></div>
+<div class="line"><span class="ln"> 198</span><span class="code">	    <span class="tok-kw">if</span> (__builtin_mul_overflow(__n, <span class="tok-kw">sizeof</span>(_Tp), &amp;__n))</span></div>
 <div class="line"><span class="ln"> 199</span><span class="code">	      std::__throw_bad_array_new_length();</span></div>
-<div class="line"><span class="ln"> 200</span><span class="code">	    return static_cast&lt;_Tp*&gt;(::operator new(__n));</span></div>
+<div class="line"><span class="ln"> 200</span><span class="code">	    <span class="tok-kw">return</span> <span class="tok-kw">static_cast</span>&lt;_Tp*&gt;(::<span class="tok-kw">operator</span> <span class="tok-kw">new</span>(__n));</span></div>
 <div class="line"><span class="ln"> 201</span><span class="code">	  }</span></div>
 <div class="line"><span class="ln"> 202</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 203</span><span class="code">	return __allocator_base&lt;_Tp&gt;::allocate(__n, 0);</span></div>
+<div class="line"><span class="ln"> 203</span><span class="code">	<span class="tok-kw">return</span> __allocator_base&lt;_Tp&gt;::allocate(__n, <span class="tok-num">0</span>);</span></div>
 <div class="line"><span class="ln"> 204</span><span class="code">      }</span></div>
 <div class="line"><span class="ln"> 205</span><span class="code"></span></div>
 <div class="line"><span class="ln"> 206</span><span class="code">      [[__gnu__::__always_inline__]]</span></div>
-<div class="line"><span class="ln"> 207</span><span class="code">      constexpr void</span></div>
-<div class="line"><span class="ln"> 208</span><span class="code">      deallocate(_Tp* __p, size_t __n)</span></div>
+<div class="line"><span class="ln"> 207</span><span class="code">      <span class="tok-kw">constexpr</span> <span class="tok-kt">void</span></span></div>
+<div class="line"><span class="ln"> 208</span><span class="code">      deallocate(_Tp* __p, <span class="tok-kt">size_t</span> __n)</span></div>
 <div class="line"><span class="ln"> 209</span><span class="code">      {</span></div>
-<div class="line"><span class="ln"> 210</span><span class="code">	if (std::__is_constant_evaluated())</span></div>
+<div class="line"><span class="ln"> 210</span><span class="code">	<span class="tok-kw">if</span> (std::__is_constant_evaluated())</span></div>
 <div class="line"><span class="ln"> 211</span><span class="code">	  {</span></div>
-<div class="line"><span class="ln"> 212</span><span class="code">	    ::operator delete(__p);</span></div>
-<div class="line"><span class="ln"> 213</span><span class="code">	    return;</span></div>
+<div class="line"><span class="ln"> 212</span><span class="code">	    ::<span class="tok-kw">operator</span> <span class="tok-fn">delete</span>(__p);</span></div>
+<div class="line"><span class="ln"> 213</span><span class="code">	    <span class="tok-kw">return</span>;</span></div>
 <div class="line"><span class="ln"> 214</span><span class="code">	  }</span></div>
 <div class="line"><span class="ln"> 215</span><span class="code">	__allocator_base&lt;_Tp&gt;::deallocate(__p, __n);</span></div>
 <div class="line"><span class="ln"> 216</span><span class="code">      }</span></div>
-<div class="line"><span class="ln"> 217</span><span class="code">#endif // C++20</span></div>
+<div class="line"><span class="ln"> 217</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif </span><span class="tok-com">// C++20</span></span></div>
 <div class="line"><span class="ln"> 218</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 219</span><span class="code">      friend __attribute__((__always_inline__)) _GLIBCXX20_CONSTEXPR</span></div>
-<div class="line"><span class="ln"> 220</span><span class="code">      bool</span></div>
-<div class="line"><span class="ln"> 221</span><span class="code">      operator==(const allocator&amp;, const allocator&amp;) _GLIBCXX_NOTHROW</span></div>
-<div class="line"><span class="ln"> 222</span><span class="code">      { return true; }</span></div>
+<div class="line"><span class="ln"> 219</span><span class="code">      <span class="tok-kw">friend</span> __attribute__((__always_inline__)) _GLIBCXX20_CONSTEXPR</span></div>
+<div class="line"><span class="ln"> 220</span><span class="code">      <span class="tok-kt">bool</span></span></div>
+<div class="line"><span class="ln"> 221</span><span class="code">      <span class="tok-kw">operator</span>==(<span class="tok-kw">const</span> allocator&amp;, <span class="tok-kw">const</span> allocator&amp;) _GLIBCXX_NOTHROW</span></div>
+<div class="line"><span class="ln"> 222</span><span class="code">      { <span class="tok-kw">return</span> <span class="tok-bl">true</span>; }</span></div>
 <div class="line"><span class="ln"> 223</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 224</span><span class="code">#if __cpp_impl_three_way_comparison &lt; 201907L</span></div>
-<div class="line"><span class="ln"> 225</span><span class="code">      friend __attribute__((__always_inline__)) _GLIBCXX20_CONSTEXPR</span></div>
-<div class="line"><span class="ln"> 226</span><span class="code">      bool</span></div>
-<div class="line"><span class="ln"> 227</span><span class="code">      operator!=(const allocator&amp;, const allocator&amp;) _GLIBCXX_NOTHROW</span></div>
-<div class="line"><span class="ln"> 228</span><span class="code">      { return false; }</span></div>
-<div class="line"><span class="ln"> 229</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 224</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cpp_impl_three_way_comparison &lt; 201907L</span></span></div>
+<div class="line"><span class="ln"> 225</span><span class="code">      <span class="tok-kw">friend</span> __attribute__((__always_inline__)) _GLIBCXX20_CONSTEXPR</span></div>
+<div class="line"><span class="ln"> 226</span><span class="code">      <span class="tok-kt">bool</span></span></div>
+<div class="line"><span class="ln"> 227</span><span class="code">      <span class="tok-kw">operator</span>!=(<span class="tok-kw">const</span> allocator&amp;, <span class="tok-kw">const</span> allocator&amp;) _GLIBCXX_NOTHROW</span></div>
+<div class="line"><span class="ln"> 228</span><span class="code">      { <span class="tok-kw">return</span> <span class="tok-bl">false</span>; }</span></div>
+<div class="line"><span class="ln"> 229</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln"> 230</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 231</span><span class="code">      // Inherit everything else.</span></div>
-<div class="line"><span class="ln"> 232</span><span class="code">    }; // allocator</span></div>
+<div class="line"><span class="ln"> 231</span><span class="code">      <span class="tok-com">// Inherit everything else.</span></span></div>
+<div class="line"><span class="ln"> 232</span><span class="code">    }; <span class="tok-com">// allocator</span></span></div>
 <div class="line"><span class="ln"> 233</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 234</span><span class="code">  /** Equality comparison for std::allocator objects</span></div>
-<div class="line"><span class="ln"> 235</span><span class="code">   *</span></div>
-<div class="line"><span class="ln"> 236</span><span class="code">   * @return true, for all std::allocator objects.</span></div>
-<div class="line"><span class="ln"> 237</span><span class="code">   * @relates std::allocator</span></div>
-<div class="line"><span class="ln"> 238</span><span class="code">   */</span></div>
-<div class="line"><span class="ln"> 239</span><span class="code">  template&lt;typename _T1, typename _T2&gt;</span></div>
+<div class="line"><span class="ln"> 234</span><span class="code">  <span class="tok-com">/** Equality comparison for std::allocator objects</span></span></div>
+<div class="line"><span class="ln"> 235</span><span class="code"><span class="tok-com">   *</span></span></div>
+<div class="line"><span class="ln"> 236</span><span class="code"><span class="tok-com">   * @return true, for all std::allocator objects.</span></span></div>
+<div class="line"><span class="ln"> 237</span><span class="code"><span class="tok-com">   * @relates std::allocator</span></span></div>
+<div class="line"><span class="ln"> 238</span><span class="code"><span class="tok-com">   */</span></span></div>
+<div class="line"><span class="ln"> 239</span><span class="code">  <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_T1</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_T2</span>&gt;</span></div>
 <div class="line"><span class="ln"> 240</span><span class="code">    __attribute__((__always_inline__))</span></div>
-<div class="line"><span class="ln"> 241</span><span class="code">    inline _GLIBCXX20_CONSTEXPR bool</span></div>
-<div class="line"><span class="ln"> 242</span><span class="code">    operator==(const allocator&lt;_T1&gt;&amp;, const allocator&lt;_T2&gt;&amp;)</span></div>
+<div class="line"><span class="ln"> 241</span><span class="code">    <span class="tok-kw">inline</span> _GLIBCXX20_CONSTEXPR <span class="tok-kt">bool</span></span></div>
+<div class="line"><span class="ln"> 242</span><span class="code">    <span class="tok-kw">operator</span>==(<span class="tok-kw">const</span> allocator&lt;_T1&gt;&amp;, <span class="tok-kw">const</span> allocator&lt;_T2&gt;&amp;)</span></div>
 <div class="line"><span class="ln"> 243</span><span class="code">    _GLIBCXX_NOTHROW</span></div>
-<div class="line"><span class="ln"> 244</span><span class="code">    { return true; }</span></div>
+<div class="line"><span class="ln"> 244</span><span class="code">    { <span class="tok-kw">return</span> <span class="tok-bl">true</span>; }</span></div>
 <div class="line"><span class="ln"> 245</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 246</span><span class="code">#if __cpp_impl_three_way_comparison &lt; 201907L</span></div>
-<div class="line"><span class="ln"> 247</span><span class="code">  template&lt;typename _T1, typename _T2&gt;</span></div>
+<div class="line"><span class="ln"> 246</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if __cpp_impl_three_way_comparison &lt; 201907L</span></span></div>
+<div class="line"><span class="ln"> 247</span><span class="code">  <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_T1</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_T2</span>&gt;</span></div>
 <div class="line"><span class="ln"> 248</span><span class="code">    __attribute__((__always_inline__))</span></div>
-<div class="line"><span class="ln"> 249</span><span class="code">    inline _GLIBCXX20_CONSTEXPR bool</span></div>
-<div class="line"><span class="ln"> 250</span><span class="code">    operator!=(const allocator&lt;_T1&gt;&amp;, const allocator&lt;_T2&gt;&amp;)</span></div>
+<div class="line"><span class="ln"> 249</span><span class="code">    <span class="tok-kw">inline</span> _GLIBCXX20_CONSTEXPR <span class="tok-kt">bool</span></span></div>
+<div class="line"><span class="ln"> 250</span><span class="code">    <span class="tok-kw">operator</span>!=(<span class="tok-kw">const</span> allocator&lt;_T1&gt;&amp;, <span class="tok-kw">const</span> allocator&lt;_T2&gt;&amp;)</span></div>
 <div class="line"><span class="ln"> 251</span><span class="code">    _GLIBCXX_NOTHROW</span></div>
-<div class="line"><span class="ln"> 252</span><span class="code">    { return false; }</span></div>
-<div class="line"><span class="ln"> 253</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 252</span><span class="code">    { <span class="tok-kw">return</span> <span class="tok-bl">false</span>; }</span></div>
+<div class="line"><span class="ln"> 253</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln"> 254</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 255</span><span class="code">  /// @cond undocumented</span></div>
+<div class="line"><span class="ln"> 255</span><span class="code">  <span class="tok-com">/// @cond undocumented</span></span></div>
 <div class="line"><span class="ln"> 256</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 257</span><span class="code">  // Invalid allocator&lt;cv T&gt; partial specializations.</span></div>
-<div class="line"><span class="ln"> 258</span><span class="code">  // allocator_traits::rebind_alloc can be used to form a valid allocator type.</span></div>
-<div class="line"><span class="ln"> 259</span><span class="code">  template&lt;typename _Tp&gt;</span></div>
-<div class="line"><span class="ln"> 260</span><span class="code">    class allocator&lt;const _Tp&gt;</span></div>
+<div class="line"><span class="ln"> 257</span><span class="code">  <span class="tok-com">// Invalid allocator&lt;cv T&gt; partial specializations.</span></span></div>
+<div class="line"><span class="ln"> 258</span><span class="code">  <span class="tok-com">// allocator_traits::rebind_alloc can be used to form a valid allocator type.</span></span></div>
+<div class="line"><span class="ln"> 259</span><span class="code">  <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>&gt;</span></div>
+<div class="line"><span class="ln"> 260</span><span class="code">    <span class="tok-kw">class</span> <span class="tok-cls">allocator</span>&lt;<span class="tok-kw">const</span> _Tp&gt;</span></div>
 <div class="line"><span class="ln"> 261</span><span class="code">    {</span></div>
-<div class="line"><span class="ln"> 262</span><span class="code">    public:</span></div>
-<div class="line"><span class="ln"> 263</span><span class="code">      typedef _Tp value_type;</span></div>
+<div class="line"><span class="ln"> 262</span><span class="code">    <span class="tok-kw">public</span>:</span></div>
+<div class="line"><span class="ln"> 263</span><span class="code">      <span class="tok-kw">typedef</span> _Tp value_type;</span></div>
 <div class="line"><span class="ln"> 264</span><span class="code">      allocator() { }</span></div>
-<div class="line"><span class="ln"> 265</span><span class="code">      template&lt;typename _Up&gt; allocator(const allocator&lt;_Up&gt;&amp;) { }</span></div>
-<div class="line"><span class="ln"> 266</span><span class="code">    }; // allocator</span></div>
+<div class="line"><span class="ln"> 265</span><span class="code">      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Up</span>&gt; allocator(<span class="tok-kw">const</span> allocator&lt;_Up&gt;&amp;) { }</span></div>
+<div class="line"><span class="ln"> 266</span><span class="code">    }; <span class="tok-com">// allocator</span></span></div>
 <div class="line"><span class="ln"> 267</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 268</span><span class="code">  template&lt;typename _Tp&gt;</span></div>
-<div class="line"><span class="ln"> 269</span><span class="code">    class allocator&lt;volatile _Tp&gt;</span></div>
+<div class="line"><span class="ln"> 268</span><span class="code">  <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>&gt;</span></div>
+<div class="line"><span class="ln"> 269</span><span class="code">    <span class="tok-kw">class</span> <span class="tok-cls">allocator</span>&lt;<span class="tok-kw">volatile</span> _Tp&gt;</span></div>
 <div class="line"><span class="ln"> 270</span><span class="code">    {</span></div>
-<div class="line"><span class="ln"> 271</span><span class="code">    public:</span></div>
-<div class="line"><span class="ln"> 272</span><span class="code">      typedef _Tp value_type;</span></div>
+<div class="line"><span class="ln"> 271</span><span class="code">    <span class="tok-kw">public</span>:</span></div>
+<div class="line"><span class="ln"> 272</span><span class="code">      <span class="tok-kw">typedef</span> _Tp value_type;</span></div>
 <div class="line"><span class="ln"> 273</span><span class="code">      allocator() { }</span></div>
-<div class="line"><span class="ln"> 274</span><span class="code">      template&lt;typename _Up&gt; allocator(const allocator&lt;_Up&gt;&amp;) { }</span></div>
-<div class="line"><span class="ln"> 275</span><span class="code">    }; // allocator</span></div>
+<div class="line"><span class="ln"> 274</span><span class="code">      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Up</span>&gt; allocator(<span class="tok-kw">const</span> allocator&lt;_Up&gt;&amp;) { }</span></div>
+<div class="line"><span class="ln"> 275</span><span class="code">    }; <span class="tok-com">// allocator</span></span></div>
 <div class="line"><span class="ln"> 276</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 277</span><span class="code">  template&lt;typename _Tp&gt;</span></div>
-<div class="line"><span class="ln"> 278</span><span class="code">    class allocator&lt;const volatile _Tp&gt;</span></div>
+<div class="line"><span class="ln"> 277</span><span class="code">  <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>&gt;</span></div>
+<div class="line"><span class="ln"> 278</span><span class="code">    <span class="tok-kw">class</span> <span class="tok-cls">allocator</span>&lt;<span class="tok-kw">const</span> <span class="tok-kw">volatile</span> _Tp&gt;</span></div>
 <div class="line"><span class="ln"> 279</span><span class="code">    {</span></div>
-<div class="line"><span class="ln"> 280</span><span class="code">    public:</span></div>
-<div class="line"><span class="ln"> 281</span><span class="code">      typedef _Tp value_type;</span></div>
+<div class="line"><span class="ln"> 280</span><span class="code">    <span class="tok-kw">public</span>:</span></div>
+<div class="line"><span class="ln"> 281</span><span class="code">      <span class="tok-kw">typedef</span> _Tp value_type;</span></div>
 <div class="line"><span class="ln"> 282</span><span class="code">      allocator() { }</span></div>
-<div class="line"><span class="ln"> 283</span><span class="code">      template&lt;typename _Up&gt; allocator(const allocator&lt;_Up&gt;&amp;) { }</span></div>
-<div class="line"><span class="ln"> 284</span><span class="code">    }; // allocator</span></div>
-<div class="line"><span class="ln"> 285</span><span class="code">  /// @endcond</span></div>
+<div class="line"><span class="ln"> 283</span><span class="code">      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Up</span>&gt; allocator(<span class="tok-kw">const</span> allocator&lt;_Up&gt;&amp;) { }</span></div>
+<div class="line"><span class="ln"> 284</span><span class="code">    }; <span class="tok-com">// allocator</span></span></div>
+<div class="line"><span class="ln"> 285</span><span class="code">  <span class="tok-com">/// @endcond</span></span></div>
 <div class="line"><span class="ln"> 286</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 287</span><span class="code">  /// @} group allocator</span></div>
+<div class="line"><span class="ln"> 287</span><span class="code">  <span class="tok-com">/// @} group allocator</span></span></div>
 <div class="line"><span class="ln"> 288</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 289</span><span class="code">  // Inhibit implicit instantiations for required instantiations,</span></div>
-<div class="line"><span class="ln"> 290</span><span class="code">  // which are defined via explicit instantiations elsewhere.</span></div>
-<div class="line"><span class="ln"> 291</span><span class="code">#if _GLIBCXX_EXTERN_TEMPLATE</span></div>
-<div class="line"><span class="ln"> 292</span><span class="code">  extern template class allocator&lt;char&gt;;</span></div>
-<div class="line"><span class="ln"> 293</span><span class="code">  extern template class allocator&lt;wchar_t&gt;;</span></div>
-<div class="line"><span class="ln"> 294</span><span class="code">#endif</span></div>
+<div class="line"><span class="ln"> 289</span><span class="code">  <span class="tok-com">// Inhibit implicit instantiations for required instantiations,</span></span></div>
+<div class="line"><span class="ln"> 290</span><span class="code">  <span class="tok-com">// which are defined via explicit instantiations elsewhere.</span></span></div>
+<div class="line"><span class="ln"> 291</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">if _GLIBCXX_EXTERN_TEMPLATE</span></span></div>
+<div class="line"><span class="ln"> 292</span><span class="code">  <span class="tok-kw">extern</span> <span class="tok-kw">template</span> <span class="tok-kw">class</span> <span class="tok-cls">allocator</span>&lt;<span class="tok-kt">char</span>&gt;;</span></div>
+<div class="line"><span class="ln"> 293</span><span class="code">  <span class="tok-kw">extern</span> <span class="tok-kw">template</span> <span class="tok-kw">class</span> <span class="tok-cls">allocator</span>&lt;<span class="tok-kt">wchar_t</span>&gt;;</span></div>
+<div class="line"><span class="ln"> 294</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div>
 <div class="line"><span class="ln"> 295</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 296</span><span class="code">  // Undefine.</span></div>
-<div class="line"><span class="ln"> 297</span><span class="code">#undef __allocator_base</span></div>
+<div class="line"><span class="ln"> 296</span><span class="code">  <span class="tok-com">// Undefine.</span></span></div>
+<div class="line"><span class="ln"> 297</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">undef __allocator_base</span></span></div>
 <div class="line"><span class="ln"> 298</span><span class="code"></span></div>
 <div class="line"><span class="ln"> 299</span><span class="code">_GLIBCXX_END_NAMESPACE_VERSION</span></div>
-<div class="line"><span class="ln"> 300</span><span class="code">} // namespace std</span></div>
+<div class="line"><span class="ln"> 300</span><span class="code">} <span class="tok-com">// namespace std</span></span></div>
 <div class="line"><span class="ln"> 301</span><span class="code"></span></div>
-<div class="line"><span class="ln"> 302</span><span class="code">#pragma GCC diagnostic pop</span></div>
-<div class="line"><span class="ln"> 303</span><span class="code">#endif</span></div></div>
+<div class="line"><span class="ln"> 302</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic pop</span></span></div>
+<div class="line"><span class="ln"> 303</span><span class="code"><span class="tok-pre">#</span><span class="tok-pre">endif</span></span></div></div>
     </section>
   </main>
 </body>

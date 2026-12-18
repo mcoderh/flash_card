@@ -206,6 +206,25 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .ln-inline {
+    color: #777;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tok-com { color: #5c6b5c; }
+  .tok-pre { color: #7a3e9d; }
+  .tok-ppf { color: #8f4700; }
+  .tok-kw  { color: #0b4fa8; }
+  .tok-kt  { color: #006b66; }
+  .tok-str { color: #a31515; }
+  .tok-num { color: #9a3a00; }
+  .tok-fn  { color: #1f4e79; }
+  .tok-cls { color: #4b2e83; }
+  .tok-ns  { color: #4b2e83; }
+  .tok-bl  { color: #006b66; }
+  .tok-lbl { color: #8f4700; }
+
   .line .code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -253,1406 +272,1406 @@
 
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col">   1  // Vector implementation (out of line) -*- C++ -*-
-   2  
-   3  // Copyright (C) 2001-2026 Free Software Foundation, Inc.
-   4  //
-   5  // This file is part of the GNU ISO C++ Library.  This library is free
-   6  // software; you can redistribute it and/or modify it under the
-   7  // terms of the GNU General Public License as published by the
-   8  // Free Software Foundation; either version 3, or (at your option)
-   9  // any later version.
-  10  
-  11  // This library is distributed in the hope that it will be useful,
-  12  // but WITHOUT ANY WARRANTY; without even the implied warranty of
-  13  // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  14  // GNU General Public License for more details.
-  15  
-  16  // Under Section 7 of GPL version 3, you are granted additional
-  17  // permissions described in the GCC Runtime Library Exception, version
-  18  // 3.1, as published by the Free Software Foundation.
-  19  
-  20  // You should have received a copy of the GNU General Public License and
-  21  // a copy of the GCC Runtime Library Exception along with this program;
-  22  // see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
-  23  // &lt;http://www.gnu.org/licenses/&gt;.
-  24  
-  25  /*
-  26   *
-  27   * Copyright (c) 1994
-  28   * Hewlett-Packard Company
-  29   *
-  30   * Permission to use, copy, modify, distribute and sell this software
-  31   * and its documentation for any purpose is hereby granted without fee,
-  32   * provided that the above copyright notice appear in all copies and
-  33   * that both that copyright notice and this permission notice appear
-  34   * in supporting documentation.  Hewlett-Packard Company makes no
-  35   * representations about the suitability of this software for any
-  36   * purpose.  It is provided &quot;as is&quot; without express or implied warranty.
-  37   *
-  38   *
-  39   * Copyright (c) 1996
-  40   * Silicon Graphics Computer Systems, Inc.
-  41   *
-  42   * Permission to use, copy, modify, distribute and sell this software
-  43   * and its documentation for any purpose is hereby granted without fee,
-  44   * provided that the above copyright notice appear in all copies and
-  45   * that both that copyright notice and this permission notice appear
-  46   * in supporting documentation.  Silicon Graphics makes no
-  47   * representations about the suitability of this  software for any
-  48   * purpose.  It is provided &quot;as is&quot; without express or implied warranty.
-  49   */
-  50  
-  51  /** @file bits/vector.tcc
-  52   *  This is an internal header file, included by other library headers.
-  53   *  Do not attempt to use it directly. @headername{vector}
-  54   */
-  55  
-  56  #ifndef _VECTOR_TCC
-  57  #define _VECTOR_TCC 1
-  58  
-  59  namespace std _GLIBCXX_VISIBILITY(default)
-  60  {
-  61  _GLIBCXX_BEGIN_NAMESPACE_VERSION
-  62  _GLIBCXX_BEGIN_NAMESPACE_CONTAINER
-  63  
-  64  #pragma GCC diagnostic push</pre></td>
-        <td><pre class="code-col">  65  #pragma GCC diagnostic ignored &quot;-Wc++17-extensions&quot; // if constexpr
-  66  
-  67    template&lt;typename _Tp, typename _Alloc&gt;
-  68      _GLIBCXX20_CONSTEXPR
-  69      void
-  70      vector&lt;_Tp, _Alloc&gt;::
-  71      reserve(size_type __n)
-  72      {
-  73        if (__n &gt; this-&gt;max_size())
-  74  	__throw_length_error(__N(&quot;vector::reserve&quot;));
-  75        if (this-&gt;capacity() &lt; __n)
-  76  	{
-  77  	  const size_type __old_size = size();
-  78  	  _Alloc_result __tmp;
-  79  #if __cplusplus &gt;= 201103L
-  80  	  if constexpr (_S_use_relocate())
-  81  	    {
-  82  	      __tmp = this-&gt;_M_allocate_at_least(__n);
-  83  	      std::__relocate_a(this-&gt;_M_impl._M_start, this-&gt;_M_impl._M_finish,
-  84  				__tmp.__ptr, _M_get_Tp_allocator());
-  85  	    }
-  86  	  else
-  87  #endif
-  88  	    {
-  89  	      __tmp = _M_allocate_and_copy(__n,
-  90  		_GLIBCXX_MAKE_MOVE_IF_NOEXCEPT_ITERATOR(this-&gt;_M_impl._M_start),
-  91  		_GLIBCXX_MAKE_MOVE_IF_NOEXCEPT_ITERATOR(this-&gt;_M_impl._M_finish));
-  92  	      std::_Destroy(this-&gt;_M_impl._M_start, this-&gt;_M_impl._M_finish,
-  93  			    _M_get_Tp_allocator());
-  94  	    }
-  95  	  _M_replace_storage(
-  96  	    __tmp.__ptr, __tmp.__ptr + __old_size, __tmp.__count);
-  97  	}
-  98      }
-  99  #pragma GCC diagnostic pop
- 100  
- 101  #if __cplusplus &gt;= 201103L
- 102    template&lt;typename _Tp, typename _Alloc&gt;
- 103      template&lt;typename... _Args&gt;
- 104  # if __cplusplus &gt; 201402L
- 105        _GLIBCXX20_CONSTEXPR
- 106        typename vector&lt;_Tp, _Alloc&gt;::reference
- 107  # else
- 108        void
- 109  # endif
- 110        vector&lt;_Tp, _Alloc&gt;::
- 111        emplace_back(_Args&amp;&amp;... __args)
- 112        {
- 113  	if (this-&gt;_M_impl._M_finish != this-&gt;_M_impl._M_end_of_storage)
- 114  	  {
- 115  	    _GLIBCXX_ASAN_ANNOTATE_GROW(1);
- 116  	    _Alloc_traits::construct(this-&gt;_M_impl, this-&gt;_M_impl._M_finish,
- 117  				     std::forward&lt;_Args&gt;(__args)...);
- 118  	    ++this-&gt;_M_impl._M_finish;
- 119  	    _GLIBCXX_ASAN_ANNOTATE_GREW(1);
- 120  	  }
- 121  	else
- 122  	  _M_realloc_append(std::forward&lt;_Args&gt;(__args)...);
- 123  # if __cplusplus &gt; 201402L
- 124  	return back();
- 125  # endif
- 126        }
- 127  #endif  // __cplusplus &gt;= 201103L
- 128  </pre></td>
+        <td><pre class="code-col"><span class="ln-inline">   1</span>  <span class="tok-com">// Vector implementation (out of line) -*- C++ -*-</span>
+<span class="ln-inline">   2</span>  
+<span class="ln-inline">   3</span>  <span class="tok-com">// Copyright (C) 2001-2026 Free Software Foundation, Inc.</span>
+<span class="ln-inline">   4</span>  <span class="tok-com">//</span>
+<span class="ln-inline">   5</span>  <span class="tok-com">// This file is part of the GNU ISO C++ Library.  This library is free</span>
+<span class="ln-inline">   6</span>  <span class="tok-com">// software; you can redistribute it and/or modify it under the</span>
+<span class="ln-inline">   7</span>  <span class="tok-com">// terms of the GNU General Public License as published by the</span>
+<span class="ln-inline">   8</span>  <span class="tok-com">// Free Software Foundation; either version 3, or (at your option)</span>
+<span class="ln-inline">   9</span>  <span class="tok-com">// any later version.</span>
+<span class="ln-inline">  10</span>  
+<span class="ln-inline">  11</span>  <span class="tok-com">// This library is distributed in the hope that it will be useful,</span>
+<span class="ln-inline">  12</span>  <span class="tok-com">// but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="ln-inline">  13</span>  <span class="tok-com">// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="ln-inline">  14</span>  <span class="tok-com">// GNU General Public License for more details.</span>
+<span class="ln-inline">  15</span>  
+<span class="ln-inline">  16</span>  <span class="tok-com">// Under Section 7 of GPL version 3, you are granted additional</span>
+<span class="ln-inline">  17</span>  <span class="tok-com">// permissions described in the GCC Runtime Library Exception, version</span>
+<span class="ln-inline">  18</span>  <span class="tok-com">// 3.1, as published by the Free Software Foundation.</span>
+<span class="ln-inline">  19</span>  
+<span class="ln-inline">  20</span>  <span class="tok-com">// You should have received a copy of the GNU General Public License and</span>
+<span class="ln-inline">  21</span>  <span class="tok-com">// a copy of the GCC Runtime Library Exception along with this program;</span>
+<span class="ln-inline">  22</span>  <span class="tok-com">// see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see</span>
+<span class="ln-inline">  23</span>  <span class="tok-com">// &lt;http://www.gnu.org/licenses/&gt;.</span>
+<span class="ln-inline">  24</span>  
+<span class="ln-inline">  25</span>  <span class="tok-com">/*</span>
+<span class="ln-inline">  26</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  27</span>  <span class="tok-com"> * Copyright (c) 1994</span>
+<span class="ln-inline">  28</span>  <span class="tok-com"> * Hewlett-Packard Company</span>
+<span class="ln-inline">  29</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  30</span>  <span class="tok-com"> * Permission to use, copy, modify, distribute and sell this software</span>
+<span class="ln-inline">  31</span>  <span class="tok-com"> * and its documentation for any purpose is hereby granted without fee,</span>
+<span class="ln-inline">  32</span>  <span class="tok-com"> * provided that the above copyright notice appear in all copies and</span>
+<span class="ln-inline">  33</span>  <span class="tok-com"> * that both that copyright notice and this permission notice appear</span>
+<span class="ln-inline">  34</span>  <span class="tok-com"> * in supporting documentation.  Hewlett-Packard Company makes no</span>
+<span class="ln-inline">  35</span>  <span class="tok-com"> * representations about the suitability of this software for any</span>
+<span class="ln-inline">  36</span>  <span class="tok-com"> * purpose.  It is provided "as is" without express or implied warranty.</span>
+<span class="ln-inline">  37</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  38</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  39</span>  <span class="tok-com"> * Copyright (c) 1996</span>
+<span class="ln-inline">  40</span>  <span class="tok-com"> * Silicon Graphics Computer Systems, Inc.</span>
+<span class="ln-inline">  41</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  42</span>  <span class="tok-com"> * Permission to use, copy, modify, distribute and sell this software</span>
+<span class="ln-inline">  43</span>  <span class="tok-com"> * and its documentation for any purpose is hereby granted without fee,</span>
+<span class="ln-inline">  44</span>  <span class="tok-com"> * provided that the above copyright notice appear in all copies and</span>
+<span class="ln-inline">  45</span>  <span class="tok-com"> * that both that copyright notice and this permission notice appear</span>
+<span class="ln-inline">  46</span>  <span class="tok-com"> * in supporting documentation.  Silicon Graphics makes no</span>
+<span class="ln-inline">  47</span>  <span class="tok-com"> * representations about the suitability of this  software for any</span>
+<span class="ln-inline">  48</span>  <span class="tok-com"> * purpose.  It is provided "as is" without express or implied warranty.</span>
+<span class="ln-inline">  49</span>  <span class="tok-com"> */</span>
+<span class="ln-inline">  50</span>  
+<span class="ln-inline">  51</span>  <span class="tok-com">/** @file bits/vector.tcc</span>
+<span class="ln-inline">  52</span>  <span class="tok-com"> *  This is an internal header file, included by other library headers.</span>
+<span class="ln-inline">  53</span>  <span class="tok-com"> *  Do not attempt to use it directly. @headername{vector}</span>
+<span class="ln-inline">  54</span>  <span class="tok-com"> */</span>
+<span class="ln-inline">  55</span>  
+<span class="ln-inline">  56</span>  <span class="tok-pre">#</span><span class="tok-pre">ifndef _VECTOR_TCC</span>
+<span class="ln-inline">  57</span>  <span class="tok-pre">#</span><span class="tok-pre">define _VECTOR_TCC 1</span>
+<span class="ln-inline">  58</span>  
+<span class="ln-inline">  59</span>  <span class="tok-kw">namespace</span> <span class="tok-ns">std</span> <span class="tok-ns">_GLIBCXX_VISIBILITY</span>(<span class="tok-ns">default</span>)
+<span class="ln-inline">  60</span>  {
+<span class="ln-inline">  61</span>  _GLIBCXX_BEGIN_NAMESPACE_VERSION
+<span class="ln-inline">  62</span>  _GLIBCXX_BEGIN_NAMESPACE_CONTAINER
+<span class="ln-inline">  63</span>  
+<span class="ln-inline">  64</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic push</span></pre></td>
+        <td><pre class="code-col"><span class="ln-inline">  65</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic ignored "-Wc++17-extensions" </span><span class="tok-com">// if constexpr</span>
+<span class="ln-inline">  66</span>  
+<span class="ln-inline">  67</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">  68</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline">  69</span>      <span class="tok-kt">void</span>
+<span class="ln-inline">  70</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline">  71</span>      reserve(size_type __n)
+<span class="ln-inline">  72</span>      {
+<span class="ln-inline">  73</span>        <span class="tok-kw">if</span> (__n &gt; <span class="tok-kw">this</span>-&gt;max_size())
+<span class="ln-inline">  74</span>  	__throw_length_error(__N(<span class="tok-str">"</span><span class="tok-str">vector::reserve</span><span class="tok-str">"</span>));
+<span class="ln-inline">  75</span>        <span class="tok-kw">if</span> (<span class="tok-kw">this</span>-&gt;capacity() &lt; __n)
+<span class="ln-inline">  76</span>  	{
+<span class="ln-inline">  77</span>  	  <span class="tok-kw">const</span> size_type __old_size = size();
+<span class="ln-inline">  78</span>  	  _Alloc_result __tmp;
+<span class="ln-inline">  79</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline">  80</span>  	  <span class="tok-kw">if</span> <span class="tok-kw">constexpr</span> (_S_use_relocate())
+<span class="ln-inline">  81</span>  	    {
+<span class="ln-inline">  82</span>  	      __tmp = <span class="tok-kw">this</span>-&gt;_M_allocate_at_least(__n);
+<span class="ln-inline">  83</span>  	      std::__relocate_a(<span class="tok-kw">this</span>-&gt;_M_impl._M_start, <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline">  84</span>  				__tmp.__ptr, _M_get_Tp_allocator());
+<span class="ln-inline">  85</span>  	    }
+<span class="ln-inline">  86</span>  	  <span class="tok-kw">else</span>
+<span class="ln-inline">  87</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline">  88</span>  	    {
+<span class="ln-inline">  89</span>  	      __tmp = _M_allocate_and_copy(__n,
+<span class="ln-inline">  90</span>  		_GLIBCXX_MAKE_MOVE_IF_NOEXCEPT_ITERATOR(<span class="tok-kw">this</span>-&gt;_M_impl._M_start),
+<span class="ln-inline">  91</span>  		_GLIBCXX_MAKE_MOVE_IF_NOEXCEPT_ITERATOR(<span class="tok-kw">this</span>-&gt;_M_impl._M_finish));
+<span class="ln-inline">  92</span>  	      std::_Destroy(<span class="tok-kw">this</span>-&gt;_M_impl._M_start, <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline">  93</span>  			    _M_get_Tp_allocator());
+<span class="ln-inline">  94</span>  	    }
+<span class="ln-inline">  95</span>  	  _M_replace_storage(
+<span class="ln-inline">  96</span>  	    __tmp.__ptr, __tmp.__ptr + __old_size, __tmp.__count);
+<span class="ln-inline">  97</span>  	}
+<span class="ln-inline">  98</span>      }
+<span class="ln-inline">  99</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic pop</span>
+<span class="ln-inline"> 100</span>  
+<span class="ln-inline"> 101</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 102</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 103</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span>... _Args&gt;
+<span class="ln-inline"> 104</span>  <span class="tok-pre">#</span><span class="tok-pre"> if __cplusplus &gt; 201402L</span>
+<span class="ln-inline"> 105</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 106</span>        <span class="tok-kw">typename</span> <span class="tok-cls">vector</span>&lt;_Tp, _Alloc&gt;::reference
+<span class="ln-inline"> 107</span>  <span class="tok-pre">#</span><span class="tok-pre"> else</span>
+<span class="ln-inline"> 108</span>        <span class="tok-kt">void</span>
+<span class="ln-inline"> 109</span>  <span class="tok-pre">#</span><span class="tok-pre"> endif</span>
+<span class="ln-inline"> 110</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 111</span>        emplace_back(_Args&amp;&amp;... __args)
+<span class="ln-inline"> 112</span>        {
+<span class="ln-inline"> 113</span>  	<span class="tok-kw">if</span> (<span class="tok-kw">this</span>-&gt;_M_impl._M_finish != <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage)
+<span class="ln-inline"> 114</span>  	  {
+<span class="ln-inline"> 115</span>  	    _GLIBCXX_ASAN_ANNOTATE_GROW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 116</span>  	    _Alloc_traits::construct(<span class="tok-kw">this</span>-&gt;_M_impl, <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 117</span>  				     std::forward&lt;_Args&gt;(__args)...);
+<span class="ln-inline"> 118</span>  	    ++<span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 119</span>  	    _GLIBCXX_ASAN_ANNOTATE_GREW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 120</span>  	  }
+<span class="ln-inline"> 121</span>  	<span class="tok-kw">else</span>
+<span class="ln-inline"> 122</span>  	  _M_realloc_append(std::forward&lt;_Args&gt;(__args)...);
+<span class="ln-inline"> 123</span>  <span class="tok-pre">#</span><span class="tok-pre"> if __cplusplus &gt; 201402L</span>
+<span class="ln-inline"> 124</span>  	<span class="tok-kw">return</span> back();
+<span class="ln-inline"> 125</span>  <span class="tok-pre">#</span><span class="tok-pre"> endif</span>
+<span class="ln-inline"> 126</span>        }
+<span class="ln-inline"> 127</span>  <span class="tok-pre">#</span><span class="tok-pre">endif  </span><span class="tok-com">// __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 128</span>  </pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col"> 129    template&lt;typename _Tp, typename _Alloc&gt;
- 130      _GLIBCXX20_CONSTEXPR
- 131      typename vector&lt;_Tp, _Alloc&gt;::iterator
- 132      vector&lt;_Tp, _Alloc&gt;::
- 133  #if __cplusplus &gt;= 201103L
- 134      insert(const_iterator __position, const value_type&amp; __x)
- 135  #else
- 136      insert(iterator __position, const value_type&amp; __x)
- 137  #endif
- 138      {
- 139        const size_type __n = __position - begin();
- 140        if (this-&gt;_M_impl._M_finish != this-&gt;_M_impl._M_end_of_storage)
- 141  	{
- 142  	  __glibcxx_assert(__position != const_iterator());
- 143  	  if (!(__position != const_iterator()))
- 144  	    __builtin_unreachable(); // PR 106434
- 145  
- 146  	  if (__position == end())
- 147  	    {
- 148  	      _GLIBCXX_ASAN_ANNOTATE_GROW(1);
- 149  	      _Alloc_traits::construct(this-&gt;_M_impl, this-&gt;_M_impl._M_finish,
- 150  				       __x);
- 151  	      ++this-&gt;_M_impl._M_finish;
- 152  	      _GLIBCXX_ASAN_ANNOTATE_GREW(1);
- 153  	    }
- 154  	  else
- 155  	    {
- 156  #if __cplusplus &gt;= 201103L
- 157  	      const auto __pos = begin() + (__position - cbegin());
- 158  	      // __x could be an existing element of this vector, so make a
- 159  	      // copy of it before _M_insert_aux moves elements around.
- 160  	      _Temporary_value __x_copy(this, __x);
- 161  	      _M_insert_aux(__pos, std::move(__x_copy._M_val()));
- 162  #else
- 163  	      _M_insert_aux(__position, __x);
- 164  #endif
- 165  	    }
- 166  	}
- 167        else
- 168  #if __cplusplus &gt;= 201103L
- 169  	_M_realloc_insert(begin() + (__position - cbegin()), __x);
- 170  #else
- 171  	_M_realloc_insert(__position, __x);
- 172  #endif
- 173  
- 174        return iterator(this-&gt;_M_impl._M_start + __n);
- 175      }
- 176  
- 177    template&lt;typename _Tp, typename _Alloc&gt;
- 178      _GLIBCXX20_CONSTEXPR
- 179      typename vector&lt;_Tp, _Alloc&gt;::iterator
- 180      vector&lt;_Tp, _Alloc&gt;::
- 181      _M_erase(iterator __position)
- 182      {
- 183        if (__position + 1 != end())
- 184  	_GLIBCXX_MOVE3(__position + 1, end(), __position);
- 185        --this-&gt;_M_impl._M_finish;
- 186        _Alloc_traits::destroy(this-&gt;_M_impl, this-&gt;_M_impl._M_finish);
- 187        _GLIBCXX_ASAN_ANNOTATE_SHRINK(1);
- 188        return __position;
- 189      }
- 190  
- 191    template&lt;typename _Tp, typename _Alloc&gt;
- 192      _GLIBCXX20_CONSTEXPR</pre></td>
-        <td><pre class="code-col"> 193      typename vector&lt;_Tp, _Alloc&gt;::iterator
- 194      vector&lt;_Tp, _Alloc&gt;::
- 195      _M_erase(iterator __first, iterator __last)
- 196      {
- 197        if (__first != __last)
- 198  	{
- 199  	  if (__last != end())
- 200  	    _GLIBCXX_MOVE3(__last, end(), __first);
- 201  	  _M_erase_at_end(__first.base() + (end() - __last));
- 202  	}
- 203        return __first;
- 204      }
- 205  
- 206    template&lt;typename _Tp, typename _Alloc&gt;
- 207      _GLIBCXX20_CONSTEXPR
- 208      vector&lt;_Tp, _Alloc&gt;&amp;
- 209      vector&lt;_Tp, _Alloc&gt;::
- 210      operator=(const vector&lt;_Tp, _Alloc&gt;&amp; __x)
- 211      {
- 212        if (std::__addressof(__x) != this)
- 213  	{
- 214  	  _GLIBCXX_ASAN_ANNOTATE_REINIT;
- 215  #if __cplusplus &gt;= 201103L
- 216  	  if (_Alloc_traits::_S_propagate_on_copy_assign())
- 217  	    {
- 218  	      if (!_Alloc_traits::_S_always_equal()
- 219  	          &amp;&amp; _M_get_Tp_allocator() != __x._M_get_Tp_allocator())
- 220  	        {
- 221  		  // replacement allocator cannot free existing storage
- 222  		  this-&gt;clear();
- 223  		  _M_deallocate(this-&gt;_M_impl._M_start,
- 224  				this-&gt;_M_impl._M_end_of_storage
- 225  				- this-&gt;_M_impl._M_start);
- 226  		  this-&gt;_M_impl._M_start = nullptr;
- 227  		  this-&gt;_M_impl._M_finish = nullptr;
- 228  		  this-&gt;_M_impl._M_end_of_storage = nullptr;
- 229  		}
- 230  	      std::__alloc_on_copy(_M_get_Tp_allocator(),
- 231  				   __x._M_get_Tp_allocator());
- 232  	    }
- 233  #endif
- 234  	  const size_type __xlen = __x.size();
- 235  	  if (__xlen &gt; capacity())
- 236  	    _M_replace_with(__xlen, __x.begin(), __x.end());
- 237  	  else if (size() &gt;= __xlen)
- 238  	    std::_Destroy(std::copy(__x.begin(), __x.end(), begin()),
- 239  	      end(), _M_get_Tp_allocator());
- 240  	  else
- 241  	    {
- 242  	      std::copy(__x._M_impl._M_start, __x._M_impl._M_start + size(),
- 243  			this-&gt;_M_impl._M_start);
- 244  	      std::__uninitialized_copy_a(__x._M_impl._M_start + size(),
- 245  					  __x._M_impl._M_finish,
- 246  					  this-&gt;_M_impl._M_finish,
- 247  					  _M_get_Tp_allocator());
- 248  	    }
- 249  	  this-&gt;_M_impl._M_finish = this-&gt;_M_impl._M_start + __xlen;
- 250  	}
- 251        return *this;
- 252      }
- 253  
- 254    template&lt;typename _Tp, typename _Alloc&gt;
- 255      _GLIBCXX20_CONSTEXPR
- 256      void</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 129</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 130</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 131</span>      <span class="tok-kw">typename</span> <span class="tok-cls">vector</span>&lt;_Tp, _Alloc&gt;::iterator
+<span class="ln-inline"> 132</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 133</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 134</span>      insert(const_iterator __position, <span class="tok-kw">const</span> value_type&amp; __x)
+<span class="ln-inline"> 135</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 136</span>      insert(iterator __position, <span class="tok-kw">const</span> value_type&amp; __x)
+<span class="ln-inline"> 137</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 138</span>      {
+<span class="ln-inline"> 139</span>        <span class="tok-kw">const</span> size_type __n = __position - begin();
+<span class="ln-inline"> 140</span>        <span class="tok-kw">if</span> (<span class="tok-kw">this</span>-&gt;_M_impl._M_finish != <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage)
+<span class="ln-inline"> 141</span>  	{
+<span class="ln-inline"> 142</span>  	  __glibcxx_assert(__position != const_iterator());
+<span class="ln-inline"> 143</span>  	  <span class="tok-kw">if</span> (!(__position != const_iterator()))
+<span class="ln-inline"> 144</span>  	    __builtin_unreachable(); <span class="tok-com">// PR 106434</span>
+<span class="ln-inline"> 145</span>  
+<span class="ln-inline"> 146</span>  	  <span class="tok-kw">if</span> (__position == end())
+<span class="ln-inline"> 147</span>  	    {
+<span class="ln-inline"> 148</span>  	      _GLIBCXX_ASAN_ANNOTATE_GROW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 149</span>  	      _Alloc_traits::construct(<span class="tok-kw">this</span>-&gt;_M_impl, <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 150</span>  				       __x);
+<span class="ln-inline"> 151</span>  	      ++<span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 152</span>  	      _GLIBCXX_ASAN_ANNOTATE_GREW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 153</span>  	    }
+<span class="ln-inline"> 154</span>  	  <span class="tok-kw">else</span>
+<span class="ln-inline"> 155</span>  	    {
+<span class="ln-inline"> 156</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 157</span>  	      <span class="tok-kw">const</span> <span class="tok-kw">auto</span> __pos = begin() + (__position - cbegin());
+<span class="ln-inline"> 158</span>  	      <span class="tok-com">// __x could be an existing element of this vector, so make a</span>
+<span class="ln-inline"> 159</span>  	      <span class="tok-com">// copy of it before _M_insert_aux moves elements around.</span>
+<span class="ln-inline"> 160</span>  	      _Temporary_value <span class="tok-fn">__x_copy</span>(<span class="tok-kw">this</span>, __x);
+<span class="ln-inline"> 161</span>  	      _M_insert_aux(__pos, std::move(__x_copy._M_val()));
+<span class="ln-inline"> 162</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 163</span>  	      _M_insert_aux(__position, __x);
+<span class="ln-inline"> 164</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 165</span>  	    }
+<span class="ln-inline"> 166</span>  	}
+<span class="ln-inline"> 167</span>        <span class="tok-kw">else</span>
+<span class="ln-inline"> 168</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 169</span>  	_M_realloc_insert(begin() + (__position - cbegin()), __x);
+<span class="ln-inline"> 170</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 171</span>  	_M_realloc_insert(__position, __x);
+<span class="ln-inline"> 172</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 173</span>  
+<span class="ln-inline"> 174</span>        <span class="tok-kw">return</span> iterator(<span class="tok-kw">this</span>-&gt;_M_impl._M_start + __n);
+<span class="ln-inline"> 175</span>      }
+<span class="ln-inline"> 176</span>  
+<span class="ln-inline"> 177</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 178</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 179</span>      <span class="tok-kw">typename</span> <span class="tok-cls">vector</span>&lt;_Tp, _Alloc&gt;::iterator
+<span class="ln-inline"> 180</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 181</span>      _M_erase(iterator __position)
+<span class="ln-inline"> 182</span>      {
+<span class="ln-inline"> 183</span>        <span class="tok-kw">if</span> (__position + <span class="tok-num">1</span> != end())
+<span class="ln-inline"> 184</span>  	_GLIBCXX_MOVE3(__position + <span class="tok-num">1</span>, end(), __position);
+<span class="ln-inline"> 185</span>        --<span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 186</span>        _Alloc_traits::destroy(<span class="tok-kw">this</span>-&gt;_M_impl, <span class="tok-kw">this</span>-&gt;_M_impl._M_finish);
+<span class="ln-inline"> 187</span>        _GLIBCXX_ASAN_ANNOTATE_SHRINK(<span class="tok-num">1</span>);
+<span class="ln-inline"> 188</span>        <span class="tok-kw">return</span> __position;
+<span class="ln-inline"> 189</span>      }
+<span class="ln-inline"> 190</span>  
+<span class="ln-inline"> 191</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 192</span>      _GLIBCXX20_CONSTEXPR</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 193</span>      <span class="tok-kw">typename</span> <span class="tok-cls">vector</span>&lt;_Tp, _Alloc&gt;::iterator
+<span class="ln-inline"> 194</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 195</span>      _M_erase(iterator __first, iterator __last)
+<span class="ln-inline"> 196</span>      {
+<span class="ln-inline"> 197</span>        <span class="tok-kw">if</span> (__first != __last)
+<span class="ln-inline"> 198</span>  	{
+<span class="ln-inline"> 199</span>  	  <span class="tok-kw">if</span> (__last != end())
+<span class="ln-inline"> 200</span>  	    _GLIBCXX_MOVE3(__last, end(), __first);
+<span class="ln-inline"> 201</span>  	  _M_erase_at_end(__first.base() + (end() - __last));
+<span class="ln-inline"> 202</span>  	}
+<span class="ln-inline"> 203</span>        <span class="tok-kw">return</span> __first;
+<span class="ln-inline"> 204</span>      }
+<span class="ln-inline"> 205</span>  
+<span class="ln-inline"> 206</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 207</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 208</span>      vector&lt;_Tp, _Alloc&gt;&amp;
+<span class="ln-inline"> 209</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 210</span>      <span class="tok-kw">operator</span>=(<span class="tok-kw">const</span> vector&lt;_Tp, _Alloc&gt;&amp; __x)
+<span class="ln-inline"> 211</span>      {
+<span class="ln-inline"> 212</span>        <span class="tok-kw">if</span> (std::__addressof(__x) != <span class="tok-kw">this</span>)
+<span class="ln-inline"> 213</span>  	{
+<span class="ln-inline"> 214</span>  	  _GLIBCXX_ASAN_ANNOTATE_REINIT;
+<span class="ln-inline"> 215</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 216</span>  	  <span class="tok-kw">if</span> (_Alloc_traits::_S_propagate_on_copy_assign())
+<span class="ln-inline"> 217</span>  	    {
+<span class="ln-inline"> 218</span>  	      <span class="tok-kw">if</span> (!_Alloc_traits::_S_always_equal()
+<span class="ln-inline"> 219</span>  	          &amp;&amp; _M_get_Tp_allocator() != __x._M_get_Tp_allocator())
+<span class="ln-inline"> 220</span>  	        {
+<span class="ln-inline"> 221</span>  		  <span class="tok-com">// replacement allocator cannot free existing storage</span>
+<span class="ln-inline"> 222</span>  		  <span class="tok-kw">this</span>-&gt;clear();
+<span class="ln-inline"> 223</span>  		  _M_deallocate(<span class="tok-kw">this</span>-&gt;_M_impl._M_start,
+<span class="ln-inline"> 224</span>  				<span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage
+<span class="ln-inline"> 225</span>  				- <span class="tok-kw">this</span>-&gt;_M_impl._M_start);
+<span class="ln-inline"> 226</span>  		  <span class="tok-kw">this</span>-&gt;_M_impl._M_start = <span class="tok-kw">nullptr</span>;
+<span class="ln-inline"> 227</span>  		  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish = <span class="tok-kw">nullptr</span>;
+<span class="ln-inline"> 228</span>  		  <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage = <span class="tok-kw">nullptr</span>;
+<span class="ln-inline"> 229</span>  		}
+<span class="ln-inline"> 230</span>  	      std::__alloc_on_copy(_M_get_Tp_allocator(),
+<span class="ln-inline"> 231</span>  				   __x._M_get_Tp_allocator());
+<span class="ln-inline"> 232</span>  	    }
+<span class="ln-inline"> 233</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 234</span>  	  <span class="tok-kw">const</span> size_type __xlen = __x.size();
+<span class="ln-inline"> 235</span>  	  <span class="tok-kw">if</span> (__xlen &gt; capacity())
+<span class="ln-inline"> 236</span>  	    _M_replace_with(__xlen, __x.begin(), __x.end());
+<span class="ln-inline"> 237</span>  	  <span class="tok-kw">else</span> <span class="tok-kw">if</span> (size() &gt;= __xlen)
+<span class="ln-inline"> 238</span>  	    std::_Destroy(std::copy(__x.begin(), __x.end(), begin()),
+<span class="ln-inline"> 239</span>  	      end(), _M_get_Tp_allocator());
+<span class="ln-inline"> 240</span>  	  <span class="tok-kw">else</span>
+<span class="ln-inline"> 241</span>  	    {
+<span class="ln-inline"> 242</span>  	      std::copy(__x._M_impl._M_start, __x._M_impl._M_start + size(),
+<span class="ln-inline"> 243</span>  			<span class="tok-kw">this</span>-&gt;_M_impl._M_start);
+<span class="ln-inline"> 244</span>  	      std::__uninitialized_copy_a(__x._M_impl._M_start + size(),
+<span class="ln-inline"> 245</span>  					  __x._M_impl._M_finish,
+<span class="ln-inline"> 246</span>  					  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 247</span>  					  _M_get_Tp_allocator());
+<span class="ln-inline"> 248</span>  	    }
+<span class="ln-inline"> 249</span>  	  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish = <span class="tok-kw">this</span>-&gt;_M_impl._M_start + __xlen;
+<span class="ln-inline"> 250</span>  	}
+<span class="ln-inline"> 251</span>        <span class="tok-kw">return</span> *<span class="tok-kw">this</span>;
+<span class="ln-inline"> 252</span>      }
+<span class="ln-inline"> 253</span>  
+<span class="ln-inline"> 254</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 255</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 256</span>      <span class="tok-kt">void</span></pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col"> 257      vector&lt;_Tp, _Alloc&gt;::
- 258      _M_fill_assign(size_t __n, const value_type&amp; __val)
- 259      {
- 260        const size_type __sz = size();
- 261        if (__n &gt; capacity())
- 262  	{
- 263  	  if (__n &lt;= __sz)
- 264  	    __builtin_unreachable();
- 265  	  vector __tmp(__n, __val, _M_get_Tp_allocator());
- 266  	  __tmp._M_impl._M_swap_data(this-&gt;_M_impl);
- 267  	}
- 268        else if (__n &gt; __sz)
- 269  	{
- 270  	  std::fill(begin(), end(), __val);
- 271  	  const size_type __add = __n - __sz;
- 272  	  _GLIBCXX_ASAN_ANNOTATE_GROW(__add);
- 273  	  this-&gt;_M_impl._M_finish =
- 274  	    std::__uninitialized_fill_n_a(this-&gt;_M_impl._M_finish,
- 275  					  __add, __val, _M_get_Tp_allocator());
- 276  	  _GLIBCXX_ASAN_ANNOTATE_GREW(__add);
- 277  	}
- 278        else
- 279          _M_erase_at_end(std::fill_n(this-&gt;_M_impl._M_start, __n, __val));
- 280      }
- 281  
- 282    template&lt;typename _Tp, typename _Alloc&gt;
- 283      template&lt;typename _InputIterator&gt;
- 284        _GLIBCXX20_CONSTEXPR
- 285        void
- 286        vector&lt;_Tp, _Alloc&gt;::
- 287        _M_assign_aux(_InputIterator __first, _InputIterator __last,
- 288  		    std::input_iterator_tag)
- 289        {
- 290  	pointer __cur(this-&gt;_M_impl._M_start);
- 291  	for (; __first != __last &amp;&amp; __cur != this-&gt;_M_impl._M_finish;
- 292  	     ++__cur, (void)++__first)
- 293  	  *__cur = *__first;
- 294  	if (__first == __last)
- 295  	  _M_erase_at_end(__cur);
- 296  	else
- 297  	  _M_range_insert(end(), __first, __last,
- 298  			  std::__iterator_category(__first));
- 299        }
- 300  
- 301    template&lt;typename _Tp, typename _Alloc&gt;
- 302      template&lt;typename _ForwardIterator&gt;
- 303        _GLIBCXX20_CONSTEXPR
- 304        void
- 305        vector&lt;_Tp, _Alloc&gt;::
- 306        _M_assign_aux(_ForwardIterator __first, _ForwardIterator __last,
- 307  		    std::forward_iterator_tag)
- 308        {
- 309  	const size_type __sz = size();
- 310  	const size_type __len = std::distance(__first, __last);
- 311  
- 312  	if (__len &gt; capacity())
- 313  	  {
- 314  	    if (__len &lt;= __sz)
- 315  	      __builtin_unreachable();
- 316  
- 317  	    _S_check_init_len(__len, _M_get_Tp_allocator());
- 318  	    _M_replace_with(__len, __first, __last);
- 319  	  }
- 320  	else if (__sz &gt;= __len)</pre></td>
-        <td><pre class="code-col"> 321  	  _M_erase_at_end(std::copy(__first, __last, this-&gt;_M_impl._M_start));
- 322  	else
- 323  	  {
- 324  	    _ForwardIterator __mid = __first;
- 325  	    std::advance(__mid, __sz);
- 326  	    std::copy(__first, __mid, this-&gt;_M_impl._M_start);
- 327  	    const size_type __attribute__((__unused__)) __n = __len - __sz;
- 328  	    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
- 329  	    this-&gt;_M_impl._M_finish =
- 330  	      std::__uninitialized_copy_a(__mid, __last,
- 331  					  this-&gt;_M_impl._M_finish,
- 332  					  _M_get_Tp_allocator());
- 333  	    _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
- 334  	  }
- 335        }
- 336  
- 337  #if __cplusplus &gt;= 201103L
- 338    template&lt;typename _Tp, typename _Alloc&gt;
- 339      _GLIBCXX20_CONSTEXPR
- 340      auto
- 341      vector&lt;_Tp, _Alloc&gt;::
- 342      _M_insert_rval(const_iterator __position, value_type&amp;&amp; __v) -&gt; iterator
- 343      {
- 344        const auto __n = __position - cbegin();
- 345        if (this-&gt;_M_impl._M_finish != this-&gt;_M_impl._M_end_of_storage)
- 346  	if (__position == cend())
- 347  	  {
- 348  	    _GLIBCXX_ASAN_ANNOTATE_GROW(1);
- 349  	    _Alloc_traits::construct(this-&gt;_M_impl, this-&gt;_M_impl._M_finish,
- 350  				     std::move(__v));
- 351  	    ++this-&gt;_M_impl._M_finish;
- 352  	    _GLIBCXX_ASAN_ANNOTATE_GREW(1);
- 353  	  }
- 354  	else
- 355  	  _M_insert_aux(begin() + __n, std::move(__v));
- 356        else
- 357  	_M_realloc_insert(begin() + __n, std::move(__v));
- 358  
- 359        return iterator(this-&gt;_M_impl._M_start + __n);
- 360      }
- 361  
- 362    template&lt;typename _Tp, typename _Alloc&gt;
- 363      template&lt;typename... _Args&gt;
- 364        _GLIBCXX20_CONSTEXPR
- 365        auto
- 366        vector&lt;_Tp, _Alloc&gt;::
- 367        _M_emplace_aux(const_iterator __position, _Args&amp;&amp;... __args)
- 368        -&gt; iterator
- 369        {
- 370  	const auto __n = __position - cbegin();
- 371  	if (this-&gt;_M_impl._M_finish != this-&gt;_M_impl._M_end_of_storage)
- 372  	  if (__position == cend())
- 373  	    {
- 374  	      _GLIBCXX_ASAN_ANNOTATE_GROW(1);
- 375  	      _Alloc_traits::construct(this-&gt;_M_impl, this-&gt;_M_impl._M_finish,
- 376  				       std::forward&lt;_Args&gt;(__args)...);
- 377  	      ++this-&gt;_M_impl._M_finish;
- 378  	      _GLIBCXX_ASAN_ANNOTATE_GREW(1);
- 379  	    }
- 380  	  else
- 381  	    {
- 382  	      // We need to construct a temporary because something in __args...
- 383  	      // could alias one of the elements of the container and so we
- 384  	      // need to use it before _M_insert_aux moves elements around.</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 257</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 258</span>      _M_fill_assign(<span class="tok-kt">size_t</span> __n, <span class="tok-kw">const</span> value_type&amp; __val)
+<span class="ln-inline"> 259</span>      {
+<span class="ln-inline"> 260</span>        <span class="tok-kw">const</span> size_type __sz = size();
+<span class="ln-inline"> 261</span>        <span class="tok-kw">if</span> (__n &gt; capacity())
+<span class="ln-inline"> 262</span>  	{
+<span class="ln-inline"> 263</span>  	  <span class="tok-kw">if</span> (__n &lt;= __sz)
+<span class="ln-inline"> 264</span>  	    __builtin_unreachable();
+<span class="ln-inline"> 265</span>  	  vector <span class="tok-fn">__tmp</span>(__n, __val, _M_get_Tp_allocator());
+<span class="ln-inline"> 266</span>  	  __tmp._M_impl._M_swap_data(<span class="tok-kw">this</span>-&gt;_M_impl);
+<span class="ln-inline"> 267</span>  	}
+<span class="ln-inline"> 268</span>        <span class="tok-kw">else</span> <span class="tok-kw">if</span> (__n &gt; __sz)
+<span class="ln-inline"> 269</span>  	{
+<span class="ln-inline"> 270</span>  	  std::fill(begin(), end(), __val);
+<span class="ln-inline"> 271</span>  	  <span class="tok-kw">const</span> size_type __add = __n - __sz;
+<span class="ln-inline"> 272</span>  	  _GLIBCXX_ASAN_ANNOTATE_GROW(__add);
+<span class="ln-inline"> 273</span>  	  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish =
+<span class="ln-inline"> 274</span>  	    std::__uninitialized_fill_n_a(<span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 275</span>  					  __add, __val, _M_get_Tp_allocator());
+<span class="ln-inline"> 276</span>  	  _GLIBCXX_ASAN_ANNOTATE_GREW(__add);
+<span class="ln-inline"> 277</span>  	}
+<span class="ln-inline"> 278</span>        <span class="tok-kw">else</span>
+<span class="ln-inline"> 279</span>          _M_erase_at_end(std::fill_n(<span class="tok-kw">this</span>-&gt;_M_impl._M_start, __n, __val));
+<span class="ln-inline"> 280</span>      }
+<span class="ln-inline"> 281</span>  
+<span class="ln-inline"> 282</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 283</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_InputIterator</span>&gt;
+<span class="ln-inline"> 284</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 285</span>        <span class="tok-kt">void</span>
+<span class="ln-inline"> 286</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 287</span>        _M_assign_aux(_InputIterator __first, _InputIterator __last,
+<span class="ln-inline"> 288</span>  		    std::input_iterator_tag)
+<span class="ln-inline"> 289</span>        {
+<span class="ln-inline"> 290</span>  	pointer <span class="tok-fn">__cur</span>(<span class="tok-kw">this</span>-&gt;_M_impl._M_start);
+<span class="ln-inline"> 291</span>  	<span class="tok-kw">for</span> (; __first != __last &amp;&amp; __cur != <span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 292</span>  	     ++__cur, (<span class="tok-kt">void</span>)++__first)
+<span class="ln-inline"> 293</span>  	  *__cur = *__first;
+<span class="ln-inline"> 294</span>  	<span class="tok-kw">if</span> (__first == __last)
+<span class="ln-inline"> 295</span>  	  _M_erase_at_end(__cur);
+<span class="ln-inline"> 296</span>  	<span class="tok-kw">else</span>
+<span class="ln-inline"> 297</span>  	  _M_range_insert(end(), __first, __last,
+<span class="ln-inline"> 298</span>  			  std::__iterator_category(__first));
+<span class="ln-inline"> 299</span>        }
+<span class="ln-inline"> 300</span>  
+<span class="ln-inline"> 301</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 302</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_ForwardIterator</span>&gt;
+<span class="ln-inline"> 303</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 304</span>        <span class="tok-kt">void</span>
+<span class="ln-inline"> 305</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 306</span>        _M_assign_aux(_ForwardIterator __first, _ForwardIterator __last,
+<span class="ln-inline"> 307</span>  		    std::forward_iterator_tag)
+<span class="ln-inline"> 308</span>        {
+<span class="ln-inline"> 309</span>  	<span class="tok-kw">const</span> size_type __sz = size();
+<span class="ln-inline"> 310</span>  	<span class="tok-kw">const</span> size_type __len = std::distance(__first, __last);
+<span class="ln-inline"> 311</span>  
+<span class="ln-inline"> 312</span>  	<span class="tok-kw">if</span> (__len &gt; capacity())
+<span class="ln-inline"> 313</span>  	  {
+<span class="ln-inline"> 314</span>  	    <span class="tok-kw">if</span> (__len &lt;= __sz)
+<span class="ln-inline"> 315</span>  	      __builtin_unreachable();
+<span class="ln-inline"> 316</span>  
+<span class="ln-inline"> 317</span>  	    _S_check_init_len(__len, _M_get_Tp_allocator());
+<span class="ln-inline"> 318</span>  	    _M_replace_with(__len, __first, __last);
+<span class="ln-inline"> 319</span>  	  }
+<span class="ln-inline"> 320</span>  	<span class="tok-kw">else</span> <span class="tok-kw">if</span> (__sz &gt;= __len)</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 321</span>  	  _M_erase_at_end(std::copy(__first, __last, <span class="tok-kw">this</span>-&gt;_M_impl._M_start));
+<span class="ln-inline"> 322</span>  	<span class="tok-kw">else</span>
+<span class="ln-inline"> 323</span>  	  {
+<span class="ln-inline"> 324</span>  	    _ForwardIterator __mid = __first;
+<span class="ln-inline"> 325</span>  	    std::advance(__mid, __sz);
+<span class="ln-inline"> 326</span>  	    std::copy(__first, __mid, <span class="tok-kw">this</span>-&gt;_M_impl._M_start);
+<span class="ln-inline"> 327</span>  	    <span class="tok-kw">const</span> size_type <span class="tok-fn">__attribute__</span>((__unused__)) __n = __len - __sz;
+<span class="ln-inline"> 328</span>  	    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
+<span class="ln-inline"> 329</span>  	    <span class="tok-kw">this</span>-&gt;_M_impl._M_finish =
+<span class="ln-inline"> 330</span>  	      std::__uninitialized_copy_a(__mid, __last,
+<span class="ln-inline"> 331</span>  					  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 332</span>  					  _M_get_Tp_allocator());
+<span class="ln-inline"> 333</span>  	    _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
+<span class="ln-inline"> 334</span>  	  }
+<span class="ln-inline"> 335</span>        }
+<span class="ln-inline"> 336</span>  
+<span class="ln-inline"> 337</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 338</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 339</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 340</span>      <span class="tok-kw">auto</span>
+<span class="ln-inline"> 341</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 342</span>      _M_insert_rval(const_iterator __position, value_type&amp;&amp; __v) -&gt; iterator
+<span class="ln-inline"> 343</span>      {
+<span class="ln-inline"> 344</span>        <span class="tok-kw">const</span> <span class="tok-kw">auto</span> __n = __position - cbegin();
+<span class="ln-inline"> 345</span>        <span class="tok-kw">if</span> (<span class="tok-kw">this</span>-&gt;_M_impl._M_finish != <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage)
+<span class="ln-inline"> 346</span>  	<span class="tok-kw">if</span> (__position == cend())
+<span class="ln-inline"> 347</span>  	  {
+<span class="ln-inline"> 348</span>  	    _GLIBCXX_ASAN_ANNOTATE_GROW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 349</span>  	    _Alloc_traits::construct(<span class="tok-kw">this</span>-&gt;_M_impl, <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 350</span>  				     std::move(__v));
+<span class="ln-inline"> 351</span>  	    ++<span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 352</span>  	    _GLIBCXX_ASAN_ANNOTATE_GREW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 353</span>  	  }
+<span class="ln-inline"> 354</span>  	<span class="tok-kw">else</span>
+<span class="ln-inline"> 355</span>  	  _M_insert_aux(begin() + __n, std::move(__v));
+<span class="ln-inline"> 356</span>        <span class="tok-kw">else</span>
+<span class="ln-inline"> 357</span>  	_M_realloc_insert(begin() + __n, std::move(__v));
+<span class="ln-inline"> 358</span>  
+<span class="ln-inline"> 359</span>        <span class="tok-kw">return</span> iterator(<span class="tok-kw">this</span>-&gt;_M_impl._M_start + __n);
+<span class="ln-inline"> 360</span>      }
+<span class="ln-inline"> 361</span>  
+<span class="ln-inline"> 362</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 363</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span>... _Args&gt;
+<span class="ln-inline"> 364</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 365</span>        <span class="tok-kw">auto</span>
+<span class="ln-inline"> 366</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 367</span>        _M_emplace_aux(const_iterator __position, _Args&amp;&amp;... __args)
+<span class="ln-inline"> 368</span>        -&gt; iterator
+<span class="ln-inline"> 369</span>        {
+<span class="ln-inline"> 370</span>  	<span class="tok-kw">const</span> <span class="tok-kw">auto</span> __n = __position - cbegin();
+<span class="ln-inline"> 371</span>  	<span class="tok-kw">if</span> (<span class="tok-kw">this</span>-&gt;_M_impl._M_finish != <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage)
+<span class="ln-inline"> 372</span>  	  <span class="tok-kw">if</span> (__position == cend())
+<span class="ln-inline"> 373</span>  	    {
+<span class="ln-inline"> 374</span>  	      _GLIBCXX_ASAN_ANNOTATE_GROW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 375</span>  	      _Alloc_traits::construct(<span class="tok-kw">this</span>-&gt;_M_impl, <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 376</span>  				       std::forward&lt;_Args&gt;(__args)...);
+<span class="ln-inline"> 377</span>  	      ++<span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 378</span>  	      _GLIBCXX_ASAN_ANNOTATE_GREW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 379</span>  	    }
+<span class="ln-inline"> 380</span>  	  <span class="tok-kw">else</span>
+<span class="ln-inline"> 381</span>  	    {
+<span class="ln-inline"> 382</span>  	      <span class="tok-com">// We need to construct a temporary because something in __args...</span>
+<span class="ln-inline"> 383</span>  	      <span class="tok-com">// could alias one of the elements of the container and so we</span>
+<span class="ln-inline"> 384</span>  	      <span class="tok-com">// need to use it before _M_insert_aux moves elements around.</span></pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col"> 385  	      _Temporary_value __tmp(this, std::forward&lt;_Args&gt;(__args)...);
- 386  	      _M_insert_aux(begin() + __n, std::move(__tmp._M_val()));
- 387  	    }
- 388  	else
- 389  	  _M_realloc_insert(begin() + __n, std::forward&lt;_Args&gt;(__args)...);
- 390  
- 391  	return iterator(this-&gt;_M_impl._M_start + __n);
- 392        }
- 393  
- 394    template&lt;typename _Tp, typename _Alloc&gt;
- 395      template&lt;typename _Arg&gt;
- 396        _GLIBCXX20_CONSTEXPR
- 397        void
- 398        vector&lt;_Tp, _Alloc&gt;::
- 399        _M_insert_aux(iterator __position, _Arg&amp;&amp; __arg)
- 400  #else
- 401    template&lt;typename _Tp, typename _Alloc&gt;
- 402      void
- 403      vector&lt;_Tp, _Alloc&gt;::
- 404      _M_insert_aux(iterator __position, const _Tp&amp; __x)
- 405  #endif
- 406      {
- 407        _GLIBCXX_ASAN_ANNOTATE_GROW(1);
- 408        _Alloc_traits::construct(this-&gt;_M_impl, this-&gt;_M_impl._M_finish,
- 409  			       _GLIBCXX_MOVE(*(this-&gt;_M_impl._M_finish - 1)));
- 410        ++this-&gt;_M_impl._M_finish;
- 411        _GLIBCXX_ASAN_ANNOTATE_GREW(1);
- 412  #if __cplusplus &lt; 201103L
- 413        _Tp __x_copy = __x;
- 414  #endif
- 415        _GLIBCXX_MOVE_BACKWARD3(__position.base(),
- 416  			      this-&gt;_M_impl._M_finish - 2,
- 417  			      this-&gt;_M_impl._M_finish - 1);
- 418  #if __cplusplus &lt; 201103L
- 419        *__position = __x_copy;
- 420  #else
- 421        *__position = std::forward&lt;_Arg&gt;(__arg);
- 422  #endif
- 423      }
- 424  
- 425  #pragma GCC diagnostic push
- 426  #pragma GCC diagnostic ignored &quot;-Wc++17-extensions&quot; // if constexpr
- 427  #if __cplusplus &gt;= 201103L
- 428    template&lt;typename _Tp, typename _Alloc&gt;
- 429      template&lt;typename... _Args&gt;
- 430        _GLIBCXX20_CONSTEXPR
- 431        void
- 432        vector&lt;_Tp, _Alloc&gt;::
- 433        _M_realloc_insert(iterator __position, _Args&amp;&amp;... __args)
- 434  #else
- 435    template&lt;typename _Tp, typename _Alloc&gt;
- 436      void
- 437      vector&lt;_Tp, _Alloc&gt;::
- 438      _M_realloc_insert(iterator __position, const _Tp&amp; __x)
- 439  #endif
- 440      {
- 441        const size_type __len1 = _M_check_len(1u, &quot;vector::_M_realloc_insert&quot;);
- 442        if (__len1 &lt;= 0)
- 443  	__builtin_unreachable();
- 444        pointer __old_start = this-&gt;_M_impl._M_start;
- 445        pointer __old_finish = this-&gt;_M_impl._M_finish;
- 446        const size_type __elems_before = __position - begin();
- 447        _Alloc_result __r = this-&gt;_M_allocate_at_least(__len1);
- 448        const size_type __len = __r.__count;</pre></td>
-        <td><pre class="code-col"> 449        pointer __new_start(__r.__ptr);
- 450        pointer __new_finish(__new_start);
- 451  
- 452        {
- 453  	_Guard_alloc __guard(__new_start, __len, *this);
- 454  
- 455  	// The order of the three operations is dictated by the C++11
- 456  	// case, where the moves could alter a new element belonging
- 457  	// to the existing vector.  This is an issue only for callers
- 458  	// taking the element by lvalue ref (see last bullet of C++11
- 459  	// [res.on.arguments]).
- 460  
- 461  	// If this throws, the existing elements are unchanged.
- 462  #if __cplusplus &gt;= 201103L
- 463  	_Alloc_traits::construct(this-&gt;_M_impl,
- 464  				 std::__to_address(__new_start + __elems_before),
- 465  				 std::forward&lt;_Args&gt;(__args)...);
- 466  #else
- 467  	_Alloc_traits::construct(this-&gt;_M_impl,
- 468  				 __new_start + __elems_before,
- 469  				 __x);
- 470  #endif
- 471  
- 472  #if __cplusplus &gt;= 201103L
- 473  	if constexpr (_S_use_relocate())
- 474  	  {
- 475  	    // Relocation cannot throw.
- 476  	    __new_finish = std::__relocate_a(__old_start, __position.base(),
- 477  					     __new_start,
- 478  					     _M_get_Tp_allocator());
- 479  	    ++__new_finish;
- 480  	    __new_finish = std::__relocate_a(__position.base(), __old_finish,
- 481  					     __new_finish,
- 482  					     _M_get_Tp_allocator());
- 483  	  }
- 484  	else
- 485  #endif
- 486  	  {
- 487  	    // RAII type to destroy initialized elements.
- 488  	    struct _Guard_elts
- 489  	    {
- 490  	      pointer _M_first, _M_last;  // Elements to destroy
- 491  	      _Tp_alloc_type&amp; _M_alloc;
- 492  
- 493  	      _GLIBCXX20_CONSTEXPR
- 494  	      _Guard_elts(pointer __elt, _Tp_alloc_type&amp; __a)
- 495  	      : _M_first(__elt), _M_last(__elt + 1), _M_alloc(__a)
- 496  	      { }
- 497  
- 498  	      _GLIBCXX20_CONSTEXPR
- 499  	      ~_Guard_elts()
- 500  	      { std::_Destroy(_M_first, _M_last, _M_alloc); }
- 501  
- 502  	    private:
- 503  	      _Guard_elts(const _Guard_elts&amp;);
- 504  	    }; // _Guard_elts
- 505  
- 506  	    // Guard the new element so it will be destroyed if anything throws.
- 507  	    _Guard_elts __guard_elts(__new_start + __elems_before, _M_impl);
- 508  
- 509  	    __new_finish = std::__uninitialized_move_if_noexcept_a(
- 510  			     __old_start, __position.base(),
- 511  			     __new_start, _M_get_Tp_allocator());
- 512  </pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 385</span>  	      _Temporary_value <span class="tok-fn">__tmp</span>(<span class="tok-kw">this</span>, std::forward&lt;_Args&gt;(__args)...);
+<span class="ln-inline"> 386</span>  	      _M_insert_aux(begin() + __n, std::move(__tmp._M_val()));
+<span class="ln-inline"> 387</span>  	    }
+<span class="ln-inline"> 388</span>  	<span class="tok-kw">else</span>
+<span class="ln-inline"> 389</span>  	  _M_realloc_insert(begin() + __n, std::forward&lt;_Args&gt;(__args)...);
+<span class="ln-inline"> 390</span>  
+<span class="ln-inline"> 391</span>  	<span class="tok-kw">return</span> iterator(<span class="tok-kw">this</span>-&gt;_M_impl._M_start + __n);
+<span class="ln-inline"> 392</span>        }
+<span class="ln-inline"> 393</span>  
+<span class="ln-inline"> 394</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 395</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Arg</span>&gt;
+<span class="ln-inline"> 396</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 397</span>        <span class="tok-kt">void</span>
+<span class="ln-inline"> 398</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 399</span>        _M_insert_aux(iterator __position, _Arg&amp;&amp; __arg)
+<span class="ln-inline"> 400</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 401</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 402</span>      <span class="tok-kt">void</span>
+<span class="ln-inline"> 403</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 404</span>      _M_insert_aux(iterator __position, <span class="tok-kw">const</span> _Tp&amp; __x)
+<span class="ln-inline"> 405</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 406</span>      {
+<span class="ln-inline"> 407</span>        _GLIBCXX_ASAN_ANNOTATE_GROW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 408</span>        _Alloc_traits::construct(<span class="tok-kw">this</span>-&gt;_M_impl, <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 409</span>  			       _GLIBCXX_MOVE(*(<span class="tok-kw">this</span>-&gt;_M_impl._M_finish - <span class="tok-num">1</span>)));
+<span class="ln-inline"> 410</span>        ++<span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 411</span>        _GLIBCXX_ASAN_ANNOTATE_GREW(<span class="tok-num">1</span>);
+<span class="ln-inline"> 412</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &lt; 201103L</span>
+<span class="ln-inline"> 413</span>        _Tp __x_copy = __x;
+<span class="ln-inline"> 414</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 415</span>        _GLIBCXX_MOVE_BACKWARD3(__position.base(),
+<span class="ln-inline"> 416</span>  			      <span class="tok-kw">this</span>-&gt;_M_impl._M_finish - <span class="tok-num">2</span>,
+<span class="ln-inline"> 417</span>  			      <span class="tok-kw">this</span>-&gt;_M_impl._M_finish - <span class="tok-num">1</span>);
+<span class="ln-inline"> 418</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &lt; 201103L</span>
+<span class="ln-inline"> 419</span>        *__position = __x_copy;
+<span class="ln-inline"> 420</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 421</span>        *__position = std::forward&lt;_Arg&gt;(__arg);
+<span class="ln-inline"> 422</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 423</span>      }
+<span class="ln-inline"> 424</span>  
+<span class="ln-inline"> 425</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic push</span>
+<span class="ln-inline"> 426</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic ignored "-Wc++17-extensions" </span><span class="tok-com">// if constexpr</span>
+<span class="ln-inline"> 427</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 428</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 429</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span>... _Args&gt;
+<span class="ln-inline"> 430</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 431</span>        <span class="tok-kt">void</span>
+<span class="ln-inline"> 432</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 433</span>        _M_realloc_insert(iterator __position, _Args&amp;&amp;... __args)
+<span class="ln-inline"> 434</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 435</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 436</span>      <span class="tok-kt">void</span>
+<span class="ln-inline"> 437</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 438</span>      _M_realloc_insert(iterator __position, <span class="tok-kw">const</span> _Tp&amp; __x)
+<span class="ln-inline"> 439</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 440</span>      {
+<span class="ln-inline"> 441</span>        <span class="tok-kw">const</span> size_type __len1 = _M_check_len(<span class="tok-num">1u</span>, <span class="tok-str">"</span><span class="tok-str">vector::_M_realloc_insert</span><span class="tok-str">"</span>);
+<span class="ln-inline"> 442</span>        <span class="tok-kw">if</span> (__len1 &lt;= <span class="tok-num">0</span>)
+<span class="ln-inline"> 443</span>  	__builtin_unreachable();
+<span class="ln-inline"> 444</span>        pointer __old_start = <span class="tok-kw">this</span>-&gt;_M_impl._M_start;
+<span class="ln-inline"> 445</span>        pointer __old_finish = <span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 446</span>        <span class="tok-kw">const</span> size_type __elems_before = __position - begin();
+<span class="ln-inline"> 447</span>        _Alloc_result __r = <span class="tok-kw">this</span>-&gt;_M_allocate_at_least(__len1);
+<span class="ln-inline"> 448</span>        <span class="tok-kw">const</span> size_type __len = __r.__count;</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 449</span>        pointer <span class="tok-fn">__new_start</span>(__r.__ptr);
+<span class="ln-inline"> 450</span>        pointer <span class="tok-fn">__new_finish</span>(__new_start);
+<span class="ln-inline"> 451</span>  
+<span class="ln-inline"> 452</span>        {
+<span class="ln-inline"> 453</span>  	_Guard_alloc <span class="tok-fn">__guard</span>(__new_start, __len, *<span class="tok-kw">this</span>);
+<span class="ln-inline"> 454</span>  
+<span class="ln-inline"> 455</span>  	<span class="tok-com">// The order of the three operations is dictated by the C++11</span>
+<span class="ln-inline"> 456</span>  	<span class="tok-com">// case, where the moves could alter a new element belonging</span>
+<span class="ln-inline"> 457</span>  	<span class="tok-com">// to the existing vector.  This is an issue only for callers</span>
+<span class="ln-inline"> 458</span>  	<span class="tok-com">// taking the element by lvalue ref (see last bullet of C++11</span>
+<span class="ln-inline"> 459</span>  	<span class="tok-com">// [res.on.arguments]).</span>
+<span class="ln-inline"> 460</span>  
+<span class="ln-inline"> 461</span>  	<span class="tok-com">// If this throws, the existing elements are unchanged.</span>
+<span class="ln-inline"> 462</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 463</span>  	_Alloc_traits::construct(<span class="tok-kw">this</span>-&gt;_M_impl,
+<span class="ln-inline"> 464</span>  				 std::__to_address(__new_start + __elems_before),
+<span class="ln-inline"> 465</span>  				 std::forward&lt;_Args&gt;(__args)...);
+<span class="ln-inline"> 466</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 467</span>  	_Alloc_traits::construct(<span class="tok-kw">this</span>-&gt;_M_impl,
+<span class="ln-inline"> 468</span>  				 __new_start + __elems_before,
+<span class="ln-inline"> 469</span>  				 __x);
+<span class="ln-inline"> 470</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 471</span>  
+<span class="ln-inline"> 472</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 473</span>  	<span class="tok-kw">if</span> <span class="tok-kw">constexpr</span> (_S_use_relocate())
+<span class="ln-inline"> 474</span>  	  {
+<span class="ln-inline"> 475</span>  	    <span class="tok-com">// Relocation cannot throw.</span>
+<span class="ln-inline"> 476</span>  	    __new_finish = std::__relocate_a(__old_start, __position.base(),
+<span class="ln-inline"> 477</span>  					     __new_start,
+<span class="ln-inline"> 478</span>  					     _M_get_Tp_allocator());
+<span class="ln-inline"> 479</span>  	    ++__new_finish;
+<span class="ln-inline"> 480</span>  	    __new_finish = std::__relocate_a(__position.base(), __old_finish,
+<span class="ln-inline"> 481</span>  					     __new_finish,
+<span class="ln-inline"> 482</span>  					     _M_get_Tp_allocator());
+<span class="ln-inline"> 483</span>  	  }
+<span class="ln-inline"> 484</span>  	<span class="tok-kw">else</span>
+<span class="ln-inline"> 485</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 486</span>  	  {
+<span class="ln-inline"> 487</span>  	    <span class="tok-com">// RAII type to destroy initialized elements.</span>
+<span class="ln-inline"> 488</span>  	    <span class="tok-kw">struct</span> <span class="tok-cls">_Guard_elts</span>
+<span class="ln-inline"> 489</span>  	    {
+<span class="ln-inline"> 490</span>  	      pointer _M_first, _M_last;  <span class="tok-com">// Elements to destroy</span>
+<span class="ln-inline"> 491</span>  	      _Tp_alloc_type&amp; _M_alloc;
+<span class="ln-inline"> 492</span>  
+<span class="ln-inline"> 493</span>  	      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 494</span>  	      <span class="tok-fn">_Guard_elts</span>(pointer __elt, _Tp_alloc_type&amp; __a)
+<span class="ln-inline"> 495</span>  	      : _M_first(__elt), _M_last(__elt + <span class="tok-num">1</span>), _M_alloc(__a)
+<span class="ln-inline"> 496</span>  	      { }
+<span class="ln-inline"> 497</span>  
+<span class="ln-inline"> 498</span>  	      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 499</span>  	      ~_Guard_elts()
+<span class="ln-inline"> 500</span>  	      { std::_Destroy(_M_first, _M_last, _M_alloc); }
+<span class="ln-inline"> 501</span>  
+<span class="ln-inline"> 502</span>  	    <span class="tok-kw">private</span>:
+<span class="ln-inline"> 503</span>  	      _Guard_elts(<span class="tok-kw">const</span> _Guard_elts&amp;);
+<span class="ln-inline"> 504</span>  	    }; <span class="tok-com">// _Guard_elts</span>
+<span class="ln-inline"> 505</span>  
+<span class="ln-inline"> 506</span>  	    <span class="tok-com">// Guard the new element so it will be destroyed if anything throws.</span>
+<span class="ln-inline"> 507</span>  	    _Guard_elts <span class="tok-fn">__guard_elts</span>(__new_start + __elems_before, _M_impl);
+<span class="ln-inline"> 508</span>  
+<span class="ln-inline"> 509</span>  	    __new_finish = std::__uninitialized_move_if_noexcept_a(
+<span class="ln-inline"> 510</span>  			     __old_start, __position.base(),
+<span class="ln-inline"> 511</span>  			     __new_start, _M_get_Tp_allocator());
+<span class="ln-inline"> 512</span>  </pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col"> 513  	    ++__new_finish;
- 514  	    // Guard everything before the new element too.
- 515  	    __guard_elts._M_first = __new_start;
- 516  
- 517  	    __new_finish = std::__uninitialized_move_if_noexcept_a(
- 518  			      __position.base(), __old_finish,
- 519  			      __new_finish, _M_get_Tp_allocator());
- 520  
- 521  	    // New storage has been fully initialized, destroy the old elements.
- 522  	    __guard_elts._M_first = __old_start;
- 523  	    __guard_elts._M_last = __old_finish;
- 524  	  }
- 525  	__guard._M_storage = __old_start;
- 526  	__guard._M_len = this-&gt;_M_impl._M_end_of_storage - __old_start;
- 527        }
- 528        // deallocate should be called before assignments to _M_impl,
- 529        // to avoid call-clobbering
- 530  
- 531        this-&gt;_M_impl._M_start = __new_start;
- 532        this-&gt;_M_impl._M_finish = __new_finish;
- 533        this-&gt;_M_impl._M_end_of_storage = __new_start + __len;
- 534      }
- 535  
- 536  #if __cplusplus &gt;= 201103L
- 537    template&lt;typename _Tp, typename _Alloc&gt;
- 538      template&lt;typename... _Args&gt;
- 539        _GLIBCXX20_CONSTEXPR
- 540        void
- 541        vector&lt;_Tp, _Alloc&gt;::
- 542        _M_realloc_append(_Args&amp;&amp;... __args)
- 543  #else
- 544    template&lt;typename _Tp, typename _Alloc&gt;
- 545      void
- 546      vector&lt;_Tp, _Alloc&gt;::
- 547      _M_realloc_append(const _Tp&amp; __x)
- 548  #endif
- 549      {
- 550        const size_type __len = _M_check_len(1u, &quot;vector::_M_realloc_append&quot;);
- 551        if (__len &lt;= 0)
- 552  	__builtin_unreachable();
- 553        const pointer __old_start = this-&gt;_M_impl._M_start;
- 554        const pointer __old_finish = this-&gt;_M_impl._M_finish;
- 555        const size_type __elems = size();
- 556        const _Alloc_result __r = this-&gt;_M_allocate_at_least(__len);
- 557        const size_type __rlen = __r.__count;
- 558        const pointer __new_start(__r.__ptr);
- 559        pointer __new_finish(__new_start);
- 560  
- 561        {
- 562  	_Guard_alloc __guard(__new_start, __rlen, *this);
- 563  
- 564  	// The order of the three operations is dictated by the C++11
- 565  	// case, where the moves could alter a new element belonging
- 566  	// to the existing vector.  This is an issue only for callers
- 567  	// taking the element by lvalue ref (see last bullet of C++11
- 568  	// [res.on.arguments]).
- 569  
- 570  	// If this throws, the existing elements are unchanged.
- 571  #if __cplusplus &gt;= 201103L
- 572  	_Alloc_traits::construct(this-&gt;_M_impl,
- 573  				 std::__to_address(__new_start + __elems),
- 574  				 std::forward&lt;_Args&gt;(__args)...);
- 575  #else
- 576  	_Alloc_traits::construct(this-&gt;_M_impl,</pre></td>
-        <td><pre class="code-col"> 577  				 __new_start + __elems,
- 578  				 __x);
- 579  #endif
- 580  
- 581  #if __cplusplus &gt;= 201103L
- 582  	if constexpr (_S_use_relocate())
- 583  	  {
- 584  	    // Relocation cannot throw.
- 585  	    __new_finish = std::__relocate_a(__old_start, __old_finish,
- 586  					     __new_start,
- 587  					     _M_get_Tp_allocator());
- 588  	    ++__new_finish;
- 589  	  }
- 590  	else
- 591  #endif
- 592  	  {
- 593  	    // RAII type to destroy initialized elements.
- 594  	    struct _Guard_elts
- 595  	    {
- 596  	      pointer _M_first, _M_last;  // Elements to destroy
- 597  	      _Tp_alloc_type&amp; _M_alloc;
- 598  
- 599  	      _GLIBCXX20_CONSTEXPR
- 600  	      _Guard_elts(pointer __elt, _Tp_alloc_type&amp; __a)
- 601  	      : _M_first(__elt), _M_last(__elt + 1), _M_alloc(__a)
- 602  	      { }
- 603  
- 604  	      _GLIBCXX20_CONSTEXPR
- 605  	      ~_Guard_elts()
- 606  	      { std::_Destroy(_M_first, _M_last, _M_alloc); }
- 607  
- 608  	    private:
- 609  	      _Guard_elts(const _Guard_elts&amp;);
- 610  	    }; // _Guard_elts
- 611  
- 612  	    // Guard the new element so it will be destroyed if anything throws.
- 613  	    _Guard_elts __guard_elts(__new_start + __elems, _M_impl);
- 614  
- 615  	    __new_finish = std::__uninitialized_move_if_noexcept_a(
- 616  			     __old_start, __old_finish,
- 617  			     __new_start, _M_get_Tp_allocator());
- 618  
- 619  	    ++__new_finish;
- 620  
- 621  	    // New storage has been fully initialized, destroy the old elements.
- 622  	    __guard_elts._M_first = __old_start;
- 623  	    __guard_elts._M_last = __old_finish;
- 624  	  }
- 625  	__guard._M_storage = __old_start;
- 626  	__guard._M_len = this-&gt;_M_impl._M_end_of_storage - __old_start;
- 627        }
- 628        // deallocate should be called before assignments to _M_impl,
- 629        // to avoid call-clobbering
- 630  
- 631        this-&gt;_M_impl._M_start = __new_start;
- 632        this-&gt;_M_impl._M_finish = __new_finish;
- 633        this-&gt;_M_impl._M_end_of_storage = __new_start + __rlen;
- 634      }
- 635  #pragma GCC diagnostic pop
- 636  
- 637    template&lt;typename _Tp, typename _Alloc&gt;
- 638      _GLIBCXX20_CONSTEXPR
- 639      void
- 640      vector&lt;_Tp, _Alloc&gt;::</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 513</span>  	    ++__new_finish;
+<span class="ln-inline"> 514</span>  	    <span class="tok-com">// Guard everything before the new element too.</span>
+<span class="ln-inline"> 515</span>  	    __guard_elts._M_first = __new_start;
+<span class="ln-inline"> 516</span>  
+<span class="ln-inline"> 517</span>  	    __new_finish = std::__uninitialized_move_if_noexcept_a(
+<span class="ln-inline"> 518</span>  			      __position.base(), __old_finish,
+<span class="ln-inline"> 519</span>  			      __new_finish, _M_get_Tp_allocator());
+<span class="ln-inline"> 520</span>  
+<span class="ln-inline"> 521</span>  	    <span class="tok-com">// New storage has been fully initialized, destroy the old elements.</span>
+<span class="ln-inline"> 522</span>  	    __guard_elts._M_first = __old_start;
+<span class="ln-inline"> 523</span>  	    __guard_elts._M_last = __old_finish;
+<span class="ln-inline"> 524</span>  	  }
+<span class="ln-inline"> 525</span>  	__guard._M_storage = __old_start;
+<span class="ln-inline"> 526</span>  	__guard._M_len = <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage - __old_start;
+<span class="ln-inline"> 527</span>        }
+<span class="ln-inline"> 528</span>        <span class="tok-com">// deallocate should be called before assignments to _M_impl,</span>
+<span class="ln-inline"> 529</span>        <span class="tok-com">// to avoid call-clobbering</span>
+<span class="ln-inline"> 530</span>  
+<span class="ln-inline"> 531</span>        <span class="tok-kw">this</span>-&gt;_M_impl._M_start = __new_start;
+<span class="ln-inline"> 532</span>        <span class="tok-kw">this</span>-&gt;_M_impl._M_finish = __new_finish;
+<span class="ln-inline"> 533</span>        <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage = __new_start + __len;
+<span class="ln-inline"> 534</span>      }
+<span class="ln-inline"> 535</span>  
+<span class="ln-inline"> 536</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 537</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 538</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span>... _Args&gt;
+<span class="ln-inline"> 539</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 540</span>        <span class="tok-kt">void</span>
+<span class="ln-inline"> 541</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 542</span>        _M_realloc_append(_Args&amp;&amp;... __args)
+<span class="ln-inline"> 543</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 544</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 545</span>      <span class="tok-kt">void</span>
+<span class="ln-inline"> 546</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 547</span>      _M_realloc_append(<span class="tok-kw">const</span> _Tp&amp; __x)
+<span class="ln-inline"> 548</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 549</span>      {
+<span class="ln-inline"> 550</span>        <span class="tok-kw">const</span> size_type __len = _M_check_len(<span class="tok-num">1u</span>, <span class="tok-str">"</span><span class="tok-str">vector::_M_realloc_append</span><span class="tok-str">"</span>);
+<span class="ln-inline"> 551</span>        <span class="tok-kw">if</span> (__len &lt;= <span class="tok-num">0</span>)
+<span class="ln-inline"> 552</span>  	__builtin_unreachable();
+<span class="ln-inline"> 553</span>        <span class="tok-kw">const</span> pointer __old_start = <span class="tok-kw">this</span>-&gt;_M_impl._M_start;
+<span class="ln-inline"> 554</span>        <span class="tok-kw">const</span> pointer __old_finish = <span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 555</span>        <span class="tok-kw">const</span> size_type __elems = size();
+<span class="ln-inline"> 556</span>        <span class="tok-kw">const</span> _Alloc_result __r = <span class="tok-kw">this</span>-&gt;_M_allocate_at_least(__len);
+<span class="ln-inline"> 557</span>        <span class="tok-kw">const</span> size_type __rlen = __r.__count;
+<span class="ln-inline"> 558</span>        <span class="tok-kw">const</span> pointer <span class="tok-fn">__new_start</span>(__r.__ptr);
+<span class="ln-inline"> 559</span>        pointer <span class="tok-fn">__new_finish</span>(__new_start);
+<span class="ln-inline"> 560</span>  
+<span class="ln-inline"> 561</span>        {
+<span class="ln-inline"> 562</span>  	_Guard_alloc <span class="tok-fn">__guard</span>(__new_start, __rlen, *<span class="tok-kw">this</span>);
+<span class="ln-inline"> 563</span>  
+<span class="ln-inline"> 564</span>  	<span class="tok-com">// The order of the three operations is dictated by the C++11</span>
+<span class="ln-inline"> 565</span>  	<span class="tok-com">// case, where the moves could alter a new element belonging</span>
+<span class="ln-inline"> 566</span>  	<span class="tok-com">// to the existing vector.  This is an issue only for callers</span>
+<span class="ln-inline"> 567</span>  	<span class="tok-com">// taking the element by lvalue ref (see last bullet of C++11</span>
+<span class="ln-inline"> 568</span>  	<span class="tok-com">// [res.on.arguments]).</span>
+<span class="ln-inline"> 569</span>  
+<span class="ln-inline"> 570</span>  	<span class="tok-com">// If this throws, the existing elements are unchanged.</span>
+<span class="ln-inline"> 571</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 572</span>  	_Alloc_traits::construct(<span class="tok-kw">this</span>-&gt;_M_impl,
+<span class="ln-inline"> 573</span>  				 std::__to_address(__new_start + __elems),
+<span class="ln-inline"> 574</span>  				 std::forward&lt;_Args&gt;(__args)...);
+<span class="ln-inline"> 575</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 576</span>  	_Alloc_traits::construct(<span class="tok-kw">this</span>-&gt;_M_impl,</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 577</span>  				 __new_start + __elems,
+<span class="ln-inline"> 578</span>  				 __x);
+<span class="ln-inline"> 579</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 580</span>  
+<span class="ln-inline"> 581</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 582</span>  	<span class="tok-kw">if</span> <span class="tok-kw">constexpr</span> (_S_use_relocate())
+<span class="ln-inline"> 583</span>  	  {
+<span class="ln-inline"> 584</span>  	    <span class="tok-com">// Relocation cannot throw.</span>
+<span class="ln-inline"> 585</span>  	    __new_finish = std::__relocate_a(__old_start, __old_finish,
+<span class="ln-inline"> 586</span>  					     __new_start,
+<span class="ln-inline"> 587</span>  					     _M_get_Tp_allocator());
+<span class="ln-inline"> 588</span>  	    ++__new_finish;
+<span class="ln-inline"> 589</span>  	  }
+<span class="ln-inline"> 590</span>  	<span class="tok-kw">else</span>
+<span class="ln-inline"> 591</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 592</span>  	  {
+<span class="ln-inline"> 593</span>  	    <span class="tok-com">// RAII type to destroy initialized elements.</span>
+<span class="ln-inline"> 594</span>  	    <span class="tok-kw">struct</span> <span class="tok-cls">_Guard_elts</span>
+<span class="ln-inline"> 595</span>  	    {
+<span class="ln-inline"> 596</span>  	      pointer _M_first, _M_last;  <span class="tok-com">// Elements to destroy</span>
+<span class="ln-inline"> 597</span>  	      _Tp_alloc_type&amp; _M_alloc;
+<span class="ln-inline"> 598</span>  
+<span class="ln-inline"> 599</span>  	      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 600</span>  	      <span class="tok-fn">_Guard_elts</span>(pointer __elt, _Tp_alloc_type&amp; __a)
+<span class="ln-inline"> 601</span>  	      : _M_first(__elt), _M_last(__elt + <span class="tok-num">1</span>), _M_alloc(__a)
+<span class="ln-inline"> 602</span>  	      { }
+<span class="ln-inline"> 603</span>  
+<span class="ln-inline"> 604</span>  	      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 605</span>  	      ~_Guard_elts()
+<span class="ln-inline"> 606</span>  	      { std::_Destroy(_M_first, _M_last, _M_alloc); }
+<span class="ln-inline"> 607</span>  
+<span class="ln-inline"> 608</span>  	    <span class="tok-kw">private</span>:
+<span class="ln-inline"> 609</span>  	      _Guard_elts(<span class="tok-kw">const</span> _Guard_elts&amp;);
+<span class="ln-inline"> 610</span>  	    }; <span class="tok-com">// _Guard_elts</span>
+<span class="ln-inline"> 611</span>  
+<span class="ln-inline"> 612</span>  	    <span class="tok-com">// Guard the new element so it will be destroyed if anything throws.</span>
+<span class="ln-inline"> 613</span>  	    _Guard_elts <span class="tok-fn">__guard_elts</span>(__new_start + __elems, _M_impl);
+<span class="ln-inline"> 614</span>  
+<span class="ln-inline"> 615</span>  	    __new_finish = std::__uninitialized_move_if_noexcept_a(
+<span class="ln-inline"> 616</span>  			     __old_start, __old_finish,
+<span class="ln-inline"> 617</span>  			     __new_start, _M_get_Tp_allocator());
+<span class="ln-inline"> 618</span>  
+<span class="ln-inline"> 619</span>  	    ++__new_finish;
+<span class="ln-inline"> 620</span>  
+<span class="ln-inline"> 621</span>  	    <span class="tok-com">// New storage has been fully initialized, destroy the old elements.</span>
+<span class="ln-inline"> 622</span>  	    __guard_elts._M_first = __old_start;
+<span class="ln-inline"> 623</span>  	    __guard_elts._M_last = __old_finish;
+<span class="ln-inline"> 624</span>  	  }
+<span class="ln-inline"> 625</span>  	__guard._M_storage = __old_start;
+<span class="ln-inline"> 626</span>  	__guard._M_len = <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage - __old_start;
+<span class="ln-inline"> 627</span>        }
+<span class="ln-inline"> 628</span>        <span class="tok-com">// deallocate should be called before assignments to _M_impl,</span>
+<span class="ln-inline"> 629</span>        <span class="tok-com">// to avoid call-clobbering</span>
+<span class="ln-inline"> 630</span>  
+<span class="ln-inline"> 631</span>        <span class="tok-kw">this</span>-&gt;_M_impl._M_start = __new_start;
+<span class="ln-inline"> 632</span>        <span class="tok-kw">this</span>-&gt;_M_impl._M_finish = __new_finish;
+<span class="ln-inline"> 633</span>        <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage = __new_start + __rlen;
+<span class="ln-inline"> 634</span>      }
+<span class="ln-inline"> 635</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic pop</span>
+<span class="ln-inline"> 636</span>  
+<span class="ln-inline"> 637</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 638</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 639</span>      <span class="tok-kt">void</span>
+<span class="ln-inline"> 640</span>      vector&lt;_Tp, _Alloc&gt;::</pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col"> 641      _M_fill_insert(iterator __position, size_type __n, const value_type&amp; __x)
- 642      {
- 643        if (__n != 0)
- 644  	{
- 645  	  if (__position.base() == this-&gt;_M_impl._M_finish)
- 646  	    _M_fill_append(__n, __x);
- 647  	  else if (size_type(this-&gt;_M_impl._M_end_of_storage
- 648  			       - this-&gt;_M_impl._M_finish) &gt;= __n)
- 649  	    {
- 650  #if __cplusplus &lt; 201103L
- 651  	      value_type __x_copy = __x;
- 652  #else
- 653  	      _Temporary_value __tmp(this, __x);
- 654  	      value_type&amp; __x_copy = __tmp._M_val();
- 655  #endif
- 656  	      const size_type __elems_after = end() - __position;
- 657  	      pointer __old_finish(this-&gt;_M_impl._M_finish);
- 658  	      if (__elems_after &gt; __n)
- 659  		{
- 660  		  _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
- 661  		  std::__uninitialized_move_a(__old_finish - __n,
- 662  					      __old_finish,
- 663  					      __old_finish,
- 664  					      _M_get_Tp_allocator());
- 665  		  this-&gt;_M_impl._M_finish += __n;
- 666  		  _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
- 667  		  _GLIBCXX_MOVE_BACKWARD3(__position.base(),
- 668  					  __old_finish - __n, __old_finish);
- 669  		  std::fill(__position.base(), __position.base() + __n,
- 670  			    __x_copy);
- 671  		}
- 672  	      else
- 673  		{
- 674  		  _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
- 675  		  this-&gt;_M_impl._M_finish =
- 676  		    std::__uninitialized_fill_n_a(__old_finish,
- 677  						  __n - __elems_after,
- 678  						  __x_copy,
- 679  						  _M_get_Tp_allocator());
- 680  		  _GLIBCXX_ASAN_ANNOTATE_GREW(__n - __elems_after);
- 681  		  std::__uninitialized_move_a(__position.base(), __old_finish,
- 682  					      this-&gt;_M_impl._M_finish,
- 683  					      _M_get_Tp_allocator());
- 684  		  this-&gt;_M_impl._M_finish += __elems_after;
- 685  		  _GLIBCXX_ASAN_ANNOTATE_GREW(__elems_after);
- 686  		  std::fill(__position.base(), __old_finish, __x_copy);
- 687  		}
- 688  	    }
- 689  	  else
- 690  	    {
- 691  	      // Make local copies of these members because the compiler thinks
- 692  	      // the allocator can alter them if &#x27;this&#x27; is globally reachable.
- 693  	      pointer __old_start = this-&gt;_M_impl._M_start;
- 694  	      pointer __old_finish = this-&gt;_M_impl._M_finish;
- 695  	      const pointer __pos = __position.base();
- 696  
- 697  	      const size_type __len1 =
- 698  		_M_check_len(__n, &quot;vector::_M_fill_insert&quot;);
- 699  	      const size_type __elems_before = __pos - __old_start;
- 700  	      _Alloc_result __r = this-&gt;_M_allocate_at_least(__len1);
- 701  	      const size_type __len = __r.__count;
- 702  	      pointer __new_start(__r.__ptr);
- 703  	      pointer __new_finish(__new_start);
- 704  	      __try</pre></td>
-        <td><pre class="code-col"> 705  		{
- 706  		  // See _M_realloc_insert above.
- 707  		  std::__uninitialized_fill_n_a(__new_start + __elems_before,
- 708  						__n, __x,
- 709  						_M_get_Tp_allocator());
- 710  		  __new_finish = pointer();  // ... in case of a throw.
- 711  		  __new_finish = std::__uninitialized_move_if_noexcept_a(
- 712  		      __old_start, __pos, __new_start, _M_get_Tp_allocator());
- 713  		  __new_finish += __n;
- 714  		  __new_finish = std::__uninitialized_move_if_noexcept_a(
- 715  		      __pos, __old_finish, __new_finish, _M_get_Tp_allocator());
- 716  		}
- 717  	      __catch(...)
- 718  		{
- 719  		  if (__new_finish == pointer())
- 720  		    std::_Destroy(__new_start + __elems_before,
- 721  				  __new_start + __elems_before + __n,
- 722  				  _M_get_Tp_allocator());
- 723  		  else
- 724  		    std::_Destroy(__new_start, __new_finish,
- 725  				  _M_get_Tp_allocator());
- 726  		  _M_deallocate(__new_start, __len);
- 727  		  __throw_exception_again;
- 728  		}
- 729  	      std::_Destroy(__old_start, __old_finish, _M_get_Tp_allocator());
- 730  	      _M_replace_storage(__new_start, __new_finish, __len);
- 731  	    }
- 732  	}
- 733      }
- 734  
- 735    template&lt;typename _Tp, typename _Alloc&gt;
- 736      _GLIBCXX20_CONSTEXPR
- 737      void
- 738      vector&lt;_Tp, _Alloc&gt;::
- 739      _M_fill_append(size_type __n, const value_type&amp; __x)
- 740      {
- 741         if (size_type(this-&gt;_M_impl._M_end_of_storage
- 742  		     - this-&gt;_M_impl._M_finish) &gt;= __n)
- 743  	 {
- 744  	   _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
- 745  	   this-&gt;_M_impl._M_finish =
- 746  	     std::__uninitialized_fill_n_a(this-&gt;_M_impl._M_finish, __n, __x,
- 747  					   _M_get_Tp_allocator());
- 748  	   _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
- 749  	 }
- 750         else
- 751  	 {
- 752  	   // Make local copies of these members because the compiler thinks
- 753  	   // the allocator can alter them if &#x27;this&#x27; is globally reachable.
- 754  	   pointer __old_start = this-&gt;_M_impl._M_start;
- 755  	   pointer __old_finish = this-&gt;_M_impl._M_finish;
- 756  	   const size_type __old_size = __old_finish - __old_start;
- 757  
- 758  	   size_type __len = _M_check_len(__n, &quot;vector::_M_fill_append&quot;);
- 759  	   _Alloc_result __r = this-&gt;_M_allocate_at_least(__len);
- 760  	   __len = __r.__count;
- 761  	   pointer __new_start(__r.__ptr);
- 762  	   pointer __new_finish(__new_start + __old_size);
- 763  	   __try
- 764  	     {
- 765  	       // See _M_realloc_insert above.
- 766  	       __new_finish = std::__uninitialized_fill_n_a(
- 767  				__new_finish, __n, __x,
- 768  				_M_get_Tp_allocator());</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 641</span>      _M_fill_insert(iterator __position, size_type __n, <span class="tok-kw">const</span> value_type&amp; __x)
+<span class="ln-inline"> 642</span>      {
+<span class="ln-inline"> 643</span>        <span class="tok-kw">if</span> (__n != <span class="tok-num">0</span>)
+<span class="ln-inline"> 644</span>  	{
+<span class="ln-inline"> 645</span>  	  <span class="tok-kw">if</span> (__position.base() == <span class="tok-kw">this</span>-&gt;_M_impl._M_finish)
+<span class="ln-inline"> 646</span>  	    _M_fill_append(__n, __x);
+<span class="ln-inline"> 647</span>  	  <span class="tok-kw">else</span> <span class="tok-kw">if</span> (size_type(<span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage
+<span class="ln-inline"> 648</span>  			       - <span class="tok-kw">this</span>-&gt;_M_impl._M_finish) &gt;= __n)
+<span class="ln-inline"> 649</span>  	    {
+<span class="ln-inline"> 650</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &lt; 201103L</span>
+<span class="ln-inline"> 651</span>  	      value_type __x_copy = __x;
+<span class="ln-inline"> 652</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 653</span>  	      _Temporary_value <span class="tok-fn">__tmp</span>(<span class="tok-kw">this</span>, __x);
+<span class="ln-inline"> 654</span>  	      value_type&amp; __x_copy = __tmp._M_val();
+<span class="ln-inline"> 655</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 656</span>  	      <span class="tok-kw">const</span> size_type __elems_after = end() - __position;
+<span class="ln-inline"> 657</span>  	      pointer <span class="tok-fn">__old_finish</span>(<span class="tok-kw">this</span>-&gt;_M_impl._M_finish);
+<span class="ln-inline"> 658</span>  	      <span class="tok-kw">if</span> (__elems_after &gt; __n)
+<span class="ln-inline"> 659</span>  		{
+<span class="ln-inline"> 660</span>  		  _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
+<span class="ln-inline"> 661</span>  		  std::__uninitialized_move_a(__old_finish - __n,
+<span class="ln-inline"> 662</span>  					      __old_finish,
+<span class="ln-inline"> 663</span>  					      __old_finish,
+<span class="ln-inline"> 664</span>  					      _M_get_Tp_allocator());
+<span class="ln-inline"> 665</span>  		  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish += __n;
+<span class="ln-inline"> 666</span>  		  _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
+<span class="ln-inline"> 667</span>  		  _GLIBCXX_MOVE_BACKWARD3(__position.base(),
+<span class="ln-inline"> 668</span>  					  __old_finish - __n, __old_finish);
+<span class="ln-inline"> 669</span>  		  std::fill(__position.base(), __position.base() + __n,
+<span class="ln-inline"> 670</span>  			    __x_copy);
+<span class="ln-inline"> 671</span>  		}
+<span class="ln-inline"> 672</span>  	      <span class="tok-kw">else</span>
+<span class="ln-inline"> 673</span>  		{
+<span class="ln-inline"> 674</span>  		  _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
+<span class="ln-inline"> 675</span>  		  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish =
+<span class="ln-inline"> 676</span>  		    std::__uninitialized_fill_n_a(__old_finish,
+<span class="ln-inline"> 677</span>  						  __n - __elems_after,
+<span class="ln-inline"> 678</span>  						  __x_copy,
+<span class="ln-inline"> 679</span>  						  _M_get_Tp_allocator());
+<span class="ln-inline"> 680</span>  		  _GLIBCXX_ASAN_ANNOTATE_GREW(__n - __elems_after);
+<span class="ln-inline"> 681</span>  		  std::__uninitialized_move_a(__position.base(), __old_finish,
+<span class="ln-inline"> 682</span>  					      <span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 683</span>  					      _M_get_Tp_allocator());
+<span class="ln-inline"> 684</span>  		  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish += __elems_after;
+<span class="ln-inline"> 685</span>  		  _GLIBCXX_ASAN_ANNOTATE_GREW(__elems_after);
+<span class="ln-inline"> 686</span>  		  std::fill(__position.base(), __old_finish, __x_copy);
+<span class="ln-inline"> 687</span>  		}
+<span class="ln-inline"> 688</span>  	    }
+<span class="ln-inline"> 689</span>  	  <span class="tok-kw">else</span>
+<span class="ln-inline"> 690</span>  	    {
+<span class="ln-inline"> 691</span>  	      <span class="tok-com">// Make local copies of these members because the compiler thinks</span>
+<span class="ln-inline"> 692</span>  	      <span class="tok-com">// the allocator can alter them if 'this' is globally reachable.</span>
+<span class="ln-inline"> 693</span>  	      pointer __old_start = <span class="tok-kw">this</span>-&gt;_M_impl._M_start;
+<span class="ln-inline"> 694</span>  	      pointer __old_finish = <span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 695</span>  	      <span class="tok-kw">const</span> pointer __pos = __position.base();
+<span class="ln-inline"> 696</span>  
+<span class="ln-inline"> 697</span>  	      <span class="tok-kw">const</span> size_type __len1 =
+<span class="ln-inline"> 698</span>  		_M_check_len(__n, <span class="tok-str">"</span><span class="tok-str">vector::_M_fill_insert</span><span class="tok-str">"</span>);
+<span class="ln-inline"> 699</span>  	      <span class="tok-kw">const</span> size_type __elems_before = __pos - __old_start;
+<span class="ln-inline"> 700</span>  	      _Alloc_result __r = <span class="tok-kw">this</span>-&gt;_M_allocate_at_least(__len1);
+<span class="ln-inline"> 701</span>  	      <span class="tok-kw">const</span> size_type __len = __r.__count;
+<span class="ln-inline"> 702</span>  	      pointer <span class="tok-fn">__new_start</span>(__r.__ptr);
+<span class="ln-inline"> 703</span>  	      pointer <span class="tok-fn">__new_finish</span>(__new_start);
+<span class="ln-inline"> 704</span>  	      <span class="tok-kw">__try</span></pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 705</span>  		{
+<span class="ln-inline"> 706</span>  		  <span class="tok-com">// See _M_realloc_insert above.</span>
+<span class="ln-inline"> 707</span>  		  std::__uninitialized_fill_n_a(__new_start + __elems_before,
+<span class="ln-inline"> 708</span>  						__n, __x,
+<span class="ln-inline"> 709</span>  						_M_get_Tp_allocator());
+<span class="ln-inline"> 710</span>  		  __new_finish = pointer();  <span class="tok-com">// ... in case of a throw.</span>
+<span class="ln-inline"> 711</span>  		  __new_finish = std::__uninitialized_move_if_noexcept_a(
+<span class="ln-inline"> 712</span>  		      __old_start, __pos, __new_start, _M_get_Tp_allocator());
+<span class="ln-inline"> 713</span>  		  __new_finish += __n;
+<span class="ln-inline"> 714</span>  		  __new_finish = std::__uninitialized_move_if_noexcept_a(
+<span class="ln-inline"> 715</span>  		      __pos, __old_finish, __new_finish, _M_get_Tp_allocator());
+<span class="ln-inline"> 716</span>  		}
+<span class="ln-inline"> 717</span>  	      __catch(...)
+<span class="ln-inline"> 718</span>  		{
+<span class="ln-inline"> 719</span>  		  <span class="tok-kw">if</span> (__new_finish == pointer())
+<span class="ln-inline"> 720</span>  		    std::_Destroy(__new_start + __elems_before,
+<span class="ln-inline"> 721</span>  				  __new_start + __elems_before + __n,
+<span class="ln-inline"> 722</span>  				  _M_get_Tp_allocator());
+<span class="ln-inline"> 723</span>  		  <span class="tok-kw">else</span>
+<span class="ln-inline"> 724</span>  		    std::_Destroy(__new_start, __new_finish,
+<span class="ln-inline"> 725</span>  				  _M_get_Tp_allocator());
+<span class="ln-inline"> 726</span>  		  _M_deallocate(__new_start, __len);
+<span class="ln-inline"> 727</span>  		  __throw_exception_again;
+<span class="ln-inline"> 728</span>  		}
+<span class="ln-inline"> 729</span>  	      std::_Destroy(__old_start, __old_finish, _M_get_Tp_allocator());
+<span class="ln-inline"> 730</span>  	      _M_replace_storage(__new_start, __new_finish, __len);
+<span class="ln-inline"> 731</span>  	    }
+<span class="ln-inline"> 732</span>  	}
+<span class="ln-inline"> 733</span>      }
+<span class="ln-inline"> 734</span>  
+<span class="ln-inline"> 735</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 736</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 737</span>      <span class="tok-kt">void</span>
+<span class="ln-inline"> 738</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 739</span>      _M_fill_append(size_type __n, <span class="tok-kw">const</span> value_type&amp; __x)
+<span class="ln-inline"> 740</span>      {
+<span class="ln-inline"> 741</span>         <span class="tok-kw">if</span> (size_type(<span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage
+<span class="ln-inline"> 742</span>  		     - <span class="tok-kw">this</span>-&gt;_M_impl._M_finish) &gt;= __n)
+<span class="ln-inline"> 743</span>  	 {
+<span class="ln-inline"> 744</span>  	   _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
+<span class="ln-inline"> 745</span>  	   <span class="tok-kw">this</span>-&gt;_M_impl._M_finish =
+<span class="ln-inline"> 746</span>  	     std::__uninitialized_fill_n_a(<span class="tok-kw">this</span>-&gt;_M_impl._M_finish, __n, __x,
+<span class="ln-inline"> 747</span>  					   _M_get_Tp_allocator());
+<span class="ln-inline"> 748</span>  	   _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
+<span class="ln-inline"> 749</span>  	 }
+<span class="ln-inline"> 750</span>         <span class="tok-kw">else</span>
+<span class="ln-inline"> 751</span>  	 {
+<span class="ln-inline"> 752</span>  	   <span class="tok-com">// Make local copies of these members because the compiler thinks</span>
+<span class="ln-inline"> 753</span>  	   <span class="tok-com">// the allocator can alter them if 'this' is globally reachable.</span>
+<span class="ln-inline"> 754</span>  	   pointer __old_start = <span class="tok-kw">this</span>-&gt;_M_impl._M_start;
+<span class="ln-inline"> 755</span>  	   pointer __old_finish = <span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 756</span>  	   <span class="tok-kw">const</span> size_type __old_size = __old_finish - __old_start;
+<span class="ln-inline"> 757</span>  
+<span class="ln-inline"> 758</span>  	   size_type __len = _M_check_len(__n, <span class="tok-str">"</span><span class="tok-str">vector::_M_fill_append</span><span class="tok-str">"</span>);
+<span class="ln-inline"> 759</span>  	   _Alloc_result __r = <span class="tok-kw">this</span>-&gt;_M_allocate_at_least(__len);
+<span class="ln-inline"> 760</span>  	   __len = __r.__count;
+<span class="ln-inline"> 761</span>  	   pointer <span class="tok-fn">__new_start</span>(__r.__ptr);
+<span class="ln-inline"> 762</span>  	   pointer <span class="tok-fn">__new_finish</span>(__new_start + __old_size);
+<span class="ln-inline"> 763</span>  	   <span class="tok-kw">__try</span>
+<span class="ln-inline"> 764</span>  	     {
+<span class="ln-inline"> 765</span>  	       <span class="tok-com">// See _M_realloc_insert above.</span>
+<span class="ln-inline"> 766</span>  	       __new_finish = std::__uninitialized_fill_n_a(
+<span class="ln-inline"> 767</span>  				__new_finish, __n, __x,
+<span class="ln-inline"> 768</span>  				_M_get_Tp_allocator());</pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col"> 769  	       std::__uninitialized_move_if_noexcept_a(
- 770  		 __old_start, __old_finish, __new_start,
- 771  		 _M_get_Tp_allocator());
- 772  	     }
- 773  	   __catch(...)
- 774  	     {
- 775  		std::_Destroy(__new_start + __old_size, __new_finish,
- 776  			      _M_get_Tp_allocator());
- 777  		_M_deallocate(__new_start, __len);
- 778  		__throw_exception_again;
- 779  	      }
- 780  	   std::_Destroy(__old_start, __old_finish, _M_get_Tp_allocator());
- 781  	   _M_replace_storage(__new_start, __new_finish, __len);
- 782  	 }
- 783      }
- 784  
- 785  #if __cplusplus &gt;= 201103L
- 786  #pragma GCC diagnostic push
- 787  #pragma GCC diagnostic ignored &quot;-Wc++17-extensions&quot; // if constexpr
- 788    template&lt;typename _Tp, typename _Alloc&gt;
- 789      _GLIBCXX20_CONSTEXPR
- 790      void
- 791      vector&lt;_Tp, _Alloc&gt;::
- 792      _M_default_append(size_type __n)
- 793      {
- 794        if (__n != 0)
- 795  	{
- 796  	  const size_type __size = size();
- 797  	  size_type __navail = size_type(this-&gt;_M_impl._M_end_of_storage
- 798  					 - this-&gt;_M_impl._M_finish);
- 799  
- 800  	  if (__size &gt; max_size() || __navail &gt; max_size() - __size)
- 801  	    __builtin_unreachable();
- 802  
- 803  	  if (__navail &gt;= __n)
- 804  	    {
- 805  	      if (!this-&gt;_M_impl._M_finish)
- 806  		__builtin_unreachable();
- 807  
- 808  	      _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
- 809  	      this-&gt;_M_impl._M_finish =
- 810  		std::__uninitialized_default_n_a(this-&gt;_M_impl._M_finish,
- 811  						 __n, _M_get_Tp_allocator());
- 812  	      _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
- 813  	    }
- 814  	  else
- 815  	    {
- 816  	      // Make local copies of these members because the compiler thinks
- 817  	      // the allocator can alter them if &#x27;this&#x27; is globally reachable.
- 818  	      pointer __old_start = this-&gt;_M_impl._M_start;
- 819  	      pointer __old_finish = this-&gt;_M_impl._M_finish;
- 820  
- 821  	      const size_type __len1 =
- 822  		_M_check_len(__n, &quot;vector::_M_default_append&quot;);
- 823  	      _Alloc_result __r = this-&gt;_M_allocate_at_least(__len1);
- 824  	      const size_type __len = __r.__count;
- 825  	      pointer __new_start(__r.__ptr);
- 826  
- 827  	      {
- 828  		_Guard_alloc __guard(__new_start, __len, *this);
- 829  
- 830  		std::__uninitialized_default_n_a(__new_start + __size, __n,
- 831  						 _M_get_Tp_allocator());
- 832  </pre></td>
-        <td><pre class="code-col"> 833  		if constexpr (_S_use_relocate())
- 834  		  {
- 835  		    std::__relocate_a(__old_start, __old_finish,
- 836  				      __new_start, _M_get_Tp_allocator());
- 837  		  }
- 838  		else
- 839  		  {
- 840  		    // RAII type to destroy initialized elements.
- 841  		    struct _Guard_elts
- 842  		    {
- 843  		      pointer _M_first, _M_last;  // Elements to destroy
- 844  		      _Tp_alloc_type&amp; _M_alloc;
- 845  
- 846  		      _GLIBCXX20_CONSTEXPR
- 847  		      _Guard_elts(pointer __first, size_type __n,
- 848  				  _Tp_alloc_type&amp; __a)
- 849  		      : _M_first(__first), _M_last(__first + __n), _M_alloc(__a)
- 850  		      { }
- 851  
- 852  		      _GLIBCXX20_CONSTEXPR
- 853  		      ~_Guard_elts()
- 854  		      { std::_Destroy(_M_first, _M_last, _M_alloc); }
- 855  
- 856  		    private:
- 857  		      _Guard_elts(const _Guard_elts&amp;);
- 858  		    }; // _Guard_elts
- 859  		    _Guard_elts __guard_elts(__new_start + __size, __n, _M_impl);
- 860  
- 861  		    std::__uninitialized_move_if_noexcept_a(
- 862  		      __old_start, __old_finish, __new_start,
- 863  		      _M_get_Tp_allocator());
- 864  
- 865  		    __guard_elts._M_first = __old_start;
- 866  		    __guard_elts._M_last = __old_finish;
- 867  		  }
- 868  		_GLIBCXX_ASAN_ANNOTATE_REINIT;
- 869  		__guard._M_storage = __old_start;
- 870  		__guard._M_len = this-&gt;_M_impl._M_end_of_storage - __old_start;
- 871  	      }
- 872  	      // deallocate should be called before assignments to _M_impl,
- 873  	      // to avoid call-clobbering
- 874  
- 875  	      this-&gt;_M_impl._M_start = __new_start;
- 876  	      this-&gt;_M_impl._M_finish = __new_start + __size + __n;
- 877  	      this-&gt;_M_impl._M_end_of_storage = __new_start + __len;
- 878  	    }
- 879  	}
- 880      }
- 881  #pragma GCC diagnostic pop
- 882  
- 883    template&lt;typename _Tp, typename _Alloc&gt;
- 884      _GLIBCXX20_CONSTEXPR
- 885      bool
- 886      vector&lt;_Tp, _Alloc&gt;::
- 887      _M_shrink_to_fit()
- 888      {
- 889        if (capacity() == size())
- 890  	return false;
- 891        _GLIBCXX_ASAN_ANNOTATE_REINIT;
- 892        return std::__shrink_to_fit_aux&lt;vector&gt;::_S_do_it(*this);
- 893      }
- 894  #endif
- 895  
- 896    template&lt;typename _Tp, typename _Alloc&gt;</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 769</span>  	       std::__uninitialized_move_if_noexcept_a(
+<span class="ln-inline"> 770</span>  		 __old_start, __old_finish, __new_start,
+<span class="ln-inline"> 771</span>  		 _M_get_Tp_allocator());
+<span class="ln-inline"> 772</span>  	     }
+<span class="ln-inline"> 773</span>  	   __catch(...)
+<span class="ln-inline"> 774</span>  	     {
+<span class="ln-inline"> 775</span>  		std::_Destroy(__new_start + __old_size, __new_finish,
+<span class="ln-inline"> 776</span>  			      _M_get_Tp_allocator());
+<span class="ln-inline"> 777</span>  		_M_deallocate(__new_start, __len);
+<span class="ln-inline"> 778</span>  		__throw_exception_again;
+<span class="ln-inline"> 779</span>  	      }
+<span class="ln-inline"> 780</span>  	   std::_Destroy(__old_start, __old_finish, _M_get_Tp_allocator());
+<span class="ln-inline"> 781</span>  	   _M_replace_storage(__new_start, __new_finish, __len);
+<span class="ln-inline"> 782</span>  	 }
+<span class="ln-inline"> 783</span>      }
+<span class="ln-inline"> 784</span>  
+<span class="ln-inline"> 785</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 786</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic push</span>
+<span class="ln-inline"> 787</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic ignored "-Wc++17-extensions" </span><span class="tok-com">// if constexpr</span>
+<span class="ln-inline"> 788</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 789</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 790</span>      <span class="tok-kt">void</span>
+<span class="ln-inline"> 791</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 792</span>      _M_default_append(size_type __n)
+<span class="ln-inline"> 793</span>      {
+<span class="ln-inline"> 794</span>        <span class="tok-kw">if</span> (__n != <span class="tok-num">0</span>)
+<span class="ln-inline"> 795</span>  	{
+<span class="ln-inline"> 796</span>  	  <span class="tok-kw">const</span> size_type __size = size();
+<span class="ln-inline"> 797</span>  	  size_type __navail = size_type(<span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage
+<span class="ln-inline"> 798</span>  					 - <span class="tok-kw">this</span>-&gt;_M_impl._M_finish);
+<span class="ln-inline"> 799</span>  
+<span class="ln-inline"> 800</span>  	  <span class="tok-kw">if</span> (__size &gt; max_size() || __navail &gt; max_size() - __size)
+<span class="ln-inline"> 801</span>  	    __builtin_unreachable();
+<span class="ln-inline"> 802</span>  
+<span class="ln-inline"> 803</span>  	  <span class="tok-kw">if</span> (__navail &gt;= __n)
+<span class="ln-inline"> 804</span>  	    {
+<span class="ln-inline"> 805</span>  	      <span class="tok-kw">if</span> (!<span class="tok-kw">this</span>-&gt;_M_impl._M_finish)
+<span class="ln-inline"> 806</span>  		__builtin_unreachable();
+<span class="ln-inline"> 807</span>  
+<span class="ln-inline"> 808</span>  	      _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
+<span class="ln-inline"> 809</span>  	      <span class="tok-kw">this</span>-&gt;_M_impl._M_finish =
+<span class="ln-inline"> 810</span>  		std::__uninitialized_default_n_a(<span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 811</span>  						 __n, _M_get_Tp_allocator());
+<span class="ln-inline"> 812</span>  	      _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
+<span class="ln-inline"> 813</span>  	    }
+<span class="ln-inline"> 814</span>  	  <span class="tok-kw">else</span>
+<span class="ln-inline"> 815</span>  	    {
+<span class="ln-inline"> 816</span>  	      <span class="tok-com">// Make local copies of these members because the compiler thinks</span>
+<span class="ln-inline"> 817</span>  	      <span class="tok-com">// the allocator can alter them if 'this' is globally reachable.</span>
+<span class="ln-inline"> 818</span>  	      pointer __old_start = <span class="tok-kw">this</span>-&gt;_M_impl._M_start;
+<span class="ln-inline"> 819</span>  	      pointer __old_finish = <span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 820</span>  
+<span class="ln-inline"> 821</span>  	      <span class="tok-kw">const</span> size_type __len1 =
+<span class="ln-inline"> 822</span>  		_M_check_len(__n, <span class="tok-str">"</span><span class="tok-str">vector::_M_default_append</span><span class="tok-str">"</span>);
+<span class="ln-inline"> 823</span>  	      _Alloc_result __r = <span class="tok-kw">this</span>-&gt;_M_allocate_at_least(__len1);
+<span class="ln-inline"> 824</span>  	      <span class="tok-kw">const</span> size_type __len = __r.__count;
+<span class="ln-inline"> 825</span>  	      pointer <span class="tok-fn">__new_start</span>(__r.__ptr);
+<span class="ln-inline"> 826</span>  
+<span class="ln-inline"> 827</span>  	      {
+<span class="ln-inline"> 828</span>  		_Guard_alloc <span class="tok-fn">__guard</span>(__new_start, __len, *<span class="tok-kw">this</span>);
+<span class="ln-inline"> 829</span>  
+<span class="ln-inline"> 830</span>  		std::__uninitialized_default_n_a(__new_start + __size, __n,
+<span class="ln-inline"> 831</span>  						 _M_get_Tp_allocator());
+<span class="ln-inline"> 832</span>  </pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 833</span>  		<span class="tok-kw">if</span> <span class="tok-kw">constexpr</span> (_S_use_relocate())
+<span class="ln-inline"> 834</span>  		  {
+<span class="ln-inline"> 835</span>  		    std::__relocate_a(__old_start, __old_finish,
+<span class="ln-inline"> 836</span>  				      __new_start, _M_get_Tp_allocator());
+<span class="ln-inline"> 837</span>  		  }
+<span class="ln-inline"> 838</span>  		<span class="tok-kw">else</span>
+<span class="ln-inline"> 839</span>  		  {
+<span class="ln-inline"> 840</span>  		    <span class="tok-com">// RAII type to destroy initialized elements.</span>
+<span class="ln-inline"> 841</span>  		    <span class="tok-kw">struct</span> <span class="tok-cls">_Guard_elts</span>
+<span class="ln-inline"> 842</span>  		    {
+<span class="ln-inline"> 843</span>  		      pointer _M_first, _M_last;  <span class="tok-com">// Elements to destroy</span>
+<span class="ln-inline"> 844</span>  		      _Tp_alloc_type&amp; _M_alloc;
+<span class="ln-inline"> 845</span>  
+<span class="ln-inline"> 846</span>  		      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 847</span>  		      <span class="tok-fn">_Guard_elts</span>(pointer __first, size_type __n,
+<span class="ln-inline"> 848</span>  				  _Tp_alloc_type&amp; __a)
+<span class="ln-inline"> 849</span>  		      : _M_first(__first), _M_last(__first + __n), _M_alloc(__a)
+<span class="ln-inline"> 850</span>  		      { }
+<span class="ln-inline"> 851</span>  
+<span class="ln-inline"> 852</span>  		      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 853</span>  		      ~_Guard_elts()
+<span class="ln-inline"> 854</span>  		      { std::_Destroy(_M_first, _M_last, _M_alloc); }
+<span class="ln-inline"> 855</span>  
+<span class="ln-inline"> 856</span>  		    <span class="tok-kw">private</span>:
+<span class="ln-inline"> 857</span>  		      _Guard_elts(<span class="tok-kw">const</span> _Guard_elts&amp;);
+<span class="ln-inline"> 858</span>  		    }; <span class="tok-com">// _Guard_elts</span>
+<span class="ln-inline"> 859</span>  		    _Guard_elts <span class="tok-fn">__guard_elts</span>(__new_start + __size, __n, _M_impl);
+<span class="ln-inline"> 860</span>  
+<span class="ln-inline"> 861</span>  		    std::__uninitialized_move_if_noexcept_a(
+<span class="ln-inline"> 862</span>  		      __old_start, __old_finish, __new_start,
+<span class="ln-inline"> 863</span>  		      _M_get_Tp_allocator());
+<span class="ln-inline"> 864</span>  
+<span class="ln-inline"> 865</span>  		    __guard_elts._M_first = __old_start;
+<span class="ln-inline"> 866</span>  		    __guard_elts._M_last = __old_finish;
+<span class="ln-inline"> 867</span>  		  }
+<span class="ln-inline"> 868</span>  		_GLIBCXX_ASAN_ANNOTATE_REINIT;
+<span class="ln-inline"> 869</span>  		__guard._M_storage = __old_start;
+<span class="ln-inline"> 870</span>  		__guard._M_len = <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage - __old_start;
+<span class="ln-inline"> 871</span>  	      }
+<span class="ln-inline"> 872</span>  	      <span class="tok-com">// deallocate should be called before assignments to _M_impl,</span>
+<span class="ln-inline"> 873</span>  	      <span class="tok-com">// to avoid call-clobbering</span>
+<span class="ln-inline"> 874</span>  
+<span class="ln-inline"> 875</span>  	      <span class="tok-kw">this</span>-&gt;_M_impl._M_start = __new_start;
+<span class="ln-inline"> 876</span>  	      <span class="tok-kw">this</span>-&gt;_M_impl._M_finish = __new_start + __size + __n;
+<span class="ln-inline"> 877</span>  	      <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage = __new_start + __len;
+<span class="ln-inline"> 878</span>  	    }
+<span class="ln-inline"> 879</span>  	}
+<span class="ln-inline"> 880</span>      }
+<span class="ln-inline"> 881</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC diagnostic pop</span>
+<span class="ln-inline"> 882</span>  
+<span class="ln-inline"> 883</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 884</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 885</span>      <span class="tok-kt">bool</span>
+<span class="ln-inline"> 886</span>      vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 887</span>      _M_shrink_to_fit()
+<span class="ln-inline"> 888</span>      {
+<span class="ln-inline"> 889</span>        <span class="tok-kw">if</span> (capacity() == size())
+<span class="ln-inline"> 890</span>  	<span class="tok-kw">return</span> <span class="tok-bl">false</span>;
+<span class="ln-inline"> 891</span>        _GLIBCXX_ASAN_ANNOTATE_REINIT;
+<span class="ln-inline"> 892</span>        <span class="tok-kw">return</span> std::__shrink_to_fit_aux&lt;vector&gt;::_S_do_it(*<span class="tok-kw">this</span>);
+<span class="ln-inline"> 893</span>      }
+<span class="ln-inline"> 894</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 895</span>  
+<span class="ln-inline"> 896</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;</pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col"> 897      template&lt;typename _InputIterator&gt;
- 898        _GLIBCXX20_CONSTEXPR
- 899        void
- 900        vector&lt;_Tp, _Alloc&gt;::
- 901        _M_range_insert(iterator __pos, _InputIterator __first,
- 902  		      _InputIterator __last, std::input_iterator_tag)
- 903        {
- 904  	if (__pos == end())
- 905  	  {
- 906  	    for (; __first != __last; ++__first)
- 907  	      insert(end(), *__first);
- 908  	  }
- 909  	else if (__first != __last)
- 910  	  {
- 911  	    vector __tmp(__first, __last, _M_get_Tp_allocator());
- 912  	    insert(__pos,
- 913  		   _GLIBCXX_MAKE_MOVE_ITERATOR(__tmp.begin()),
- 914  		   _GLIBCXX_MAKE_MOVE_ITERATOR(__tmp.end()));
- 915  	  }
- 916        }
- 917  
- 918    template&lt;typename _Tp, typename _Alloc&gt;
- 919      template&lt;typename _ForwardIterator&gt;
- 920        _GLIBCXX20_CONSTEXPR
- 921        void
- 922        vector&lt;_Tp, _Alloc&gt;::
- 923        _M_range_insert(iterator __position, _ForwardIterator __first,
- 924  		      _ForwardIterator __last, std::forward_iterator_tag)
- 925        {
- 926  	if (__first != __last)
- 927  	  {
- 928  	    const size_type __n = std::distance(__first, __last);
- 929  	    if (size_type(this-&gt;_M_impl._M_end_of_storage
- 930  			  - this-&gt;_M_impl._M_finish) &gt;= __n)
- 931  	      {
- 932  		const size_type __elems_after = end() - __position;
- 933  		pointer __old_finish(this-&gt;_M_impl._M_finish);
- 934  		if (__elems_after &gt; __n)
- 935  		  {
- 936  		    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
- 937  		    std::__uninitialized_move_a(this-&gt;_M_impl._M_finish - __n,
- 938  						this-&gt;_M_impl._M_finish,
- 939  						this-&gt;_M_impl._M_finish,
- 940  						_M_get_Tp_allocator());
- 941  		    this-&gt;_M_impl._M_finish += __n;
- 942  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
- 943  		    _GLIBCXX_MOVE_BACKWARD3(__position.base(),
- 944  					    __old_finish - __n, __old_finish);
- 945  		    std::copy(__first, __last, __position);
- 946  		  }
- 947  		else
- 948  		  {
- 949  		    _ForwardIterator __mid = __first;
- 950  		    std::advance(__mid, __elems_after);
- 951  		    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
- 952  		    std::__uninitialized_copy_a(__mid, __last,
- 953  						this-&gt;_M_impl._M_finish,
- 954  						_M_get_Tp_allocator());
- 955  		    this-&gt;_M_impl._M_finish += __n - __elems_after;
- 956  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__n - __elems_after);
- 957  		    std::__uninitialized_move_a(__position.base(),
- 958  						__old_finish,
- 959  						this-&gt;_M_impl._M_finish,
- 960  						_M_get_Tp_allocator());</pre></td>
-        <td><pre class="code-col"> 961  		    this-&gt;_M_impl._M_finish += __elems_after;
- 962  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__elems_after);
- 963  		    std::copy(__first, __mid, __position);
- 964  		  }
- 965  	      }
- 966  	    else
- 967  	      {
- 968  		// Make local copies of these members because the compiler
- 969  		// thinks the allocator can alter them if &#x27;this&#x27; is globally
- 970  		// reachable.
- 971  		pointer __old_start = this-&gt;_M_impl._M_start;
- 972  		pointer __old_finish = this-&gt;_M_impl._M_finish;
- 973  
- 974  		const size_type __ask =
- 975  		  _M_check_len(__n, &quot;vector::_M_range_insert&quot;);
- 976  #if __cplusplus &lt; 201103L
- 977  		if (__ask &lt; (__n + (__old_finish - __old_start)))
- 978  		  __builtin_unreachable();
- 979  #endif
- 980  
- 981  		_Alloc_result __r = this-&gt;_M_allocate_at_least(__ask);
- 982  		const size_type __got = __r.__count;
- 983  		pointer __new_start(__r.__ptr);
- 984  		pointer __new_finish(__new_start);
- 985  		__try
- 986  		  {
- 987  		    __new_finish
- 988  		      = std::__uninitialized_move_if_noexcept_a
- 989  		      (__old_start, __position.base(),
- 990  		       __new_start, _M_get_Tp_allocator());
- 991  		    __new_finish
- 992  		      = std::__uninitialized_copy_a(__first, __last,
- 993  						    __new_finish,
- 994  						    _M_get_Tp_allocator());
- 995  		    __new_finish
- 996  		      = std::__uninitialized_move_if_noexcept_a
- 997  		      (__position.base(), __old_finish,
- 998  		       __new_finish, _M_get_Tp_allocator());
- 999  		  }
-1000  		__catch(...)
-1001  		  {
-1002  		    std::_Destroy(__new_start, __new_finish,
-1003  				  _M_get_Tp_allocator());
-1004  		    _M_deallocate(__new_start, __got);
-1005  		    __throw_exception_again;
-1006  		  }
-1007  		std::_Destroy(__old_start, __old_finish,
-1008  			      _M_get_Tp_allocator());
-1009  		_M_replace_storage(__new_start, __new_finish, __got);
-1010  	      }
-1011  	  }
-1012        }
-1013  
-1014  #if __glibcxx_containers_ranges // C++ &gt;= 23
-1015    template&lt;typename _Tp, typename _Alloc&gt;
-1016      template&lt;__detail::__container_compatible_range&lt;_Tp&gt; _Rg&gt;
-1017        constexpr auto
-1018        vector&lt;_Tp, _Alloc&gt;::
-1019        insert_range(const_iterator __pos, _Rg&amp;&amp; __rg)
-1020        -&gt; iterator
-1021        {
-1022  	if (__pos == cend())
-1023  	  {
-1024  	    const auto __ins_idx = size();</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 897</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_InputIterator</span>&gt;
+<span class="ln-inline"> 898</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 899</span>        <span class="tok-kt">void</span>
+<span class="ln-inline"> 900</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 901</span>        _M_range_insert(iterator __pos, _InputIterator __first,
+<span class="ln-inline"> 902</span>  		      _InputIterator __last, std::input_iterator_tag)
+<span class="ln-inline"> 903</span>        {
+<span class="ln-inline"> 904</span>  	<span class="tok-kw">if</span> (__pos == end())
+<span class="ln-inline"> 905</span>  	  {
+<span class="ln-inline"> 906</span>  	    <span class="tok-kw">for</span> (; __first != __last; ++__first)
+<span class="ln-inline"> 907</span>  	      insert(end(), *__first);
+<span class="ln-inline"> 908</span>  	  }
+<span class="ln-inline"> 909</span>  	<span class="tok-kw">else</span> <span class="tok-kw">if</span> (__first != __last)
+<span class="ln-inline"> 910</span>  	  {
+<span class="ln-inline"> 911</span>  	    vector <span class="tok-fn">__tmp</span>(__first, __last, _M_get_Tp_allocator());
+<span class="ln-inline"> 912</span>  	    insert(__pos,
+<span class="ln-inline"> 913</span>  		   _GLIBCXX_MAKE_MOVE_ITERATOR(__tmp.begin()),
+<span class="ln-inline"> 914</span>  		   _GLIBCXX_MAKE_MOVE_ITERATOR(__tmp.end()));
+<span class="ln-inline"> 915</span>  	  }
+<span class="ln-inline"> 916</span>        }
+<span class="ln-inline"> 917</span>  
+<span class="ln-inline"> 918</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline"> 919</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_ForwardIterator</span>&gt;
+<span class="ln-inline"> 920</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline"> 921</span>        <span class="tok-kt">void</span>
+<span class="ln-inline"> 922</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline"> 923</span>        _M_range_insert(iterator __position, _ForwardIterator __first,
+<span class="ln-inline"> 924</span>  		      _ForwardIterator __last, std::forward_iterator_tag)
+<span class="ln-inline"> 925</span>        {
+<span class="ln-inline"> 926</span>  	<span class="tok-kw">if</span> (__first != __last)
+<span class="ln-inline"> 927</span>  	  {
+<span class="ln-inline"> 928</span>  	    <span class="tok-kw">const</span> size_type __n = std::distance(__first, __last);
+<span class="ln-inline"> 929</span>  	    <span class="tok-kw">if</span> (size_type(<span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage
+<span class="ln-inline"> 930</span>  			  - <span class="tok-kw">this</span>-&gt;_M_impl._M_finish) &gt;= __n)
+<span class="ln-inline"> 931</span>  	      {
+<span class="ln-inline"> 932</span>  		<span class="tok-kw">const</span> size_type __elems_after = end() - __position;
+<span class="ln-inline"> 933</span>  		pointer <span class="tok-fn">__old_finish</span>(<span class="tok-kw">this</span>-&gt;_M_impl._M_finish);
+<span class="ln-inline"> 934</span>  		<span class="tok-kw">if</span> (__elems_after &gt; __n)
+<span class="ln-inline"> 935</span>  		  {
+<span class="ln-inline"> 936</span>  		    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
+<span class="ln-inline"> 937</span>  		    std::__uninitialized_move_a(<span class="tok-kw">this</span>-&gt;_M_impl._M_finish - __n,
+<span class="ln-inline"> 938</span>  						<span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 939</span>  						<span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 940</span>  						_M_get_Tp_allocator());
+<span class="ln-inline"> 941</span>  		    <span class="tok-kw">this</span>-&gt;_M_impl._M_finish += __n;
+<span class="ln-inline"> 942</span>  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
+<span class="ln-inline"> 943</span>  		    _GLIBCXX_MOVE_BACKWARD3(__position.base(),
+<span class="ln-inline"> 944</span>  					    __old_finish - __n, __old_finish);
+<span class="ln-inline"> 945</span>  		    std::copy(__first, __last, __position);
+<span class="ln-inline"> 946</span>  		  }
+<span class="ln-inline"> 947</span>  		<span class="tok-kw">else</span>
+<span class="ln-inline"> 948</span>  		  {
+<span class="ln-inline"> 949</span>  		    _ForwardIterator __mid = __first;
+<span class="ln-inline"> 950</span>  		    std::advance(__mid, __elems_after);
+<span class="ln-inline"> 951</span>  		    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
+<span class="ln-inline"> 952</span>  		    std::__uninitialized_copy_a(__mid, __last,
+<span class="ln-inline"> 953</span>  						<span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 954</span>  						_M_get_Tp_allocator());
+<span class="ln-inline"> 955</span>  		    <span class="tok-kw">this</span>-&gt;_M_impl._M_finish += __n - __elems_after;
+<span class="ln-inline"> 956</span>  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__n - __elems_after);
+<span class="ln-inline"> 957</span>  		    std::__uninitialized_move_a(__position.base(),
+<span class="ln-inline"> 958</span>  						__old_finish,
+<span class="ln-inline"> 959</span>  						<span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline"> 960</span>  						_M_get_Tp_allocator());</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 961</span>  		    <span class="tok-kw">this</span>-&gt;_M_impl._M_finish += __elems_after;
+<span class="ln-inline"> 962</span>  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__elems_after);
+<span class="ln-inline"> 963</span>  		    std::copy(__first, __mid, __position);
+<span class="ln-inline"> 964</span>  		  }
+<span class="ln-inline"> 965</span>  	      }
+<span class="ln-inline"> 966</span>  	    <span class="tok-kw">else</span>
+<span class="ln-inline"> 967</span>  	      {
+<span class="ln-inline"> 968</span>  		<span class="tok-com">// Make local copies of these members because the compiler</span>
+<span class="ln-inline"> 969</span>  		<span class="tok-com">// thinks the allocator can alter them if 'this' is globally</span>
+<span class="ln-inline"> 970</span>  		<span class="tok-com">// reachable.</span>
+<span class="ln-inline"> 971</span>  		pointer __old_start = <span class="tok-kw">this</span>-&gt;_M_impl._M_start;
+<span class="ln-inline"> 972</span>  		pointer __old_finish = <span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline"> 973</span>  
+<span class="ln-inline"> 974</span>  		<span class="tok-kw">const</span> size_type __ask =
+<span class="ln-inline"> 975</span>  		  _M_check_len(__n, <span class="tok-str">"</span><span class="tok-str">vector::_M_range_insert</span><span class="tok-str">"</span>);
+<span class="ln-inline"> 976</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &lt; 201103L</span>
+<span class="ln-inline"> 977</span>  		<span class="tok-kw">if</span> (__ask &lt; (__n + (__old_finish - __old_start)))
+<span class="ln-inline"> 978</span>  		  __builtin_unreachable();
+<span class="ln-inline"> 979</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 980</span>  
+<span class="ln-inline"> 981</span>  		_Alloc_result __r = <span class="tok-kw">this</span>-&gt;_M_allocate_at_least(__ask);
+<span class="ln-inline"> 982</span>  		<span class="tok-kw">const</span> size_type __got = __r.__count;
+<span class="ln-inline"> 983</span>  		pointer <span class="tok-fn">__new_start</span>(__r.__ptr);
+<span class="ln-inline"> 984</span>  		pointer <span class="tok-fn">__new_finish</span>(__new_start);
+<span class="ln-inline"> 985</span>  		<span class="tok-kw">__try</span>
+<span class="ln-inline"> 986</span>  		  {
+<span class="ln-inline"> 987</span>  		    __new_finish
+<span class="ln-inline"> 988</span>  		      = std::__uninitialized_move_if_noexcept_a
+<span class="ln-inline"> 989</span>  		      (__old_start, __position.base(),
+<span class="ln-inline"> 990</span>  		       __new_start, _M_get_Tp_allocator());
+<span class="ln-inline"> 991</span>  		    __new_finish
+<span class="ln-inline"> 992</span>  		      = std::__uninitialized_copy_a(__first, __last,
+<span class="ln-inline"> 993</span>  						    __new_finish,
+<span class="ln-inline"> 994</span>  						    _M_get_Tp_allocator());
+<span class="ln-inline"> 995</span>  		    __new_finish
+<span class="ln-inline"> 996</span>  		      = std::__uninitialized_move_if_noexcept_a
+<span class="ln-inline"> 997</span>  		      (__position.base(), __old_finish,
+<span class="ln-inline"> 998</span>  		       __new_finish, _M_get_Tp_allocator());
+<span class="ln-inline"> 999</span>  		  }
+<span class="ln-inline">1000</span>  		__catch(...)
+<span class="ln-inline">1001</span>  		  {
+<span class="ln-inline">1002</span>  		    std::_Destroy(__new_start, __new_finish,
+<span class="ln-inline">1003</span>  				  _M_get_Tp_allocator());
+<span class="ln-inline">1004</span>  		    _M_deallocate(__new_start, __got);
+<span class="ln-inline">1005</span>  		    __throw_exception_again;
+<span class="ln-inline">1006</span>  		  }
+<span class="ln-inline">1007</span>  		std::_Destroy(__old_start, __old_finish,
+<span class="ln-inline">1008</span>  			      _M_get_Tp_allocator());
+<span class="ln-inline">1009</span>  		_M_replace_storage(__new_start, __new_finish, __got);
+<span class="ln-inline">1010</span>  	      }
+<span class="ln-inline">1011</span>  	  }
+<span class="ln-inline">1012</span>        }
+<span class="ln-inline">1013</span>  
+<span class="ln-inline">1014</span>  <span class="tok-pre">#</span><span class="tok-pre">if __glibcxx_containers_ranges </span><span class="tok-com">// C++ &gt;= 23</span>
+<span class="ln-inline">1015</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">1016</span>      <span class="tok-kw">template</span>&lt;__detail::__container_compatible_range&lt;_Tp&gt; _Rg&gt;
+<span class="ln-inline">1017</span>        <span class="tok-kw">constexpr</span> <span class="tok-kw">auto</span>
+<span class="ln-inline">1018</span>        vector&lt;_Tp, _Alloc&gt;::
+<span class="ln-inline">1019</span>        insert_range(const_iterator __pos, _Rg&amp;&amp; __rg)
+<span class="ln-inline">1020</span>        -&gt; iterator
+<span class="ln-inline">1021</span>        {
+<span class="ln-inline">1022</span>  	<span class="tok-kw">if</span> (__pos == cend())
+<span class="ln-inline">1023</span>  	  {
+<span class="ln-inline">1024</span>  	    <span class="tok-kw">const</span> <span class="tok-kw">auto</span> __ins_idx = size();</pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col">1025  	    append_range(std::forward&lt;_Rg&gt;(__rg));
-1026  	    return begin() + __ins_idx;
-1027  	  }
-1028  
-1029  	if constexpr (ranges::forward_range&lt;_Rg&gt;)
-1030  	  {
-1031  	    const auto __ins_idx = __pos - cbegin();
-1032  	    // Number of new elements to insert:
-1033  	    const auto __n = size_type(ranges::distance(__rg));
-1034  	    if (__n == 0)
-1035  	      return begin() + __ins_idx;
-1036  
-1037  	    // Start of existing elements:
-1038  	    pointer __old_start = this-&gt;_M_impl._M_start;
-1039  	    // End of existing elements:
-1040  	    pointer __old_finish = this-&gt;_M_impl._M_finish;
-1041  	    // Insertion point:
-1042  	    pointer __ins = __old_start + __ins_idx;
-1043  	    // Number of elements that can fit in unused capacity:
-1044  	    const auto __cap = this-&gt;_M_impl._M_end_of_storage - __old_finish;
-1045  	    if (__cap &gt;= __n)
-1046  	      {
-1047  		// Number of existing elements after insertion point:
-1048  		const size_type __elems_after = cend() - __pos;
-1049  		if (__elems_after &gt; __n)
-1050  		  {
-1051  		    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
-1052  		    std::__uninitialized_move_a(__old_finish - __n,
-1053  						__old_finish,
-1054  						__old_finish,
-1055  						_M_get_Tp_allocator());
-1056  		    this-&gt;_M_impl._M_finish += __n;
-1057  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
-1058  		    std::move_backward(__ins, __old_finish - __n, __old_finish);
-1059  		    ranges::copy(__rg, __ins);
-1060  		  }
-1061  		else
-1062  		  {
-1063  		    auto __first = ranges::begin(__rg);
-1064  		    const auto __last = ranges::end(__rg);
-1065  		    auto __mid = ranges::next(__first, __elems_after);
-1066  		    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
-1067  		    _Base::_M_append_range(ranges::subrange(__mid, __last));
-1068  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__n - __elems_after);
-1069  		    std::__uninitialized_move_a(__ins, __old_finish,
-1070  						this-&gt;_M_impl._M_finish,
-1071  						_M_get_Tp_allocator());
-1072  		    this-&gt;_M_impl._M_finish += __elems_after;
-1073  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__elems_after);
-1074  		    ranges::copy(__first, __mid, __ins);
-1075  		  }
-1076  	      }
-1077  	    else // Reallocate
-1078  	      {
-1079  		const size_type __ask
-1080  		  = _M_check_len(__n, &quot;vector::insert_range&quot;);
-1081  
-1082  		struct _Guard : _Guard_alloc
-1083  		{
-1084  		  // End of elements to destroy:
-1085  		  pointer _M_finish = _Guard_alloc::_M_storage;
-1086  
-1087  		  using _Guard_alloc::_Guard_alloc;
-1088  </pre></td>
-        <td><pre class="code-col">1089  		  constexpr
-1090  		  ~_Guard()
-1091  		  {
-1092  		    std::_Destroy(this-&gt;_M_storage, _M_finish,
-1093  				  this-&gt;_M_vect._M_get_Tp_allocator());
-1094  		  }
-1095  		}; // _Guard
-1096  
-1097  		// Allocate new storage:
-1098  		_Alloc_result __r = this-&gt;_M_allocate_at_least(__ask);
-1099  		const size_type __got = __r.__count;
-1100  		pointer __new_start(__r.__ptr);
-1101  		_Guard __guard(__new_start, __got, *this);
-1102  
-1103  		auto&amp; __alloc = _M_get_Tp_allocator();
-1104  
-1105  		// Populate the new storage in three steps. After each step,
-1106  		// __guard owns the new storage and any elements that have
-1107  		// been constructed there.
-1108  
-1109  		// Move elements from before insertion point to new storage:
-1110  		__guard._M_finish
-1111  		  = std::__uninitialized_move_if_noexcept_a(
-1112  		      __old_start, __ins, __new_start, __alloc);
-1113  
-1114  		// Append new elements to new storage:
-1115  		_Base::_M_append_range_to(__rg, __guard._M_finish);
-1116  
-1117  		// Move elements from after insertion point to new storage:
-1118  		__guard._M_finish
-1119  		    = std::__uninitialized_move_if_noexcept_a(
-1120  			__ins, __old_finish, __guard._M_finish, __alloc);
-1121  
-1122  		_GLIBCXX_ASAN_ANNOTATE_REINIT; // Creates _Asan::_Reinit.
-1123  
-1124  		// All elements are in the new storage, exchange ownership
-1125  		// with __guard so that it cleans up the old storage:
-1126  		this-&gt;_M_impl._M_start = __guard._M_storage;
-1127  		this-&gt;_M_impl._M_finish = __guard._M_finish;
-1128  		this-&gt;_M_impl._M_end_of_storage = __new_start + __got;
-1129  		__guard._M_storage = __old_start;
-1130  		__guard._M_finish = __old_finish;
-1131  		__guard._M_len = (__old_finish - __old_start) + __cap;
-1132  		// _Asan::_Reinit destructor marks unused capacity.
-1133  		// _Guard destructor destroys [old_start,old_finish).
-1134  		// _Guard_alloc destructor frees [old_start,old_start+got).
-1135  	      }
-1136  	    return begin() + __ins_idx;
-1137  	  }
-1138  	else
-1139  	  return insert_range(__pos, vector(from_range, std::forward&lt;_Rg&gt;(__rg),
-1140  					    _M_get_Tp_allocator()));
-1141        }
-1142  #endif // containers_ranges
-1143  
-1144    // vector&lt;bool&gt;
-1145    template&lt;typename _Alloc&gt;
-1146      _GLIBCXX20_CONSTEXPR
-1147      void
-1148      vector&lt;bool, _Alloc&gt;::
-1149      _M_reallocate(size_type __n)
-1150      {
-1151        const iterator __begin = begin(), __end = end();
-1152        if (size_type(__end - __begin) &gt; __n)</pre></td>
+        <td><pre class="code-col"><span class="ln-inline">1025</span>  	    append_range(std::forward&lt;_Rg&gt;(__rg));
+<span class="ln-inline">1026</span>  	    <span class="tok-kw">return</span> begin() + __ins_idx;
+<span class="ln-inline">1027</span>  	  }
+<span class="ln-inline">1028</span>  
+<span class="ln-inline">1029</span>  	<span class="tok-kw">if</span> <span class="tok-kw">constexpr</span> (ranges::forward_range&lt;_Rg&gt;)
+<span class="ln-inline">1030</span>  	  {
+<span class="ln-inline">1031</span>  	    <span class="tok-kw">const</span> <span class="tok-kw">auto</span> __ins_idx = __pos - cbegin();
+<span class="ln-inline">1032</span>  	    <span class="tok-com">// Number of new elements to insert:</span>
+<span class="ln-inline">1033</span>  	    <span class="tok-kw">const</span> <span class="tok-kw">auto</span> __n = size_type(ranges::distance(__rg));
+<span class="ln-inline">1034</span>  	    <span class="tok-kw">if</span> (__n == <span class="tok-num">0</span>)
+<span class="ln-inline">1035</span>  	      <span class="tok-kw">return</span> begin() + __ins_idx;
+<span class="ln-inline">1036</span>  
+<span class="ln-inline">1037</span>  	    <span class="tok-com">// Start of existing elements:</span>
+<span class="ln-inline">1038</span>  	    pointer __old_start = <span class="tok-kw">this</span>-&gt;_M_impl._M_start;
+<span class="ln-inline">1039</span>  	    <span class="tok-com">// End of existing elements:</span>
+<span class="ln-inline">1040</span>  	    pointer __old_finish = <span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline">1041</span>  	    <span class="tok-com">// Insertion point:</span>
+<span class="ln-inline">1042</span>  	    pointer __ins = __old_start + __ins_idx;
+<span class="ln-inline">1043</span>  	    <span class="tok-com">// Number of elements that can fit in unused capacity:</span>
+<span class="ln-inline">1044</span>  	    <span class="tok-kw">const</span> <span class="tok-kw">auto</span> __cap = <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage - __old_finish;
+<span class="ln-inline">1045</span>  	    <span class="tok-kw">if</span> (__cap &gt;= __n)
+<span class="ln-inline">1046</span>  	      {
+<span class="ln-inline">1047</span>  		<span class="tok-com">// Number of existing elements after insertion point:</span>
+<span class="ln-inline">1048</span>  		<span class="tok-kw">const</span> size_type __elems_after = cend() - __pos;
+<span class="ln-inline">1049</span>  		<span class="tok-kw">if</span> (__elems_after &gt; __n)
+<span class="ln-inline">1050</span>  		  {
+<span class="ln-inline">1051</span>  		    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
+<span class="ln-inline">1052</span>  		    std::__uninitialized_move_a(__old_finish - __n,
+<span class="ln-inline">1053</span>  						__old_finish,
+<span class="ln-inline">1054</span>  						__old_finish,
+<span class="ln-inline">1055</span>  						_M_get_Tp_allocator());
+<span class="ln-inline">1056</span>  		    <span class="tok-kw">this</span>-&gt;_M_impl._M_finish += __n;
+<span class="ln-inline">1057</span>  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__n);
+<span class="ln-inline">1058</span>  		    std::move_backward(__ins, __old_finish - __n, __old_finish);
+<span class="ln-inline">1059</span>  		    ranges::copy(__rg, __ins);
+<span class="ln-inline">1060</span>  		  }
+<span class="ln-inline">1061</span>  		<span class="tok-kw">else</span>
+<span class="ln-inline">1062</span>  		  {
+<span class="ln-inline">1063</span>  		    <span class="tok-kw">auto</span> __first = ranges::begin(__rg);
+<span class="ln-inline">1064</span>  		    <span class="tok-kw">const</span> <span class="tok-kw">auto</span> __last = ranges::end(__rg);
+<span class="ln-inline">1065</span>  		    <span class="tok-kw">auto</span> __mid = ranges::next(__first, __elems_after);
+<span class="ln-inline">1066</span>  		    _GLIBCXX_ASAN_ANNOTATE_GROW(__n);
+<span class="ln-inline">1067</span>  		    _Base::_M_append_range(ranges::subrange(__mid, __last));
+<span class="ln-inline">1068</span>  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__n - __elems_after);
+<span class="ln-inline">1069</span>  		    std::__uninitialized_move_a(__ins, __old_finish,
+<span class="ln-inline">1070</span>  						<span class="tok-kw">this</span>-&gt;_M_impl._M_finish,
+<span class="ln-inline">1071</span>  						_M_get_Tp_allocator());
+<span class="ln-inline">1072</span>  		    <span class="tok-kw">this</span>-&gt;_M_impl._M_finish += __elems_after;
+<span class="ln-inline">1073</span>  		    _GLIBCXX_ASAN_ANNOTATE_GREW(__elems_after);
+<span class="ln-inline">1074</span>  		    ranges::copy(__first, __mid, __ins);
+<span class="ln-inline">1075</span>  		  }
+<span class="ln-inline">1076</span>  	      }
+<span class="ln-inline">1077</span>  	    <span class="tok-kw">else</span> <span class="tok-com">// Reallocate</span>
+<span class="ln-inline">1078</span>  	      {
+<span class="ln-inline">1079</span>  		<span class="tok-kw">const</span> size_type __ask
+<span class="ln-inline">1080</span>  		  = _M_check_len(__n, <span class="tok-str">"</span><span class="tok-str">vector::insert_range</span><span class="tok-str">"</span>);
+<span class="ln-inline">1081</span>  
+<span class="ln-inline">1082</span>  		<span class="tok-kw">struct</span> <span class="tok-cls">_Guard</span> : _Guard_alloc
+<span class="ln-inline">1083</span>  		{
+<span class="ln-inline">1084</span>  		  <span class="tok-com">// End of elements to destroy:</span>
+<span class="ln-inline">1085</span>  		  pointer _M_finish = _Guard_alloc::_M_storage;
+<span class="ln-inline">1086</span>  
+<span class="ln-inline">1087</span>  		  <span class="tok-kw">using</span> _Guard_alloc::_Guard_alloc;
+<span class="ln-inline">1088</span>  </pre></td>
+        <td><pre class="code-col"><span class="ln-inline">1089</span>  		  <span class="tok-kw">constexpr</span>
+<span class="ln-inline">1090</span>  		  ~_Guard()
+<span class="ln-inline">1091</span>  		  {
+<span class="ln-inline">1092</span>  		    std::_Destroy(<span class="tok-kw">this</span>-&gt;_M_storage, _M_finish,
+<span class="ln-inline">1093</span>  				  <span class="tok-kw">this</span>-&gt;_M_vect._M_get_Tp_allocator());
+<span class="ln-inline">1094</span>  		  }
+<span class="ln-inline">1095</span>  		}; <span class="tok-com">// _Guard</span>
+<span class="ln-inline">1096</span>  
+<span class="ln-inline">1097</span>  		<span class="tok-com">// Allocate new storage:</span>
+<span class="ln-inline">1098</span>  		_Alloc_result __r = <span class="tok-kw">this</span>-&gt;_M_allocate_at_least(__ask);
+<span class="ln-inline">1099</span>  		<span class="tok-kw">const</span> size_type __got = __r.__count;
+<span class="ln-inline">1100</span>  		pointer <span class="tok-fn">__new_start</span>(__r.__ptr);
+<span class="ln-inline">1101</span>  		_Guard <span class="tok-fn">__guard</span>(__new_start, __got, *<span class="tok-kw">this</span>);
+<span class="ln-inline">1102</span>  
+<span class="ln-inline">1103</span>  		<span class="tok-kw">auto</span>&amp; __alloc = _M_get_Tp_allocator();
+<span class="ln-inline">1104</span>  
+<span class="ln-inline">1105</span>  		<span class="tok-com">// Populate the new storage in three steps. After each step,</span>
+<span class="ln-inline">1106</span>  		<span class="tok-com">// __guard owns the new storage and any elements that have</span>
+<span class="ln-inline">1107</span>  		<span class="tok-com">// been constructed there.</span>
+<span class="ln-inline">1108</span>  
+<span class="ln-inline">1109</span>  		<span class="tok-com">// Move elements from before insertion point to new storage:</span>
+<span class="ln-inline">1110</span>  		__guard._M_finish
+<span class="ln-inline">1111</span>  		  = std::__uninitialized_move_if_noexcept_a(
+<span class="ln-inline">1112</span>  		      __old_start, __ins, __new_start, __alloc);
+<span class="ln-inline">1113</span>  
+<span class="ln-inline">1114</span>  		<span class="tok-com">// Append new elements to new storage:</span>
+<span class="ln-inline">1115</span>  		_Base::_M_append_range_to(__rg, __guard._M_finish);
+<span class="ln-inline">1116</span>  
+<span class="ln-inline">1117</span>  		<span class="tok-com">// Move elements from after insertion point to new storage:</span>
+<span class="ln-inline">1118</span>  		__guard._M_finish
+<span class="ln-inline">1119</span>  		    = std::__uninitialized_move_if_noexcept_a(
+<span class="ln-inline">1120</span>  			__ins, __old_finish, __guard._M_finish, __alloc);
+<span class="ln-inline">1121</span>  
+<span class="ln-inline">1122</span>  		_GLIBCXX_ASAN_ANNOTATE_REINIT; <span class="tok-com">// Creates _Asan::_Reinit.</span>
+<span class="ln-inline">1123</span>  
+<span class="ln-inline">1124</span>  		<span class="tok-com">// All elements are in the new storage, exchange ownership</span>
+<span class="ln-inline">1125</span>  		<span class="tok-com">// with __guard so that it cleans up the old storage:</span>
+<span class="ln-inline">1126</span>  		<span class="tok-kw">this</span>-&gt;_M_impl._M_start = __guard._M_storage;
+<span class="ln-inline">1127</span>  		<span class="tok-kw">this</span>-&gt;_M_impl._M_finish = __guard._M_finish;
+<span class="ln-inline">1128</span>  		<span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage = __new_start + __got;
+<span class="ln-inline">1129</span>  		__guard._M_storage = __old_start;
+<span class="ln-inline">1130</span>  		__guard._M_finish = __old_finish;
+<span class="ln-inline">1131</span>  		__guard._M_len = (__old_finish - __old_start) + __cap;
+<span class="ln-inline">1132</span>  		<span class="tok-com">// _Asan::_Reinit destructor marks unused capacity.</span>
+<span class="ln-inline">1133</span>  		<span class="tok-com">// _Guard destructor destroys [old_start,old_finish).</span>
+<span class="ln-inline">1134</span>  		<span class="tok-com">// _Guard_alloc destructor frees [old_start,old_start+got).</span>
+<span class="ln-inline">1135</span>  	      }
+<span class="ln-inline">1136</span>  	    <span class="tok-kw">return</span> begin() + __ins_idx;
+<span class="ln-inline">1137</span>  	  }
+<span class="ln-inline">1138</span>  	<span class="tok-kw">else</span>
+<span class="ln-inline">1139</span>  	  <span class="tok-kw">return</span> insert_range(__pos, vector(from_range, std::forward&lt;_Rg&gt;(__rg),
+<span class="ln-inline">1140</span>  					    _M_get_Tp_allocator()));
+<span class="ln-inline">1141</span>        }
+<span class="ln-inline">1142</span>  <span class="tok-pre">#</span><span class="tok-pre">endif </span><span class="tok-com">// containers_ranges</span>
+<span class="ln-inline">1143</span>  
+<span class="ln-inline">1144</span>    <span class="tok-com">// vector&lt;bool&gt;</span>
+<span class="ln-inline">1145</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">1146</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline">1147</span>      <span class="tok-kt">void</span>
+<span class="ln-inline">1148</span>      vector&lt;<span class="tok-kt">bool</span>, _Alloc&gt;::
+<span class="ln-inline">1149</span>      _M_reallocate(size_type __n)
+<span class="ln-inline">1150</span>      {
+<span class="ln-inline">1151</span>        <span class="tok-kw">const</span> iterator __begin = begin(), __end = end();
+<span class="ln-inline">1152</span>        <span class="tok-kw">if</span> (size_type(__end - __begin) &gt; __n)</pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col">1153  	__builtin_unreachable();
-1154        _Bit_pointer __q = this-&gt;_M_allocate(__n);
-1155        iterator __start(std::__addressof(*__q), 0);
-1156        iterator __finish(_M_copy_aligned(__begin, __end, __start));
-1157        this-&gt;_M_deallocate();
-1158        this-&gt;_M_impl._M_start = __start;
-1159        this-&gt;_M_impl._M_finish = __finish;
-1160        this-&gt;_M_impl._M_end_of_storage = __q + _S_nword(__n);
-1161      }
-1162  
-1163    template&lt;typename _Alloc&gt;
-1164      _GLIBCXX20_CONSTEXPR
-1165      void
-1166      vector&lt;bool, _Alloc&gt;::
-1167      _M_fill_insert(iterator __position, size_type __n, bool __x)
-1168      {
-1169        if (__n == 0)
-1170  	return;
-1171        if (capacity() - size() &gt;= __n)
-1172  	{
-1173  	  std::copy_backward(__position, end(),
-1174  			     this-&gt;_M_impl._M_finish + difference_type(__n));
-1175  	  std::fill(__position, __position + difference_type(__n), __x);
-1176  	  this-&gt;_M_impl._M_finish += difference_type(__n);
-1177  	}
-1178        else
-1179  	{
-1180  	  const size_type __len = 
-1181  	    _M_check_len(__n, &quot;vector&lt;bool&gt;::_M_fill_insert&quot;);
-1182  	  iterator __begin = begin(), __end = end();
-1183  	  _Bit_pointer __q = this-&gt;_M_allocate(__len);
-1184  	  iterator __start(std::__addressof(*__q), 0);
-1185  	  iterator __i = _M_copy_aligned(__begin, __position, __start);
-1186  	  std::fill(__i, __i + difference_type(__n), __x);
-1187  	  iterator __finish = std::copy(__position, __end,
-1188  					__i + difference_type(__n));
-1189  	  this-&gt;_M_deallocate();
-1190  	  this-&gt;_M_impl._M_end_of_storage = __q + _S_nword(__len);
-1191  	  this-&gt;_M_impl._M_start = __start;
-1192  	  this-&gt;_M_impl._M_finish = __finish;
-1193  	}
-1194      }
-1195  
-1196    template&lt;typename _Alloc&gt;
-1197      template&lt;typename _ForwardIterator&gt;
-1198        _GLIBCXX20_CONSTEXPR
-1199        void
-1200        vector&lt;bool, _Alloc&gt;::
-1201        _M_insert_range(iterator __position, _ForwardIterator __first, 
-1202  		      _ForwardIterator __last, std::forward_iterator_tag)
-1203        {
-1204  	if (__first != __last)
-1205  	  {
-1206  	    size_type __n = std::distance(__first, __last);
-1207  	    if (capacity() - size() &gt;= __n)
-1208  	      {
-1209  		std::copy_backward(__position, end(),
-1210  				   this-&gt;_M_impl._M_finish
-1211  				   + difference_type(__n));
-1212  		std::copy(__first, __last, __position);
-1213  		this-&gt;_M_impl._M_finish += difference_type(__n);
-1214  	      }
-1215  	    else
-1216  	      {</pre></td>
-        <td><pre class="code-col">1217  		const size_type __len =
-1218  		  _M_check_len(__n, &quot;vector&lt;bool&gt;::_M_insert_range&quot;);
-1219  		const iterator __begin = begin(), __end = end();
-1220  		_Bit_pointer __q = this-&gt;_M_allocate(__len);
-1221  		iterator __start(std::__addressof(*__q), 0);
-1222  		iterator __i = _M_copy_aligned(__begin, __position, __start);
-1223  		__i = std::copy(__first, __last, __i);
-1224  		iterator __finish = std::copy(__position, __end, __i);
-1225  		this-&gt;_M_deallocate();
-1226  		this-&gt;_M_impl._M_end_of_storage = __q + _S_nword(__len);
-1227  		this-&gt;_M_impl._M_start = __start;
-1228  		this-&gt;_M_impl._M_finish = __finish;
-1229  	      }
-1230  	  }
-1231        }
-1232  
-1233    template&lt;typename _Alloc&gt;
-1234      _GLIBCXX20_CONSTEXPR
-1235      void
-1236      vector&lt;bool, _Alloc&gt;::
-1237      _M_insert_aux(iterator __position, bool __x)
-1238      {
-1239        if (this-&gt;_M_impl._M_finish._M_p != this-&gt;_M_impl._M_end_addr())
-1240  	{
-1241  	  std::copy_backward(__position, this-&gt;_M_impl._M_finish, 
-1242  			     this-&gt;_M_impl._M_finish + 1);
-1243  	  *__position = __x;
-1244  	  ++this-&gt;_M_impl._M_finish;
-1245  	}
-1246        else
-1247  	{
-1248  	  const size_type __len =
-1249  	    _M_check_len(size_type(1), &quot;vector&lt;bool&gt;::_M_insert_aux&quot;);
-1250  	  _Bit_pointer __q = this-&gt;_M_allocate(__len);
-1251  	  iterator __start(std::__addressof(*__q), 0);
-1252  	  iterator __i = _M_copy_aligned(begin(), __position, __start);
-1253  	  *__i++ = __x;
-1254  	  iterator __finish = std::copy(__position, end(), __i);
-1255  	  this-&gt;_M_deallocate();
-1256  	  this-&gt;_M_impl._M_end_of_storage = __q + _S_nword(__len);
-1257  	  this-&gt;_M_impl._M_start = __start;
-1258  	  this-&gt;_M_impl._M_finish = __finish;
-1259  	}
-1260      }
-1261  
-1262    template&lt;typename _Alloc&gt;
-1263      _GLIBCXX20_CONSTEXPR
-1264      typename vector&lt;bool, _Alloc&gt;::iterator
-1265      vector&lt;bool, _Alloc&gt;::
-1266      _M_erase(iterator __position)
-1267      {
-1268        if (__position + 1 != end())
-1269          std::copy(__position + 1, end(), __position);
-1270        --this-&gt;_M_impl._M_finish;
-1271        return __position;
-1272      }
-1273  
-1274    template&lt;typename _Alloc&gt;
-1275      _GLIBCXX20_CONSTEXPR
-1276      typename vector&lt;bool, _Alloc&gt;::iterator
-1277      vector&lt;bool, _Alloc&gt;::
-1278      _M_erase(iterator __first, iterator __last)
-1279      {
-1280        if (__first != __last)</pre></td>
+        <td><pre class="code-col"><span class="ln-inline">1153</span>  	__builtin_unreachable();
+<span class="ln-inline">1154</span>        _Bit_pointer __q = <span class="tok-kw">this</span>-&gt;_M_allocate(__n);
+<span class="ln-inline">1155</span>        iterator <span class="tok-fn">__start</span>(std::__addressof(*__q), <span class="tok-num">0</span>);
+<span class="ln-inline">1156</span>        iterator <span class="tok-fn">__finish</span>(_M_copy_aligned(__begin, __end, __start));
+<span class="ln-inline">1157</span>        <span class="tok-kw">this</span>-&gt;_M_deallocate();
+<span class="ln-inline">1158</span>        <span class="tok-kw">this</span>-&gt;_M_impl._M_start = __start;
+<span class="ln-inline">1159</span>        <span class="tok-kw">this</span>-&gt;_M_impl._M_finish = __finish;
+<span class="ln-inline">1160</span>        <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage = __q + _S_nword(__n);
+<span class="ln-inline">1161</span>      }
+<span class="ln-inline">1162</span>  
+<span class="ln-inline">1163</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">1164</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline">1165</span>      <span class="tok-kt">void</span>
+<span class="ln-inline">1166</span>      vector&lt;<span class="tok-kt">bool</span>, _Alloc&gt;::
+<span class="ln-inline">1167</span>      _M_fill_insert(iterator __position, size_type __n, <span class="tok-kt">bool</span> __x)
+<span class="ln-inline">1168</span>      {
+<span class="ln-inline">1169</span>        <span class="tok-kw">if</span> (__n == <span class="tok-num">0</span>)
+<span class="ln-inline">1170</span>  	<span class="tok-kw">return</span>;
+<span class="ln-inline">1171</span>        <span class="tok-kw">if</span> (capacity() - size() &gt;= __n)
+<span class="ln-inline">1172</span>  	{
+<span class="ln-inline">1173</span>  	  std::copy_backward(__position, end(),
+<span class="ln-inline">1174</span>  			     <span class="tok-kw">this</span>-&gt;_M_impl._M_finish + difference_type(__n));
+<span class="ln-inline">1175</span>  	  std::fill(__position, __position + difference_type(__n), __x);
+<span class="ln-inline">1176</span>  	  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish += difference_type(__n);
+<span class="ln-inline">1177</span>  	}
+<span class="ln-inline">1178</span>        <span class="tok-kw">else</span>
+<span class="ln-inline">1179</span>  	{
+<span class="ln-inline">1180</span>  	  <span class="tok-kw">const</span> size_type __len = 
+<span class="ln-inline">1181</span>  	    _M_check_len(__n, <span class="tok-str">"</span><span class="tok-str">vector&lt;bool&gt;::_M_fill_insert</span><span class="tok-str">"</span>);
+<span class="ln-inline">1182</span>  	  iterator __begin = begin(), __end = end();
+<span class="ln-inline">1183</span>  	  _Bit_pointer __q = <span class="tok-kw">this</span>-&gt;_M_allocate(__len);
+<span class="ln-inline">1184</span>  	  iterator <span class="tok-fn">__start</span>(std::__addressof(*__q), <span class="tok-num">0</span>);
+<span class="ln-inline">1185</span>  	  iterator __i = _M_copy_aligned(__begin, __position, __start);
+<span class="ln-inline">1186</span>  	  std::fill(__i, __i + difference_type(__n), __x);
+<span class="ln-inline">1187</span>  	  iterator __finish = std::copy(__position, __end,
+<span class="ln-inline">1188</span>  					__i + difference_type(__n));
+<span class="ln-inline">1189</span>  	  <span class="tok-kw">this</span>-&gt;_M_deallocate();
+<span class="ln-inline">1190</span>  	  <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage = __q + _S_nword(__len);
+<span class="ln-inline">1191</span>  	  <span class="tok-kw">this</span>-&gt;_M_impl._M_start = __start;
+<span class="ln-inline">1192</span>  	  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish = __finish;
+<span class="ln-inline">1193</span>  	}
+<span class="ln-inline">1194</span>      }
+<span class="ln-inline">1195</span>  
+<span class="ln-inline">1196</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">1197</span>      <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_ForwardIterator</span>&gt;
+<span class="ln-inline">1198</span>        _GLIBCXX20_CONSTEXPR
+<span class="ln-inline">1199</span>        <span class="tok-kt">void</span>
+<span class="ln-inline">1200</span>        vector&lt;<span class="tok-kt">bool</span>, _Alloc&gt;::
+<span class="ln-inline">1201</span>        _M_insert_range(iterator __position, _ForwardIterator __first, 
+<span class="ln-inline">1202</span>  		      _ForwardIterator __last, std::forward_iterator_tag)
+<span class="ln-inline">1203</span>        {
+<span class="ln-inline">1204</span>  	<span class="tok-kw">if</span> (__first != __last)
+<span class="ln-inline">1205</span>  	  {
+<span class="ln-inline">1206</span>  	    size_type __n = std::distance(__first, __last);
+<span class="ln-inline">1207</span>  	    <span class="tok-kw">if</span> (capacity() - size() &gt;= __n)
+<span class="ln-inline">1208</span>  	      {
+<span class="ln-inline">1209</span>  		std::copy_backward(__position, end(),
+<span class="ln-inline">1210</span>  				   <span class="tok-kw">this</span>-&gt;_M_impl._M_finish
+<span class="ln-inline">1211</span>  				   + difference_type(__n));
+<span class="ln-inline">1212</span>  		std::copy(__first, __last, __position);
+<span class="ln-inline">1213</span>  		<span class="tok-kw">this</span>-&gt;_M_impl._M_finish += difference_type(__n);
+<span class="ln-inline">1214</span>  	      }
+<span class="ln-inline">1215</span>  	    <span class="tok-kw">else</span>
+<span class="ln-inline">1216</span>  	      {</pre></td>
+        <td><pre class="code-col"><span class="ln-inline">1217</span>  		<span class="tok-kw">const</span> size_type __len =
+<span class="ln-inline">1218</span>  		  _M_check_len(__n, <span class="tok-str">"</span><span class="tok-str">vector&lt;bool&gt;::_M_insert_range</span><span class="tok-str">"</span>);
+<span class="ln-inline">1219</span>  		<span class="tok-kw">const</span> iterator __begin = begin(), __end = end();
+<span class="ln-inline">1220</span>  		_Bit_pointer __q = <span class="tok-kw">this</span>-&gt;_M_allocate(__len);
+<span class="ln-inline">1221</span>  		iterator <span class="tok-fn">__start</span>(std::__addressof(*__q), <span class="tok-num">0</span>);
+<span class="ln-inline">1222</span>  		iterator __i = _M_copy_aligned(__begin, __position, __start);
+<span class="ln-inline">1223</span>  		__i = std::copy(__first, __last, __i);
+<span class="ln-inline">1224</span>  		iterator __finish = std::copy(__position, __end, __i);
+<span class="ln-inline">1225</span>  		<span class="tok-kw">this</span>-&gt;_M_deallocate();
+<span class="ln-inline">1226</span>  		<span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage = __q + _S_nword(__len);
+<span class="ln-inline">1227</span>  		<span class="tok-kw">this</span>-&gt;_M_impl._M_start = __start;
+<span class="ln-inline">1228</span>  		<span class="tok-kw">this</span>-&gt;_M_impl._M_finish = __finish;
+<span class="ln-inline">1229</span>  	      }
+<span class="ln-inline">1230</span>  	  }
+<span class="ln-inline">1231</span>        }
+<span class="ln-inline">1232</span>  
+<span class="ln-inline">1233</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">1234</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline">1235</span>      <span class="tok-kt">void</span>
+<span class="ln-inline">1236</span>      vector&lt;<span class="tok-kt">bool</span>, _Alloc&gt;::
+<span class="ln-inline">1237</span>      _M_insert_aux(iterator __position, <span class="tok-kt">bool</span> __x)
+<span class="ln-inline">1238</span>      {
+<span class="ln-inline">1239</span>        <span class="tok-kw">if</span> (<span class="tok-kw">this</span>-&gt;_M_impl._M_finish._M_p != <span class="tok-kw">this</span>-&gt;_M_impl._M_end_addr())
+<span class="ln-inline">1240</span>  	{
+<span class="ln-inline">1241</span>  	  std::copy_backward(__position, <span class="tok-kw">this</span>-&gt;_M_impl._M_finish, 
+<span class="ln-inline">1242</span>  			     <span class="tok-kw">this</span>-&gt;_M_impl._M_finish + <span class="tok-num">1</span>);
+<span class="ln-inline">1243</span>  	  *__position = __x;
+<span class="ln-inline">1244</span>  	  ++<span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline">1245</span>  	}
+<span class="ln-inline">1246</span>        <span class="tok-kw">else</span>
+<span class="ln-inline">1247</span>  	{
+<span class="ln-inline">1248</span>  	  <span class="tok-kw">const</span> size_type __len =
+<span class="ln-inline">1249</span>  	    _M_check_len(size_type(<span class="tok-num">1</span>), <span class="tok-str">"</span><span class="tok-str">vector&lt;bool&gt;::_M_insert_aux</span><span class="tok-str">"</span>);
+<span class="ln-inline">1250</span>  	  _Bit_pointer __q = <span class="tok-kw">this</span>-&gt;_M_allocate(__len);
+<span class="ln-inline">1251</span>  	  iterator <span class="tok-fn">__start</span>(std::__addressof(*__q), <span class="tok-num">0</span>);
+<span class="ln-inline">1252</span>  	  iterator __i = _M_copy_aligned(begin(), __position, __start);
+<span class="ln-inline">1253</span>  	  *__i++ = __x;
+<span class="ln-inline">1254</span>  	  iterator __finish = std::copy(__position, end(), __i);
+<span class="ln-inline">1255</span>  	  <span class="tok-kw">this</span>-&gt;_M_deallocate();
+<span class="ln-inline">1256</span>  	  <span class="tok-kw">this</span>-&gt;_M_impl._M_end_of_storage = __q + _S_nword(__len);
+<span class="ln-inline">1257</span>  	  <span class="tok-kw">this</span>-&gt;_M_impl._M_start = __start;
+<span class="ln-inline">1258</span>  	  <span class="tok-kw">this</span>-&gt;_M_impl._M_finish = __finish;
+<span class="ln-inline">1259</span>  	}
+<span class="ln-inline">1260</span>      }
+<span class="ln-inline">1261</span>  
+<span class="ln-inline">1262</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">1263</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline">1264</span>      <span class="tok-kw">typename</span> <span class="tok-cls">vector</span>&lt;<span class="tok-kt">bool</span>, _Alloc&gt;::iterator
+<span class="ln-inline">1265</span>      vector&lt;<span class="tok-kt">bool</span>, _Alloc&gt;::
+<span class="ln-inline">1266</span>      _M_erase(iterator __position)
+<span class="ln-inline">1267</span>      {
+<span class="ln-inline">1268</span>        <span class="tok-kw">if</span> (__position + <span class="tok-num">1</span> != end())
+<span class="ln-inline">1269</span>          std::copy(__position + <span class="tok-num">1</span>, end(), __position);
+<span class="ln-inline">1270</span>        --<span class="tok-kw">this</span>-&gt;_M_impl._M_finish;
+<span class="ln-inline">1271</span>        <span class="tok-kw">return</span> __position;
+<span class="ln-inline">1272</span>      }
+<span class="ln-inline">1273</span>  
+<span class="ln-inline">1274</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">1275</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline">1276</span>      <span class="tok-kw">typename</span> <span class="tok-cls">vector</span>&lt;<span class="tok-kt">bool</span>, _Alloc&gt;::iterator
+<span class="ln-inline">1277</span>      vector&lt;<span class="tok-kt">bool</span>, _Alloc&gt;::
+<span class="ln-inline">1278</span>      _M_erase(iterator __first, iterator __last)
+<span class="ln-inline">1279</span>      {
+<span class="ln-inline">1280</span>        <span class="tok-kw">if</span> (__first != __last)</pre></td>
       </tr></table>
     </section>
     <section class="code-page last">
       <table class="code-grid"><tr>
-        <td><pre class="code-col">1281  	_M_erase_at_end(std::copy(__last, end(), __first));
-1282        return __first;
-1283      }
-1284  
-1285  #if __cplusplus &gt;= 201103L
-1286    template&lt;typename _Alloc&gt;
-1287      _GLIBCXX20_CONSTEXPR
-1288      bool
-1289      vector&lt;bool, _Alloc&gt;::
-1290      _M_shrink_to_fit()
-1291      {
-1292        if (capacity() - size() &lt; int(_S_word_bit))
-1293  	return false;
-1294        __try
-1295  	{
-1296  	  if (size_type __n = size())
-1297  	    _M_reallocate(__n);
-1298  	  else
-1299  	    {
-1300  	      this-&gt;_M_deallocate();
-1301  	      this-&gt;_M_impl._M_reset();
-1302  	    }
-1303  	  return true;
-1304  	}
-1305        __catch(...)
-1306  	{ return false; }
-1307      }
-1308  #endif
-1309  
-1310  _GLIBCXX_END_NAMESPACE_CONTAINER
-1311  _GLIBCXX_END_NAMESPACE_VERSION
-1312  } // namespace std
-1313  
-1314  #if __cplusplus &gt;= 201103L
-1315  
-1316  namespace std _GLIBCXX_VISIBILITY(default)
-1317  {
-1318  _GLIBCXX_BEGIN_NAMESPACE_VERSION
-1319  
-1320    template&lt;typename _Alloc&gt;
-1321      size_t
-1322      hash&lt;_GLIBCXX_STD_C::vector&lt;bool, _Alloc&gt;&gt;::
-1323      operator()(const _GLIBCXX_STD_C::vector&lt;bool, _Alloc&gt;&amp; __b) const noexcept
-1324      {
-1325        size_t __hash = 0;
-1326        const size_t __words = __b.size() / _S_word_bit;
-1327        if (__words)
-1328  	{
-1329  	  const size_t __clength = __words * sizeof(_Bit_type);
-1330  	  __hash = std::_Hash_impl::hash(__b._M_impl._M_start._M_p, __clength);
-1331  	}
-1332  
-1333        const size_t __extrabits = __b.size() % _S_word_bit;
-1334        if (__extrabits)
-1335  	{
-1336  	  _Bit_type __hiword = *__b._M_impl._M_finish._M_p;
-1337  	  __hiword &amp;= ~((~static_cast&lt;_Bit_type&gt;(0)) &lt;&lt; __extrabits);
-1338  
-1339  	  const size_t __clength
-1340  	    = (__extrabits + __CHAR_BIT__ - 1) / __CHAR_BIT__;
-1341  	  if (__words)
-1342  	    __hash = std::_Hash_impl::hash(&amp;__hiword, __clength, __hash);
-1343  	  else
-1344  	    __hash = std::_Hash_impl::hash(&amp;__hiword, __clength);</pre></td>
-        <td><pre class="code-col">1345  	}
-1346  
-1347        return __hash;
-1348      }
-1349  
-1350  _GLIBCXX_END_NAMESPACE_VERSION
-1351  } // namespace std
-1352  
-1353  #endif // C++11
-1354  
-1355  #undef _GLIBCXX_ASAN_ANNOTATE_REINIT
-1356  #undef _GLIBCXX_ASAN_ANNOTATE_GROW
-1357  #undef _GLIBCXX_ASAN_ANNOTATE_GREW
-1358  #undef _GLIBCXX_ASAN_ANNOTATE_SHRINK
-1359  
-1360  #endif /* _VECTOR_TCC */</pre></td>
+        <td><pre class="code-col"><span class="ln-inline">1281</span>  	_M_erase_at_end(std::copy(__last, end(), __first));
+<span class="ln-inline">1282</span>        <span class="tok-kw">return</span> __first;
+<span class="ln-inline">1283</span>      }
+<span class="ln-inline">1284</span>  
+<span class="ln-inline">1285</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline">1286</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">1287</span>      _GLIBCXX20_CONSTEXPR
+<span class="ln-inline">1288</span>      <span class="tok-kt">bool</span>
+<span class="ln-inline">1289</span>      vector&lt;<span class="tok-kt">bool</span>, _Alloc&gt;::
+<span class="ln-inline">1290</span>      _M_shrink_to_fit()
+<span class="ln-inline">1291</span>      {
+<span class="ln-inline">1292</span>        <span class="tok-kw">if</span> (capacity() - size() &lt; <span class="tok-kt">int</span>(_S_word_bit))
+<span class="ln-inline">1293</span>  	<span class="tok-kw">return</span> <span class="tok-bl">false</span>;
+<span class="ln-inline">1294</span>        <span class="tok-kw">__try</span>
+<span class="ln-inline">1295</span>  	{
+<span class="ln-inline">1296</span>  	  <span class="tok-kw">if</span> (size_type __n = size())
+<span class="ln-inline">1297</span>  	    _M_reallocate(__n);
+<span class="ln-inline">1298</span>  	  <span class="tok-kw">else</span>
+<span class="ln-inline">1299</span>  	    {
+<span class="ln-inline">1300</span>  	      <span class="tok-kw">this</span>-&gt;_M_deallocate();
+<span class="ln-inline">1301</span>  	      <span class="tok-kw">this</span>-&gt;_M_impl._M_reset();
+<span class="ln-inline">1302</span>  	    }
+<span class="ln-inline">1303</span>  	  <span class="tok-kw">return</span> <span class="tok-bl">true</span>;
+<span class="ln-inline">1304</span>  	}
+<span class="ln-inline">1305</span>        __catch(...)
+<span class="ln-inline">1306</span>  	{ <span class="tok-kw">return</span> <span class="tok-bl">false</span>; }
+<span class="ln-inline">1307</span>      }
+<span class="ln-inline">1308</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline">1309</span>  
+<span class="ln-inline">1310</span>  _GLIBCXX_END_NAMESPACE_CONTAINER
+<span class="ln-inline">1311</span>  _GLIBCXX_END_NAMESPACE_VERSION
+<span class="ln-inline">1312</span>  } <span class="tok-com">// namespace std</span>
+<span class="ln-inline">1313</span>  
+<span class="ln-inline">1314</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline">1315</span>  
+<span class="ln-inline">1316</span>  <span class="tok-kw">namespace</span> <span class="tok-ns">std</span> <span class="tok-ns">_GLIBCXX_VISIBILITY</span>(<span class="tok-ns">default</span>)
+<span class="ln-inline">1317</span>  {
+<span class="ln-inline">1318</span>  _GLIBCXX_BEGIN_NAMESPACE_VERSION
+<span class="ln-inline">1319</span>  
+<span class="ln-inline">1320</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Alloc</span>&gt;
+<span class="ln-inline">1321</span>      <span class="tok-kt">size_t</span>
+<span class="ln-inline">1322</span>      hash&lt;_GLIBCXX_STD_C::vector&lt;<span class="tok-kt">bool</span>, _Alloc&gt;&gt;::
+<span class="ln-inline">1323</span>      <span class="tok-kw">operator</span>()(<span class="tok-kw">const</span> _GLIBCXX_STD_C::vector&lt;<span class="tok-kt">bool</span>, _Alloc&gt;&amp; __b) <span class="tok-kw">const</span> <span class="tok-kw">noexcept</span>
+<span class="ln-inline">1324</span>      {
+<span class="ln-inline">1325</span>        <span class="tok-kt">size_t</span> __hash = <span class="tok-num">0</span>;
+<span class="ln-inline">1326</span>        <span class="tok-kw">const</span> <span class="tok-kt">size_t</span> __words = __b.size() / _S_word_bit;
+<span class="ln-inline">1327</span>        <span class="tok-kw">if</span> (__words)
+<span class="ln-inline">1328</span>  	{
+<span class="ln-inline">1329</span>  	  <span class="tok-kw">const</span> <span class="tok-kt">size_t</span> __clength = __words * <span class="tok-kw">sizeof</span>(_Bit_type);
+<span class="ln-inline">1330</span>  	  __hash = std::_Hash_impl::hash(__b._M_impl._M_start._M_p, __clength);
+<span class="ln-inline">1331</span>  	}
+<span class="ln-inline">1332</span>  
+<span class="ln-inline">1333</span>        <span class="tok-kw">const</span> <span class="tok-kt">size_t</span> __extrabits = __b.size() % _S_word_bit;
+<span class="ln-inline">1334</span>        <span class="tok-kw">if</span> (__extrabits)
+<span class="ln-inline">1335</span>  	{
+<span class="ln-inline">1336</span>  	  _Bit_type __hiword = *__b._M_impl._M_finish._M_p;
+<span class="ln-inline">1337</span>  	  __hiword &amp;= ~((~<span class="tok-kw">static_cast</span>&lt;_Bit_type&gt;(<span class="tok-num">0</span>)) &lt;&lt; __extrabits);
+<span class="ln-inline">1338</span>  
+<span class="ln-inline">1339</span>  	  <span class="tok-kw">const</span> <span class="tok-kt">size_t</span> __clength
+<span class="ln-inline">1340</span>  	    = (__extrabits + __CHAR_BIT__ - <span class="tok-num">1</span>) / __CHAR_BIT__;
+<span class="ln-inline">1341</span>  	  <span class="tok-kw">if</span> (__words)
+<span class="ln-inline">1342</span>  	    __hash = std::_Hash_impl::hash(&amp;__hiword, __clength, __hash);
+<span class="ln-inline">1343</span>  	  <span class="tok-kw">else</span>
+<span class="ln-inline">1344</span>  	    __hash = std::_Hash_impl::hash(&amp;__hiword, __clength);</pre></td>
+        <td><pre class="code-col"><span class="ln-inline">1345</span>  	}
+<span class="ln-inline">1346</span>  
+<span class="ln-inline">1347</span>        <span class="tok-kw">return</span> __hash;
+<span class="ln-inline">1348</span>      }
+<span class="ln-inline">1349</span>  
+<span class="ln-inline">1350</span>  _GLIBCXX_END_NAMESPACE_VERSION
+<span class="ln-inline">1351</span>  } <span class="tok-com">// namespace std</span>
+<span class="ln-inline">1352</span>  
+<span class="ln-inline">1353</span>  <span class="tok-pre">#</span><span class="tok-pre">endif </span><span class="tok-com">// C++11</span>
+<span class="ln-inline">1354</span>  
+<span class="ln-inline">1355</span>  <span class="tok-pre">#</span><span class="tok-pre">undef _GLIBCXX_ASAN_ANNOTATE_REINIT</span>
+<span class="ln-inline">1356</span>  <span class="tok-pre">#</span><span class="tok-pre">undef _GLIBCXX_ASAN_ANNOTATE_GROW</span>
+<span class="ln-inline">1357</span>  <span class="tok-pre">#</span><span class="tok-pre">undef _GLIBCXX_ASAN_ANNOTATE_GREW</span>
+<span class="ln-inline">1358</span>  <span class="tok-pre">#</span><span class="tok-pre">undef _GLIBCXX_ASAN_ANNOTATE_SHRINK</span>
+<span class="ln-inline">1359</span>  
+<span class="ln-inline">1360</span>  <span class="tok-pre">#</span><span class="tok-pre">endif </span><span class="tok-com">/* _VECTOR_TCC */</span></pre></td>
       </tr></table>
     </section>
   </main>

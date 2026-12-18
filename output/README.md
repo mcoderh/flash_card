@@ -55,6 +55,8 @@ Source reading copies:
 
 The landscape copies of `stl_iterator_base_types` and `allocator` use smaller type (6pt and 6.5pt) so the annotated long lines still fit in two columns; the other landscape copies use 7pt.
 
+Source print pages include print-friendly C++ syntax highlighting for comments, preprocessor directives, keywords, types, strings, numbers, and names using Pygments; if Pygments is unavailable, the generator falls back to plain text.
+
 Generate the portrait version with:
 
 ```bash

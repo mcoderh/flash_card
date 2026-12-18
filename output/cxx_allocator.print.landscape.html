@@ -206,6 +206,25 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .ln-inline {
+    color: #777;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tok-com { color: #5c6b5c; }
+  .tok-pre { color: #7a3e9d; }
+  .tok-ppf { color: #8f4700; }
+  .tok-kw  { color: #0b4fa8; }
+  .tok-kt  { color: #006b66; }
+  .tok-str { color: #a31515; }
+  .tok-num { color: #9a3a00; }
+  .tok-fn  { color: #1f4e79; }
+  .tok-cls { color: #4b2e83; }
+  .tok-ns  { color: #4b2e83; }
+  .tok-bl  { color: #006b66; }
+  .tok-lbl { color: #8f4700; }
+
   .line .code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -253,70 +272,70 @@
 
     <section class="code-page last">
       <table class="code-grid"><tr>
-        <td><pre class="code-col">   1  // Base to std::allocator -*- C++ -*-
-   2  
-   3  // Copyright (C) 2004-2025 Free Software Foundation, Inc.
-   4  //
-   5  // This file is part of the GNU ISO C++ Library.  This library is free
-   6  // software; you can redistribute it and/or modify it under the
-   7  // terms of the GNU General Public License as published by the
-   8  // Free Software Foundation; either version 3, or (at your option)
-   9  // any later version.
-  10  
-  11  // This library is distributed in the hope that it will be useful,
-  12  // but WITHOUT ANY WARRANTY; without even the implied warranty of
-  13  // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  14  // GNU General Public License for more details.
-  15  
-  16  // Under Section 7 of GPL version 3, you are granted additional
-  17  // permissions described in the GCC Runtime Library Exception, version
-  18  // 3.1, as published by the Free Software Foundation.
-  19  
-  20  // You should have received a copy of the GNU General Public License and
-  21  // a copy of the GCC Runtime Library Exception along with this program;
-  22  // see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
-  23  // &lt;http://www.gnu.org/licenses/&gt;.
-  24  
-  25  /** @file bits/c++allocator.h
-  26   *  This is an internal header file, included by other library headers.
-  27   *  Do not attempt to use it directly. @headername{memory}
-  28   */
-  29  
-  30  #ifndef _GLIBCXX_CXX_ALLOCATOR_H
-  31  #define _GLIBCXX_CXX_ALLOCATOR_H 1
-  32  
-  33  #include &lt;bits/new_allocator.h&gt;
-  34  
-  35  #if __cplusplus &gt;= 201103L
-  36  namespace std
-  37  {
-  38    /**
-  39     *  @brief  An alias to the base class for std::allocator.
-  40     *
-  41     *  Used to set the std::allocator base class to std::__new_allocator.
-  42     *
-  43     *  @ingroup allocators
-  44     *  @tparam  _Tp  Type of allocated object.
-  45      */
-  46    template&lt;typename _Tp&gt;
-  47      using __allocator_base = __new_allocator&lt;_Tp&gt;;
-  48  }
-  49  #else
-  50  // Define __new_allocator as the base class to std::allocator.
-  51  # define __allocator_base  __new_allocator
-  52  #endif
-  53  
-  54  #ifndef _GLIBCXX_SANITIZE_STD_ALLOCATOR
-  55  # if defined(__SANITIZE_ADDRESS__)
-  56  #  define _GLIBCXX_SANITIZE_STD_ALLOCATOR 1
-  57  # elif defined __has_feature
-  58  #  if __has_feature(address_sanitizer)
-  59  #   define _GLIBCXX_SANITIZE_STD_ALLOCATOR 1
-  60  #  endif
-  61  # endif
-  62  #endif
-  63  
-  64  #endif</pre></td>
+        <td><pre class="code-col"><span class="ln-inline">   1</span>  <span class="tok-com">// Base to std::allocator -*- C++ -*-</span>
+<span class="ln-inline">   2</span>  
+<span class="ln-inline">   3</span>  <span class="tok-com">// Copyright (C) 2004-2025 Free Software Foundation, Inc.</span>
+<span class="ln-inline">   4</span>  <span class="tok-com">//</span>
+<span class="ln-inline">   5</span>  <span class="tok-com">// This file is part of the GNU ISO C++ Library.  This library is free</span>
+<span class="ln-inline">   6</span>  <span class="tok-com">// software; you can redistribute it and/or modify it under the</span>
+<span class="ln-inline">   7</span>  <span class="tok-com">// terms of the GNU General Public License as published by the</span>
+<span class="ln-inline">   8</span>  <span class="tok-com">// Free Software Foundation; either version 3, or (at your option)</span>
+<span class="ln-inline">   9</span>  <span class="tok-com">// any later version.</span>
+<span class="ln-inline">  10</span>  
+<span class="ln-inline">  11</span>  <span class="tok-com">// This library is distributed in the hope that it will be useful,</span>
+<span class="ln-inline">  12</span>  <span class="tok-com">// but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="ln-inline">  13</span>  <span class="tok-com">// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="ln-inline">  14</span>  <span class="tok-com">// GNU General Public License for more details.</span>
+<span class="ln-inline">  15</span>  
+<span class="ln-inline">  16</span>  <span class="tok-com">// Under Section 7 of GPL version 3, you are granted additional</span>
+<span class="ln-inline">  17</span>  <span class="tok-com">// permissions described in the GCC Runtime Library Exception, version</span>
+<span class="ln-inline">  18</span>  <span class="tok-com">// 3.1, as published by the Free Software Foundation.</span>
+<span class="ln-inline">  19</span>  
+<span class="ln-inline">  20</span>  <span class="tok-com">// You should have received a copy of the GNU General Public License and</span>
+<span class="ln-inline">  21</span>  <span class="tok-com">// a copy of the GCC Runtime Library Exception along with this program;</span>
+<span class="ln-inline">  22</span>  <span class="tok-com">// see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see</span>
+<span class="ln-inline">  23</span>  <span class="tok-com">// &lt;http://www.gnu.org/licenses/&gt;.</span>
+<span class="ln-inline">  24</span>  
+<span class="ln-inline">  25</span>  <span class="tok-com">/** @file bits/c++allocator.h</span>
+<span class="ln-inline">  26</span>  <span class="tok-com"> *  This is an internal header file, included by other library headers.</span>
+<span class="ln-inline">  27</span>  <span class="tok-com"> *  Do not attempt to use it directly. @headername{memory}</span>
+<span class="ln-inline">  28</span>  <span class="tok-com"> */</span>
+<span class="ln-inline">  29</span>  
+<span class="ln-inline">  30</span>  <span class="tok-pre">#</span><span class="tok-pre">ifndef _GLIBCXX_CXX_ALLOCATOR_H</span>
+<span class="ln-inline">  31</span>  <span class="tok-pre">#</span><span class="tok-pre">define _GLIBCXX_CXX_ALLOCATOR_H 1</span>
+<span class="ln-inline">  32</span>  
+<span class="ln-inline">  33</span>  <span class="tok-pre">#</span><span class="tok-pre">include</span> <span class="tok-ppf">&lt;bits/new_allocator.h&gt;</span>
+<span class="ln-inline">  34</span>  
+<span class="ln-inline">  35</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline">  36</span>  <span class="tok-kw">namespace</span> <span class="tok-ns">std</span>
+<span class="ln-inline">  37</span>  {
+<span class="ln-inline">  38</span>    <span class="tok-com">/**</span>
+<span class="ln-inline">  39</span>  <span class="tok-com">   *  @brief  An alias to the base class for std::allocator.</span>
+<span class="ln-inline">  40</span>  <span class="tok-com">   *</span>
+<span class="ln-inline">  41</span>  <span class="tok-com">   *  Used to set the std::allocator base class to std::__new_allocator.</span>
+<span class="ln-inline">  42</span>  <span class="tok-com">   *</span>
+<span class="ln-inline">  43</span>  <span class="tok-com">   *  @ingroup allocators</span>
+<span class="ln-inline">  44</span>  <span class="tok-com">   *  @tparam  _Tp  Type of allocated object.</span>
+<span class="ln-inline">  45</span>  <span class="tok-com">    */</span>
+<span class="ln-inline">  46</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>&gt;
+<span class="ln-inline">  47</span>      <span class="tok-kw">using</span> __allocator_base = __new_allocator&lt;_Tp&gt;;
+<span class="ln-inline">  48</span>  }
+<span class="ln-inline">  49</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline">  50</span>  <span class="tok-com">// Define __new_allocator as the base class to std::allocator.</span>
+<span class="ln-inline">  51</span>  <span class="tok-pre">#</span><span class="tok-pre"> define __allocator_base  __new_allocator</span>
+<span class="ln-inline">  52</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline">  53</span>  
+<span class="ln-inline">  54</span>  <span class="tok-pre">#</span><span class="tok-pre">ifndef _GLIBCXX_SANITIZE_STD_ALLOCATOR</span>
+<span class="ln-inline">  55</span>  <span class="tok-pre">#</span><span class="tok-pre"> if defined(__SANITIZE_ADDRESS__)</span>
+<span class="ln-inline">  56</span>  <span class="tok-pre">#</span><span class="tok-pre">  define _GLIBCXX_SANITIZE_STD_ALLOCATOR 1</span>
+<span class="ln-inline">  57</span>  <span class="tok-pre">#</span><span class="tok-pre"> elif defined __has_feature</span>
+<span class="ln-inline">  58</span>  <span class="tok-pre">#</span><span class="tok-pre">  if __has_feature(address_sanitizer)</span>
+<span class="ln-inline">  59</span>  <span class="tok-pre">#</span><span class="tok-pre">   define _GLIBCXX_SANITIZE_STD_ALLOCATOR 1</span>
+<span class="ln-inline">  60</span>  <span class="tok-pre">#</span><span class="tok-pre">  endif</span>
+<span class="ln-inline">  61</span>  <span class="tok-pre">#</span><span class="tok-pre"> endif</span>
+<span class="ln-inline">  62</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline">  63</span>  
+<span class="ln-inline">  64</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span></pre></td>
         <td><pre class="code-col"></pre></td>
       </tr></table>
     </section>

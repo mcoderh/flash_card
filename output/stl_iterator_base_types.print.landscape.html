@@ -206,6 +206,25 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .ln-inline {
+    color: #777;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tok-com { color: #5c6b5c; }
+  .tok-pre { color: #7a3e9d; }
+  .tok-ppf { color: #8f4700; }
+  .tok-kw  { color: #0b4fa8; }
+  .tok-kt  { color: #006b66; }
+  .tok-str { color: #a31515; }
+  .tok-num { color: #9a3a00; }
+  .tok-fn  { color: #1f4e79; }
+  .tok-cls { color: #4b2e83; }
+  .tok-ns  { color: #4b2e83; }
+  .tok-bl  { color: #006b66; }
+  .tok-lbl { color: #8f4700; }
+
   .line .code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -253,303 +272,303 @@
 
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col">   1  // Types used in iterator implementation -*- C++ -*-
-   2  
-   3  // Copyright (C) 2001-2025 Free Software Foundation, Inc.
-   4  //
-   5  // This file is part of the GNU ISO C++ Library.  This library is free
-   6  // software; you can redistribute it and/or modify it under the
-   7  // terms of the GNU General Public License as published by the
-   8  // Free Software Foundation; either version 3, or (at your option)
-   9  // any later version.
-  10  
-  11  // This library is distributed in the hope that it will be useful,
-  12  // but WITHOUT ANY WARRANTY; without even the implied warranty of
-  13  // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  14  // GNU General Public License for more details.
-  15  
-  16  // Under Section 7 of GPL version 3, you are granted additional
-  17  // permissions described in the GCC Runtime Library Exception, version
-  18  // 3.1, as published by the Free Software Foundation.
-  19  
-  20  // You should have received a copy of the GNU General Public License and
-  21  // a copy of the GCC Runtime Library Exception along with this program;
-  22  // see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
-  23  // &lt;http://www.gnu.org/licenses/&gt;.
-  24  
-  25  /*
-  26   *
-  27   * Copyright (c) 1994
-  28   * Hewlett-Packard Company
-  29   *
-  30   * Permission to use, copy, modify, distribute and sell this software
-  31   * and its documentation for any purpose is hereby granted without fee,
-  32   * provided that the above copyright notice appear in all copies and
-  33   * that both that copyright notice and this permission notice appear
-  34   * in supporting documentation.  Hewlett-Packard Company makes no
-  35   * representations about the suitability of this software for any
-  36   * purpose.  It is provided &quot;as is&quot; without express or implied warranty.
-  37   *
-  38   *
-  39   * Copyright (c) 1996-1998
-  40   * Silicon Graphics Computer Systems, Inc.
-  41   *
-  42   * Permission to use, copy, modify, distribute and sell this software
-  43   * and its documentation for any purpose is hereby granted without fee,
-  44   * provided that the above copyright notice appear in all copies and
-  45   * that both that copyright notice and this permission notice appear
-  46   * in supporting documentation.  Silicon Graphics makes no
-  47   * representations about the suitability of this software for any
-  48   * purpose.  It is provided &quot;as is&quot; without express or implied warranty.
-  49   */
-  50  
-  51  /** @file bits/stl_iterator_base_types.h
-  52   *  This is an internal header file, included by other library headers.
-  53   *  Do not attempt to use it directly. @headername{iterator}
-  54   *
-  55   *  This file contains all of the general iterator-related utility types,
-  56   *  such as iterator_traits and struct iterator.
-  57   */
-  58  
-  59  #ifndef _STL_ITERATOR_BASE_TYPES_H
-  60  #define _STL_ITERATOR_BASE_TYPES_H 1
-  61  
-  62  #ifdef _GLIBCXX_SYSHDR
-  63  #pragma GCC system_header
-  64  #endif</pre></td>
-        <td><pre class="code-col">  65  
-  66  #include &lt;bits/c++config.h&gt;
-  67  
-  68  #if __cplusplus &gt;= 201103L
-  69  # include &lt;type_traits&gt;  // For __void_t, is_convertible
-  70  #endif
-  71  
-  72  #if __cplusplus &gt; 201703L &amp;&amp; __cpp_concepts &gt;= 201907L
-  73  # include &lt;bits/iterator_concepts.h&gt;
-  74  #endif
-  75  
-  76  namespace std _GLIBCXX_VISIBILITY(default)
-  77  {
-  78  _GLIBCXX_BEGIN_NAMESPACE_VERSION
-  79  
-  80    /**
-  81     *  @defgroup iterators Iterators
-  82     *  Abstractions for uniform iterating through various underlying types.
-  83    */
-  84    ///@{
-  85  
-  86    /**
-  87     *  @defgroup iterator_tags Iterator Tags
-  88     *  These are empty types, used to distinguish different iterators.  The
-  89     *  distinction is not made by what they contain, but simply by what they
-  90     *  are.  Different underlying algorithms can then be used based on the
-  91     *  different operations supported by different iterator types.
-  92    */
-  93    ///@{
-  94    ///  Marking input iterators.
-  95    struct input_iterator_tag { }; // input_iterator_tag
-  96  
-  97    ///  Marking output iterators.
-  98    struct output_iterator_tag { }; // output_iterator_tag
-  99  
- 100    /// Forward iterators support a superset of input iterator operations.
- 101    struct forward_iterator_tag : public input_iterator_tag { }; // forward_iterator_tag
- 102  
- 103    /// Bidirectional iterators support a superset of forward iterator
- 104    /// operations.
- 105    struct bidirectional_iterator_tag : public forward_iterator_tag { }; // bidirectional_iterator_tag
- 106  
- 107    /// Random-access iterators support a superset of bidirectional
- 108    /// iterator operations.
- 109    struct random_access_iterator_tag : public bidirectional_iterator_tag { }; // random_access_iterator_tag
- 110  
- 111  #if __cplusplus &gt; 201703L
- 112    /// Contiguous iterators point to objects stored contiguously in memory.
- 113    struct contiguous_iterator_tag : public random_access_iterator_tag { }; // contiguous_iterator_tag
- 114  #endif
- 115    ///@}
- 116  
- 117    /**
- 118     *  @brief  Common %iterator class.
- 119     *
- 120     *  This class does nothing but define nested typedefs.  %Iterator classes
- 121     *  can inherit from this class to save some work.  The typedefs are then
- 122     *  used in specializations and overloading.
- 123     *
- 124     *  In particular, there are no default implementations of requirements
- 125     *  such as @c operator++ and the like.  (How could there be?)
- 126    */
- 127    template&lt;typename _Category, typename _Tp, typename _Distance = ptrdiff_t,
- 128             typename _Pointer = _Tp*, typename _Reference = _Tp&amp;&gt;</pre></td>
+        <td><pre class="code-col"><span class="ln-inline">   1</span>  <span class="tok-com">// Types used in iterator implementation -*- C++ -*-</span>
+<span class="ln-inline">   2</span>  
+<span class="ln-inline">   3</span>  <span class="tok-com">// Copyright (C) 2001-2025 Free Software Foundation, Inc.</span>
+<span class="ln-inline">   4</span>  <span class="tok-com">//</span>
+<span class="ln-inline">   5</span>  <span class="tok-com">// This file is part of the GNU ISO C++ Library.  This library is free</span>
+<span class="ln-inline">   6</span>  <span class="tok-com">// software; you can redistribute it and/or modify it under the</span>
+<span class="ln-inline">   7</span>  <span class="tok-com">// terms of the GNU General Public License as published by the</span>
+<span class="ln-inline">   8</span>  <span class="tok-com">// Free Software Foundation; either version 3, or (at your option)</span>
+<span class="ln-inline">   9</span>  <span class="tok-com">// any later version.</span>
+<span class="ln-inline">  10</span>  
+<span class="ln-inline">  11</span>  <span class="tok-com">// This library is distributed in the hope that it will be useful,</span>
+<span class="ln-inline">  12</span>  <span class="tok-com">// but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="ln-inline">  13</span>  <span class="tok-com">// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="ln-inline">  14</span>  <span class="tok-com">// GNU General Public License for more details.</span>
+<span class="ln-inline">  15</span>  
+<span class="ln-inline">  16</span>  <span class="tok-com">// Under Section 7 of GPL version 3, you are granted additional</span>
+<span class="ln-inline">  17</span>  <span class="tok-com">// permissions described in the GCC Runtime Library Exception, version</span>
+<span class="ln-inline">  18</span>  <span class="tok-com">// 3.1, as published by the Free Software Foundation.</span>
+<span class="ln-inline">  19</span>  
+<span class="ln-inline">  20</span>  <span class="tok-com">// You should have received a copy of the GNU General Public License and</span>
+<span class="ln-inline">  21</span>  <span class="tok-com">// a copy of the GCC Runtime Library Exception along with this program;</span>
+<span class="ln-inline">  22</span>  <span class="tok-com">// see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see</span>
+<span class="ln-inline">  23</span>  <span class="tok-com">// &lt;http://www.gnu.org/licenses/&gt;.</span>
+<span class="ln-inline">  24</span>  
+<span class="ln-inline">  25</span>  <span class="tok-com">/*</span>
+<span class="ln-inline">  26</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  27</span>  <span class="tok-com"> * Copyright (c) 1994</span>
+<span class="ln-inline">  28</span>  <span class="tok-com"> * Hewlett-Packard Company</span>
+<span class="ln-inline">  29</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  30</span>  <span class="tok-com"> * Permission to use, copy, modify, distribute and sell this software</span>
+<span class="ln-inline">  31</span>  <span class="tok-com"> * and its documentation for any purpose is hereby granted without fee,</span>
+<span class="ln-inline">  32</span>  <span class="tok-com"> * provided that the above copyright notice appear in all copies and</span>
+<span class="ln-inline">  33</span>  <span class="tok-com"> * that both that copyright notice and this permission notice appear</span>
+<span class="ln-inline">  34</span>  <span class="tok-com"> * in supporting documentation.  Hewlett-Packard Company makes no</span>
+<span class="ln-inline">  35</span>  <span class="tok-com"> * representations about the suitability of this software for any</span>
+<span class="ln-inline">  36</span>  <span class="tok-com"> * purpose.  It is provided "as is" without express or implied warranty.</span>
+<span class="ln-inline">  37</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  38</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  39</span>  <span class="tok-com"> * Copyright (c) 1996-1998</span>
+<span class="ln-inline">  40</span>  <span class="tok-com"> * Silicon Graphics Computer Systems, Inc.</span>
+<span class="ln-inline">  41</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  42</span>  <span class="tok-com"> * Permission to use, copy, modify, distribute and sell this software</span>
+<span class="ln-inline">  43</span>  <span class="tok-com"> * and its documentation for any purpose is hereby granted without fee,</span>
+<span class="ln-inline">  44</span>  <span class="tok-com"> * provided that the above copyright notice appear in all copies and</span>
+<span class="ln-inline">  45</span>  <span class="tok-com"> * that both that copyright notice and this permission notice appear</span>
+<span class="ln-inline">  46</span>  <span class="tok-com"> * in supporting documentation.  Silicon Graphics makes no</span>
+<span class="ln-inline">  47</span>  <span class="tok-com"> * representations about the suitability of this software for any</span>
+<span class="ln-inline">  48</span>  <span class="tok-com"> * purpose.  It is provided "as is" without express or implied warranty.</span>
+<span class="ln-inline">  49</span>  <span class="tok-com"> */</span>
+<span class="ln-inline">  50</span>  
+<span class="ln-inline">  51</span>  <span class="tok-com">/** @file bits/stl_iterator_base_types.h</span>
+<span class="ln-inline">  52</span>  <span class="tok-com"> *  This is an internal header file, included by other library headers.</span>
+<span class="ln-inline">  53</span>  <span class="tok-com"> *  Do not attempt to use it directly. @headername{iterator}</span>
+<span class="ln-inline">  54</span>  <span class="tok-com"> *</span>
+<span class="ln-inline">  55</span>  <span class="tok-com"> *  This file contains all of the general iterator-related utility types,</span>
+<span class="ln-inline">  56</span>  <span class="tok-com"> *  such as iterator_traits and struct iterator.</span>
+<span class="ln-inline">  57</span>  <span class="tok-com"> */</span>
+<span class="ln-inline">  58</span>  
+<span class="ln-inline">  59</span>  <span class="tok-pre">#</span><span class="tok-pre">ifndef _STL_ITERATOR_BASE_TYPES_H</span>
+<span class="ln-inline">  60</span>  <span class="tok-pre">#</span><span class="tok-pre">define _STL_ITERATOR_BASE_TYPES_H 1</span>
+<span class="ln-inline">  61</span>  
+<span class="ln-inline">  62</span>  <span class="tok-pre">#</span><span class="tok-pre">ifdef _GLIBCXX_SYSHDR</span>
+<span class="ln-inline">  63</span>  <span class="tok-pre">#</span><span class="tok-pre">pragma GCC system_header</span>
+<span class="ln-inline">  64</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span></pre></td>
+        <td><pre class="code-col"><span class="ln-inline">  65</span>  
+<span class="ln-inline">  66</span>  <span class="tok-pre">#</span><span class="tok-pre">include</span> <span class="tok-ppf">&lt;bits/c++config.h&gt;</span>
+<span class="ln-inline">  67</span>  
+<span class="ln-inline">  68</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline">  69</span>  <span class="tok-pre">#</span> <span class="tok-pre">include</span> <span class="tok-ppf">&lt;type_traits&gt;</span><span class="tok-com">  // For __void_t, is_convertible</span>
+<span class="ln-inline">  70</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline">  71</span>  
+<span class="ln-inline">  72</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt; 201703L &amp;&amp; __cpp_concepts &gt;= 201907L</span>
+<span class="ln-inline">  73</span>  <span class="tok-pre">#</span> <span class="tok-pre">include</span> <span class="tok-ppf">&lt;bits/iterator_concepts.h&gt;</span>
+<span class="ln-inline">  74</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline">  75</span>  
+<span class="ln-inline">  76</span>  <span class="tok-kw">namespace</span> <span class="tok-ns">std</span> <span class="tok-ns">_GLIBCXX_VISIBILITY</span>(<span class="tok-ns">default</span>)
+<span class="ln-inline">  77</span>  {
+<span class="ln-inline">  78</span>  _GLIBCXX_BEGIN_NAMESPACE_VERSION
+<span class="ln-inline">  79</span>  
+<span class="ln-inline">  80</span>    <span class="tok-com">/**</span>
+<span class="ln-inline">  81</span>  <span class="tok-com">   *  @defgroup iterators Iterators</span>
+<span class="ln-inline">  82</span>  <span class="tok-com">   *  Abstractions for uniform iterating through various underlying types.</span>
+<span class="ln-inline">  83</span>  <span class="tok-com">  */</span>
+<span class="ln-inline">  84</span>    <span class="tok-com">///@{</span>
+<span class="ln-inline">  85</span>  
+<span class="ln-inline">  86</span>    <span class="tok-com">/**</span>
+<span class="ln-inline">  87</span>  <span class="tok-com">   *  @defgroup iterator_tags Iterator Tags</span>
+<span class="ln-inline">  88</span>  <span class="tok-com">   *  These are empty types, used to distinguish different iterators.  The</span>
+<span class="ln-inline">  89</span>  <span class="tok-com">   *  distinction is not made by what they contain, but simply by what they</span>
+<span class="ln-inline">  90</span>  <span class="tok-com">   *  are.  Different underlying algorithms can then be used based on the</span>
+<span class="ln-inline">  91</span>  <span class="tok-com">   *  different operations supported by different iterator types.</span>
+<span class="ln-inline">  92</span>  <span class="tok-com">  */</span>
+<span class="ln-inline">  93</span>    <span class="tok-com">///@{</span>
+<span class="ln-inline">  94</span>    <span class="tok-com">///  Marking input iterators.</span>
+<span class="ln-inline">  95</span>    <span class="tok-kw">struct</span> <span class="tok-cls">input_iterator_tag</span> { }; <span class="tok-com">// input_iterator_tag</span>
+<span class="ln-inline">  96</span>  
+<span class="ln-inline">  97</span>    <span class="tok-com">///  Marking output iterators.</span>
+<span class="ln-inline">  98</span>    <span class="tok-kw">struct</span> <span class="tok-cls">output_iterator_tag</span> { }; <span class="tok-com">// output_iterator_tag</span>
+<span class="ln-inline">  99</span>  
+<span class="ln-inline"> 100</span>    <span class="tok-com">/// Forward iterators support a superset of input iterator operations.</span>
+<span class="ln-inline"> 101</span>    <span class="tok-kw">struct</span> <span class="tok-cls">forward_iterator_tag</span> : <span class="tok-kw">public</span> input_iterator_tag { }; <span class="tok-com">// forward_iterator_tag</span>
+<span class="ln-inline"> 102</span>  
+<span class="ln-inline"> 103</span>    <span class="tok-com">/// Bidirectional iterators support a superset of forward iterator</span>
+<span class="ln-inline"> 104</span>    <span class="tok-com">/// operations.</span>
+<span class="ln-inline"> 105</span>    <span class="tok-kw">struct</span> <span class="tok-cls">bidirectional_iterator_tag</span> : <span class="tok-kw">public</span> forward_iterator_tag { }; <span class="tok-com">// bidirectional_iterator_tag</span>
+<span class="ln-inline"> 106</span>  
+<span class="ln-inline"> 107</span>    <span class="tok-com">/// Random-access iterators support a superset of bidirectional</span>
+<span class="ln-inline"> 108</span>    <span class="tok-com">/// iterator operations.</span>
+<span class="ln-inline"> 109</span>    <span class="tok-kw">struct</span> <span class="tok-cls">random_access_iterator_tag</span> : <span class="tok-kw">public</span> bidirectional_iterator_tag { }; <span class="tok-com">// random_access_iterator_tag</span>
+<span class="ln-inline"> 110</span>  
+<span class="ln-inline"> 111</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt; 201703L</span>
+<span class="ln-inline"> 112</span>    <span class="tok-com">/// Contiguous iterators point to objects stored contiguously in memory.</span>
+<span class="ln-inline"> 113</span>    <span class="tok-kw">struct</span> <span class="tok-cls">contiguous_iterator_tag</span> : <span class="tok-kw">public</span> random_access_iterator_tag { }; <span class="tok-com">// contiguous_iterator_tag</span>
+<span class="ln-inline"> 114</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 115</span>    <span class="tok-com">///@}</span>
+<span class="ln-inline"> 116</span>  
+<span class="ln-inline"> 117</span>    <span class="tok-com">/**</span>
+<span class="ln-inline"> 118</span>  <span class="tok-com">   *  @brief  Common %iterator class.</span>
+<span class="ln-inline"> 119</span>  <span class="tok-com">   *</span>
+<span class="ln-inline"> 120</span>  <span class="tok-com">   *  This class does nothing but define nested typedefs.  %Iterator classes</span>
+<span class="ln-inline"> 121</span>  <span class="tok-com">   *  can inherit from this class to save some work.  The typedefs are then</span>
+<span class="ln-inline"> 122</span>  <span class="tok-com">   *  used in specializations and overloading.</span>
+<span class="ln-inline"> 123</span>  <span class="tok-com">   *</span>
+<span class="ln-inline"> 124</span>  <span class="tok-com">   *  In particular, there are no default implementations of requirements</span>
+<span class="ln-inline"> 125</span>  <span class="tok-com">   *  such as @c operator++ and the like.  (How could there be?)</span>
+<span class="ln-inline"> 126</span>  <span class="tok-com">  */</span>
+<span class="ln-inline"> 127</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Category</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Distance</span> = <span class="tok-kt">ptrdiff_t</span>,
+<span class="ln-inline"> 128</span>             <span class="tok-kw">typename</span> <span class="tok-cls">_Pointer</span> = _Tp*, <span class="tok-kw">typename</span> <span class="tok-cls">_Reference</span> = _Tp&amp;&gt;</pre></td>
       </tr></table>
     </section>
     <section class="code-page">
       <table class="code-grid"><tr>
-        <td><pre class="code-col"> 129      struct _GLIBCXX17_DEPRECATED iterator
- 130      {
- 131        /// One of the @link iterator_tags tag types@endlink.
- 132        typedef _Category  iterator_category;
- 133        /// The type &quot;pointed to&quot; by the iterator.
- 134        typedef _Tp        value_type;
- 135        /// Distance between iterators is represented as this type.
- 136        typedef _Distance  difference_type;
- 137        /// This type represents a pointer-to-value_type.
- 138        typedef _Pointer   pointer;
- 139        /// This type represents a reference-to-value_type.
- 140        typedef _Reference reference;
- 141      }; // iterator
- 142  
- 143    /**
- 144     *  @brief  Traits class for iterators.
- 145     *
- 146     *  This class does nothing but define nested typedefs.  The general
- 147     *  version simply @a forwards the nested typedefs from the Iterator
- 148     *  argument.  Specialized versions for pointers and pointers-to-const
- 149     *  provide tighter, more correct semantics.
- 150    */
- 151    template&lt;typename _Iterator&gt;
- 152      struct iterator_traits;
- 153  
- 154  #if __cplusplus &gt;= 201103L
- 155    // _GLIBCXX_RESOLVE_LIB_DEFECTS
- 156    // 2408. SFINAE-friendly common_type/iterator_traits is missing in C++14
- 157    template&lt;typename _Iterator, typename = __void_t&lt;&gt;&gt;
- 158      struct __iterator_traits { }; // __iterator_traits
- 159  
- 160  #if ! __cpp_lib_concepts
- 161  
- 162    template&lt;typename _Iterator&gt;
- 163      struct __iterator_traits&lt;_Iterator,
- 164  			     __void_t&lt;typename _Iterator::iterator_category,
- 165  				      typename _Iterator::value_type,
- 166  				      typename _Iterator::difference_type,
- 167  				      typename _Iterator::pointer,
- 168  				      typename _Iterator::reference&gt;&gt;
- 169      {
- 170        typedef typename _Iterator::iterator_category iterator_category;
- 171        typedef typename _Iterator::value_type        value_type;
- 172        typedef typename _Iterator::difference_type   difference_type;
- 173        typedef typename _Iterator::pointer           pointer;
- 174        typedef typename _Iterator::reference         reference;
- 175      }; // __iterator_traits
- 176  #endif // ! concepts
- 177  
- 178    template&lt;typename _Iterator&gt;
- 179      struct iterator_traits
- 180      : public __iterator_traits&lt;_Iterator&gt; { }; // iterator_traits
- 181  
- 182  #else // ! C++11
- 183    template&lt;typename _Iterator&gt;
- 184      struct iterator_traits
- 185      {
- 186        typedef typename _Iterator::iterator_category iterator_category;
- 187        typedef typename _Iterator::value_type        value_type;
- 188        typedef typename _Iterator::difference_type   difference_type;
- 189        typedef typename _Iterator::pointer           pointer;
- 190        typedef typename _Iterator::reference         reference;
- 191      }; // iterator_traits
- 192  #endif // C++11</pre></td>
-        <td><pre class="code-col"> 193  
- 194  #if __cplusplus &gt; 201703L
- 195    /// Partial specialization for object pointer types.
- 196    template&lt;typename _Tp&gt;
- 197  #if __cpp_concepts &gt;= 201907L
- 198      requires is_object_v&lt;_Tp&gt;
- 199  #endif
- 200      struct iterator_traits&lt;_Tp*&gt;
- 201      {
- 202        using iterator_concept  = contiguous_iterator_tag;
- 203        using iterator_category = random_access_iterator_tag;
- 204        using value_type	      = remove_cv_t&lt;_Tp&gt;;
- 205        using difference_type   = ptrdiff_t;
- 206        using pointer	      = _Tp*;
- 207        using reference	      = _Tp&amp;;
- 208      }; // iterator_traits
- 209  #else
- 210    /// Partial specialization for pointer types.
- 211    template&lt;typename _Tp&gt;
- 212      struct iterator_traits&lt;_Tp*&gt;
- 213      {
- 214        typedef random_access_iterator_tag iterator_category;
- 215        typedef _Tp                         value_type;
- 216        typedef ptrdiff_t                   difference_type;
- 217        typedef _Tp*                        pointer;
- 218        typedef _Tp&amp;                        reference;
- 219      }; // iterator_traits
- 220  
- 221    /// Partial specialization for const pointer types.
- 222    template&lt;typename _Tp&gt;
- 223      struct iterator_traits&lt;const _Tp*&gt;
- 224      {
- 225        typedef random_access_iterator_tag iterator_category;
- 226        typedef _Tp                         value_type;
- 227        typedef ptrdiff_t                   difference_type;
- 228        typedef const _Tp*                  pointer;
- 229        typedef const _Tp&amp;                  reference;
- 230      }; // iterator_traits
- 231  #endif
- 232  
- 233    /**
- 234     *  This function is not a part of the C++ standard but is syntactic
- 235     *  sugar for internal library use only.
- 236    */
- 237    template&lt;typename _Iter&gt;
- 238      __attribute__((__always_inline__))
- 239      inline _GLIBCXX_CONSTEXPR
- 240      typename iterator_traits&lt;_Iter&gt;::iterator_category
- 241      __iterator_category(const _Iter&amp;)
- 242      { return typename iterator_traits&lt;_Iter&gt;::iterator_category(); }
- 243  
- 244    ///@}
- 245  
- 246  #if __cplusplus &gt;= 201103L
- 247    template&lt;typename _Iter&gt;
- 248      using __iter_category_t
- 249        = typename iterator_traits&lt;_Iter&gt;::iterator_category;
- 250  
- 251    template&lt;typename _InIter&gt;
- 252      using _RequireInputIter =
- 253        __enable_if_t&lt;is_convertible&lt;__iter_category_t&lt;_InIter&gt;,
- 254  				   input_iterator_tag&gt;::value&gt;;
- 255  
- 256  #if __cpp_concepts</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 129</span>      <span class="tok-kw">struct</span> <span class="tok-cls">_GLIBCXX17_DEPRECATED</span> iterator
+<span class="ln-inline"> 130</span>      {
+<span class="ln-inline"> 131</span>        <span class="tok-com">/// One of the @link iterator_tags tag types@endlink.</span>
+<span class="ln-inline"> 132</span>        <span class="tok-kw">typedef</span> _Category  iterator_category;
+<span class="ln-inline"> 133</span>        <span class="tok-com">/// The type "pointed to" by the iterator.</span>
+<span class="ln-inline"> 134</span>        <span class="tok-kw">typedef</span> _Tp        value_type;
+<span class="ln-inline"> 135</span>        <span class="tok-com">/// Distance between iterators is represented as this type.</span>
+<span class="ln-inline"> 136</span>        <span class="tok-kw">typedef</span> _Distance  difference_type;
+<span class="ln-inline"> 137</span>        <span class="tok-com">/// This type represents a pointer-to-value_type.</span>
+<span class="ln-inline"> 138</span>        <span class="tok-kw">typedef</span> _Pointer   pointer;
+<span class="ln-inline"> 139</span>        <span class="tok-com">/// This type represents a reference-to-value_type.</span>
+<span class="ln-inline"> 140</span>        <span class="tok-kw">typedef</span> _Reference reference;
+<span class="ln-inline"> 141</span>      }; <span class="tok-com">// iterator</span>
+<span class="ln-inline"> 142</span>  
+<span class="ln-inline"> 143</span>    <span class="tok-com">/**</span>
+<span class="ln-inline"> 144</span>  <span class="tok-com">   *  @brief  Traits class for iterators.</span>
+<span class="ln-inline"> 145</span>  <span class="tok-com">   *</span>
+<span class="ln-inline"> 146</span>  <span class="tok-com">   *  This class does nothing but define nested typedefs.  The general</span>
+<span class="ln-inline"> 147</span>  <span class="tok-com">   *  version simply @a forwards the nested typedefs from the Iterator</span>
+<span class="ln-inline"> 148</span>  <span class="tok-com">   *  argument.  Specialized versions for pointers and pointers-to-const</span>
+<span class="ln-inline"> 149</span>  <span class="tok-com">   *  provide tighter, more correct semantics.</span>
+<span class="ln-inline"> 150</span>  <span class="tok-com">  */</span>
+<span class="ln-inline"> 151</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>&gt;
+<span class="ln-inline"> 152</span>      <span class="tok-kw">struct</span> <span class="tok-cls">iterator_traits</span>;
+<span class="ln-inline"> 153</span>  
+<span class="ln-inline"> 154</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 155</span>    <span class="tok-com">// _GLIBCXX_RESOLVE_LIB_DEFECTS</span>
+<span class="ln-inline"> 156</span>    <span class="tok-com">// 2408. SFINAE-friendly common_type/iterator_traits is missing in C++14</span>
+<span class="ln-inline"> 157</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>, <span class="tok-kw">typename</span> = __void_t&lt;&gt;&gt;
+<span class="ln-inline"> 158</span>      <span class="tok-kw">struct</span> <span class="tok-cls">__iterator_traits</span> { }; <span class="tok-com">// __iterator_traits</span>
+<span class="ln-inline"> 159</span>  
+<span class="ln-inline"> 160</span>  <span class="tok-pre">#</span><span class="tok-pre">if ! __cpp_lib_concepts</span>
+<span class="ln-inline"> 161</span>  
+<span class="ln-inline"> 162</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>&gt;
+<span class="ln-inline"> 163</span>      <span class="tok-kw">struct</span> <span class="tok-cls">__iterator_traits</span>&lt;_Iterator,
+<span class="ln-inline"> 164</span>  			     __void_t&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::iterator_category,
+<span class="ln-inline"> 165</span>  				      <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::value_type,
+<span class="ln-inline"> 166</span>  				      <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::difference_type,
+<span class="ln-inline"> 167</span>  				      <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::pointer,
+<span class="ln-inline"> 168</span>  				      <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::reference&gt;&gt;
+<span class="ln-inline"> 169</span>      {
+<span class="ln-inline"> 170</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::iterator_category iterator_category;
+<span class="ln-inline"> 171</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::value_type        value_type;
+<span class="ln-inline"> 172</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::difference_type   difference_type;
+<span class="ln-inline"> 173</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::pointer           pointer;
+<span class="ln-inline"> 174</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::reference         reference;
+<span class="ln-inline"> 175</span>      }; <span class="tok-com">// __iterator_traits</span>
+<span class="ln-inline"> 176</span>  <span class="tok-pre">#</span><span class="tok-pre">endif </span><span class="tok-com">// ! concepts</span>
+<span class="ln-inline"> 177</span>  
+<span class="ln-inline"> 178</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>&gt;
+<span class="ln-inline"> 179</span>      <span class="tok-kw">struct</span> <span class="tok-cls">iterator_traits</span>
+<span class="ln-inline"> 180</span>      : <span class="tok-kw">public</span> __iterator_traits&lt;_Iterator&gt; { }; <span class="tok-com">// iterator_traits</span>
+<span class="ln-inline"> 181</span>  
+<span class="ln-inline"> 182</span>  <span class="tok-pre">#</span><span class="tok-pre">else </span><span class="tok-com">// ! C++11</span>
+<span class="ln-inline"> 183</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>&gt;
+<span class="ln-inline"> 184</span>      <span class="tok-kw">struct</span> <span class="tok-cls">iterator_traits</span>
+<span class="ln-inline"> 185</span>      {
+<span class="ln-inline"> 186</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::iterator_category iterator_category;
+<span class="ln-inline"> 187</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::value_type        value_type;
+<span class="ln-inline"> 188</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::difference_type   difference_type;
+<span class="ln-inline"> 189</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::pointer           pointer;
+<span class="ln-inline"> 190</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">typename</span> <span class="tok-cls">_Iterator</span>::reference         reference;
+<span class="ln-inline"> 191</span>      }; <span class="tok-com">// iterator_traits</span>
+<span class="ln-inline"> 192</span>  <span class="tok-pre">#</span><span class="tok-pre">endif </span><span class="tok-com">// C++11</span></pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 193</span>  
+<span class="ln-inline"> 194</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt; 201703L</span>
+<span class="ln-inline"> 195</span>    <span class="tok-com">/// Partial specialization for object pointer types.</span>
+<span class="ln-inline"> 196</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>&gt;
+<span class="ln-inline"> 197</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cpp_concepts &gt;= 201907L</span>
+<span class="ln-inline"> 198</span>      <span class="tok-kw">requires</span> is_object_v&lt;_Tp&gt;
+<span class="ln-inline"> 199</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 200</span>      <span class="tok-kw">struct</span> <span class="tok-cls">iterator_traits</span>&lt;_Tp*&gt;
+<span class="ln-inline"> 201</span>      {
+<span class="ln-inline"> 202</span>        <span class="tok-kw">using</span> iterator_concept  = contiguous_iterator_tag;
+<span class="ln-inline"> 203</span>        <span class="tok-kw">using</span> iterator_category = random_access_iterator_tag;
+<span class="ln-inline"> 204</span>        <span class="tok-kw">using</span> value_type	      = remove_cv_t&lt;_Tp&gt;;
+<span class="ln-inline"> 205</span>        <span class="tok-kw">using</span> difference_type   = <span class="tok-kt">ptrdiff_t</span>;
+<span class="ln-inline"> 206</span>        <span class="tok-kw">using</span> pointer	      = _Tp*;
+<span class="ln-inline"> 207</span>        <span class="tok-kw">using</span> reference	      = _Tp&amp;;
+<span class="ln-inline"> 208</span>      }; <span class="tok-com">// iterator_traits</span>
+<span class="ln-inline"> 209</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 210</span>    <span class="tok-com">/// Partial specialization for pointer types.</span>
+<span class="ln-inline"> 211</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>&gt;
+<span class="ln-inline"> 212</span>      <span class="tok-kw">struct</span> <span class="tok-cls">iterator_traits</span>&lt;_Tp*&gt;
+<span class="ln-inline"> 213</span>      {
+<span class="ln-inline"> 214</span>        <span class="tok-kw">typedef</span> random_access_iterator_tag iterator_category;
+<span class="ln-inline"> 215</span>        <span class="tok-kw">typedef</span> _Tp                         value_type;
+<span class="ln-inline"> 216</span>        <span class="tok-kw">typedef</span> <span class="tok-kt">ptrdiff_t</span>                   difference_type;
+<span class="ln-inline"> 217</span>        <span class="tok-kw">typedef</span> _Tp*                        pointer;
+<span class="ln-inline"> 218</span>        <span class="tok-kw">typedef</span> _Tp&amp;                        reference;
+<span class="ln-inline"> 219</span>      }; <span class="tok-com">// iterator_traits</span>
+<span class="ln-inline"> 220</span>  
+<span class="ln-inline"> 221</span>    <span class="tok-com">/// Partial specialization for const pointer types.</span>
+<span class="ln-inline"> 222</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Tp</span>&gt;
+<span class="ln-inline"> 223</span>      <span class="tok-kw">struct</span> <span class="tok-cls">iterator_traits</span>&lt;<span class="tok-kw">const</span> _Tp*&gt;
+<span class="ln-inline"> 224</span>      {
+<span class="ln-inline"> 225</span>        <span class="tok-kw">typedef</span> random_access_iterator_tag iterator_category;
+<span class="ln-inline"> 226</span>        <span class="tok-kw">typedef</span> _Tp                         value_type;
+<span class="ln-inline"> 227</span>        <span class="tok-kw">typedef</span> <span class="tok-kt">ptrdiff_t</span>                   difference_type;
+<span class="ln-inline"> 228</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">const</span> _Tp*                  pointer;
+<span class="ln-inline"> 229</span>        <span class="tok-kw">typedef</span> <span class="tok-kw">const</span> _Tp&amp;                  reference;
+<span class="ln-inline"> 230</span>      }; <span class="tok-com">// iterator_traits</span>
+<span class="ln-inline"> 231</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 232</span>  
+<span class="ln-inline"> 233</span>    <span class="tok-com">/**</span>
+<span class="ln-inline"> 234</span>  <span class="tok-com">   *  This function is not a part of the C++ standard but is syntactic</span>
+<span class="ln-inline"> 235</span>  <span class="tok-com">   *  sugar for internal library use only.</span>
+<span class="ln-inline"> 236</span>  <span class="tok-com">  */</span>
+<span class="ln-inline"> 237</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Iter</span>&gt;
+<span class="ln-inline"> 238</span>      __attribute__((__always_inline__))
+<span class="ln-inline"> 239</span>      <span class="tok-kw">inline</span> _GLIBCXX_CONSTEXPR
+<span class="ln-inline"> 240</span>      <span class="tok-kw">typename</span> <span class="tok-cls">iterator_traits</span>&lt;_Iter&gt;::iterator_category
+<span class="ln-inline"> 241</span>      __iterator_category(<span class="tok-kw">const</span> _Iter&amp;)
+<span class="ln-inline"> 242</span>      { <span class="tok-kw">return</span> <span class="tok-kw">typename</span> <span class="tok-cls">iterator_traits</span>&lt;_Iter&gt;::iterator_category(); }
+<span class="ln-inline"> 243</span>  
+<span class="ln-inline"> 244</span>    <span class="tok-com">///@}</span>
+<span class="ln-inline"> 245</span>  
+<span class="ln-inline"> 246</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cplusplus &gt;= 201103L</span>
+<span class="ln-inline"> 247</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_Iter</span>&gt;
+<span class="ln-inline"> 248</span>      <span class="tok-kw">using</span> __iter_category_t
+<span class="ln-inline"> 249</span>        = <span class="tok-kw">typename</span> <span class="tok-cls">iterator_traits</span>&lt;_Iter&gt;::iterator_category;
+<span class="ln-inline"> 250</span>  
+<span class="ln-inline"> 251</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_InIter</span>&gt;
+<span class="ln-inline"> 252</span>      <span class="tok-kw">using</span> _RequireInputIter =
+<span class="ln-inline"> 253</span>        __enable_if_t&lt;is_convertible&lt;__iter_category_t&lt;_InIter&gt;,
+<span class="ln-inline"> 254</span>  				   input_iterator_tag&gt;::value&gt;;
+<span class="ln-inline"> 255</span>  
+<span class="ln-inline"> 256</span>  <span class="tok-pre">#</span><span class="tok-pre">if __cpp_concepts</span></pre></td>
       </tr></table>
     </section>
     <section class="code-page last">
       <table class="code-grid"><tr>
-        <td><pre class="code-col"> 257    template&lt;typename _InIter&gt;
- 258      concept __has_input_iter_cat
- 259        = is_convertible_v&lt;__iter_category_t&lt;_InIter&gt;, input_iterator_tag&gt;;
- 260  #endif
- 261  
- 262    template&lt;typename _It,
- 263  	   typename _Cat = __iter_category_t&lt;_It&gt;&gt;
- 264      struct __is_random_access_iter
- 265        : is_base_of&lt;random_access_iterator_tag, _Cat&gt;
- 266      {
- 267        typedef is_base_of&lt;random_access_iterator_tag, _Cat&gt; _Base;
- 268        enum { __value = _Base::value };
- 269      }; // __is_random_access_iter
- 270  #else
- 271    template&lt;typename _It, typename _Traits = iterator_traits&lt;_It&gt;,
- 272  	   typename _Cat = typename _Traits::iterator_category&gt;
- 273      struct __is_random_access_iter
- 274      { enum { __value = __is_base_of(random_access_iterator_tag, _Cat) }; }; // __is_random_access_iter
- 275  #endif
- 276  
- 277  _GLIBCXX_END_NAMESPACE_VERSION
- 278  } // namespace
- 279  
- 280  #if __glibcxx_algorithm_default_value_type // C++ &gt;= 26
- 281  # define _GLIBCXX26_DEF_VAL_T(T) = T
- 282  # define _GLIBCXX26_ALGO_DEF_VAL_T(_Iterator) \
- 283       = typename iterator_traits&lt;_Iterator&gt;::value_type
- 284  #else
- 285  # define _GLIBCXX26_DEF_VAL_T(T)
- 286  # define _GLIBCXX26_ALGO_DEF_VAL_T(_Iterator)
- 287  #endif
- 288  
- 289  #endif /* _STL_ITERATOR_BASE_TYPES_H */</pre></td>
+        <td><pre class="code-col"><span class="ln-inline"> 257</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_InIter</span>&gt;
+<span class="ln-inline"> 258</span>      <span class="tok-kw">concept</span> <span class="tok-cls">__has_input_iter_cat</span>
+<span class="ln-inline"> 259</span>        = is_convertible_v&lt;__iter_category_t&lt;_InIter&gt;, input_iterator_tag&gt;;
+<span class="ln-inline"> 260</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 261</span>  
+<span class="ln-inline"> 262</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_It</span>,
+<span class="ln-inline"> 263</span>  	   <span class="tok-kw">typename</span> <span class="tok-cls">_Cat</span> = __iter_category_t&lt;_It&gt;&gt;
+<span class="ln-inline"> 264</span>      <span class="tok-kw">struct</span> <span class="tok-cls">__is_random_access_iter</span>
+<span class="ln-inline"> 265</span>        : is_base_of&lt;random_access_iterator_tag, _Cat&gt;
+<span class="ln-inline"> 266</span>      {
+<span class="ln-inline"> 267</span>        <span class="tok-kw">typedef</span> is_base_of&lt;random_access_iterator_tag, _Cat&gt; _Base;
+<span class="ln-inline"> 268</span>        <span class="tok-kw">enum</span> { __value = _Base::value };
+<span class="ln-inline"> 269</span>      }; <span class="tok-com">// __is_random_access_iter</span>
+<span class="ln-inline"> 270</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 271</span>    <span class="tok-kw">template</span>&lt;<span class="tok-kw">typename</span> <span class="tok-cls">_It</span>, <span class="tok-kw">typename</span> <span class="tok-cls">_Traits</span> = iterator_traits&lt;_It&gt;,
+<span class="ln-inline"> 272</span>  	   <span class="tok-kw">typename</span> <span class="tok-cls">_Cat</span> = <span class="tok-kw">typename</span> <span class="tok-cls">_Traits</span>::iterator_category&gt;
+<span class="ln-inline"> 273</span>      <span class="tok-kw">struct</span> <span class="tok-cls">__is_random_access_iter</span>
+<span class="ln-inline"> 274</span>      { <span class="tok-kw">enum</span> { __value = __is_base_of(random_access_iterator_tag, _Cat) }; }; <span class="tok-com">// __is_random_access_iter</span>
+<span class="ln-inline"> 275</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 276</span>  
+<span class="ln-inline"> 277</span>  _GLIBCXX_END_NAMESPACE_VERSION
+<span class="ln-inline"> 278</span>  } <span class="tok-com">// namespace</span>
+<span class="ln-inline"> 279</span>  
+<span class="ln-inline"> 280</span>  <span class="tok-pre">#</span><span class="tok-pre">if __glibcxx_algorithm_default_value_type </span><span class="tok-com">// C++ &gt;= 26</span>
+<span class="ln-inline"> 281</span>  <span class="tok-pre">#</span><span class="tok-pre"> define _GLIBCXX26_DEF_VAL_T(T) = T</span>
+<span class="ln-inline"> 282</span>  <span class="tok-pre">#</span><span class="tok-pre"> define _GLIBCXX26_ALGO_DEF_VAL_T(_Iterator) \</span>
+<span class="ln-inline"> 283</span>  <span class="tok-pre">     = typename iterator_traits&lt;_Iterator&gt;::value_type</span>
+<span class="ln-inline"> 284</span>  <span class="tok-pre">#</span><span class="tok-pre">else</span>
+<span class="ln-inline"> 285</span>  <span class="tok-pre">#</span><span class="tok-pre"> define _GLIBCXX26_DEF_VAL_T(T)</span>
+<span class="ln-inline"> 286</span>  <span class="tok-pre">#</span><span class="tok-pre"> define _GLIBCXX26_ALGO_DEF_VAL_T(_Iterator)</span>
+<span class="ln-inline"> 287</span>  <span class="tok-pre">#</span><span class="tok-pre">endif</span>
+<span class="ln-inline"> 288</span>  
+<span class="ln-inline"> 289</span>  <span class="tok-pre">#</span><span class="tok-pre">endif </span><span class="tok-com">/* _STL_ITERATOR_BASE_TYPES_H */</span></pre></td>
         <td><pre class="code-col"></pre></td>
       </tr></table>
     </section>
